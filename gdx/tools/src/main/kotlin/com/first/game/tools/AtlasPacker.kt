@@ -86,7 +86,7 @@ private val ATLASES = listOf(
         spriteCaps = listOf(
             "notepad" to 1024, "paper_sheet" to 768, "paper_tag" to 512, "candle" to 384,
             // Дракончик и заплатка его глаз: одинаковый масштаб, иначе моргание съедет.
-            "dragon" to 800,
+            "dragon" to 800, "wizard" to 800, "girl" to 800,
         ),
     ),
 )

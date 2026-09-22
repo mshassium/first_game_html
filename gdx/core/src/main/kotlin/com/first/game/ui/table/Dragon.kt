@@ -29,8 +29,6 @@ class Dragon(
 
     private val body: TextureRegion? = art.region("dragon")
     private val eyes: TextureRegion? = art.region("dragon_eyes")
-    private val vertices = FloatArray(20)
-    private val grid = Array((COLUMNS + 1) * (ROWS + 1)) { Vector2() }
     private val tint = Color()
 
     private var clock = MathUtils.random(10f)
@@ -80,13 +78,13 @@ class Dragon(
         }
         head += (headTarget - head) * (1f - kotlin.math.exp(-delta * 10f))
         wing += (wingTarget - wing) * (1f - kotlin.math.exp(-delta * 14f))
-        hop = if (mood == Mood.CHEER) kotlin.math.abs(MathUtils.sin(t * 7f)) * 10f * bump(t, 1.8f) else 0f
+        // Подскок — только тело: каменная подставка стоит на столе.
+        hop = if (mood == Mood.CHEER) kotlin.math.abs(MathUtils.sin(t * 7f)) * 0.045f * bump(t, 1.8f) else 0f
 
         if (mood == Mood.PUFF && !puffed && t > 0.25f) {
             puffed = true
             val space = spaceProvider() ?: return
-            val (px, py) = toPlate(NOSTRIL_U, NOSTRIL_V)
-            val w = space.plateToWorld(px, py)
+            val w = mesh.toWorld(space, NOSTRIL_U, NOSTRIL_V)
             puff(w.x, w.y)
         }
     }
@@ -97,120 +95,58 @@ class Dragon(
         return Interpolation.sine.apply(if (k < 0.3f) k / 0.3f else 1f - (k - 0.3f) / 0.7f)
     }
 
+    private val mesh = SpriteMesh(PLATE_X, PLATE_Y, PLATE_H, ASPECT)
+    private val deformer: (Float, Float, Vector2) -> Unit = ::deform
+
     override fun draw(batch: Batch, parentAlpha: Float) {
         val space = spaceProvider() ?: return
         val region = body ?: return
         val alpha = color.a * parentAlpha
 
         // Тень основания на столе: при подскоке светлеет и расплывается.
-        val shadowAt = space.plateToWorld(PLATE_X + PLATE_W * 0.42f, PLATE_Y - 6f)
-        val sw = PLATE_W * 0.95f * space.plateUnit
-        tint.set(0f, 0f, 0f, alpha * (0.42f - hop * 0.012f))
+        val shadowAt = space.plateToWorld(PLATE_X + mesh.plateW * 0.42f, PLATE_Y - 6f)
+        val sw = mesh.plateW * 0.95f * space.plateUnit
+        tint.set(0f, 0f, 0f, alpha * 0.42f)
         batch.color = tint
         batch.draw(art.roundShadow, shadowAt.x - sw / 2f + 6f, shadowAt.y - sw * 0.16f, sw, sw * 0.32f)
 
         tint.set(1f, 1f, 1f, alpha)
-        mesh(batch, space, region, 0f, 0f, 1f, 1f)
-        if (blink > 0f) {
-            eyes?.let {
-                mesh(batch, space, it, EYES_U, EYES_V, EYES_W, EYES_H)
-            }
-        }
-        batch.color = Color.WHITE
-    }
-
-    /** Рисует [region], занимающий прямоугольник спрайта (u0, v0, w, h), через деформацию. */
-    private fun mesh(batch: Batch, space: TableSpace, region: TextureRegion, u0: Float, v0: Float, w: Float, h: Float) {
-        for (j in 0..ROWS) {
-            for (i in 0..COLUMNS) {
-                val u = u0 + w * i / COLUMNS
-                val v = v0 + h * j / ROWS
-                val p = grid[j * (COLUMNS + 1) + i]
-                deform(u, v, p)
-                val (px, py) = toPlate(p.x, p.y)
-                space.plateToWorld(px, py, p)
-                p.y += hop
-            }
-        }
         val packed = tint.toFloatBits()
-        val texture = region.texture
-        for (j in 0 until ROWS) {
-            for (i in 0 until COLUMNS) {
-                val a = grid[j * (COLUMNS + 1) + i]
-                val b = grid[j * (COLUMNS + 1) + i + 1]
-                val c = grid[(j + 1) * (COLUMNS + 1) + i + 1]
-                val d = grid[(j + 1) * (COLUMNS + 1) + i]
-                val ua = region.u + (region.u2 - region.u) * i / COLUMNS
-                val ub = region.u + (region.u2 - region.u) * (i + 1) / COLUMNS
-                val va = region.v2 + (region.v - region.v2) * j / ROWS
-                val vb = region.v2 + (region.v - region.v2) * (j + 1) / ROWS
-                put(0, a, packed, ua, va)
-                put(5, d, packed, ua, vb)
-                put(10, c, packed, ub, vb)
-                put(15, b, packed, ub, va)
-                batch.draw(texture, vertices, 0, 20)
-            }
-        }
+        mesh.draw(batch, space, region, packed, 0f, 0f, 1f, 1f, 0f, deformer)
+        if (blink > 0f) eyes?.let { mesh.draw(batch, space, it, packed, EYES_U, EYES_V, EYES_W, EYES_H, 0f, deformer) }
+        batch.color = Color.WHITE
     }
 
     /** Смещение точки спрайта: дыхание, голова, крыло, хвост. Основание неподвижно. */
     private fun deform(u: Float, v: Float, out: Vector2) {
         var x = u
         var y = v
-        val alive = smooth(0.2f, 0.32f, v)
+        val alive = SpriteMesh.smooth(0.2f, 0.32f, v)
         // Дыхание: тело чуть раздувается от центра над основанием.
         val breath = MathUtils.sin(clock * 1.7f) * alive
         x = BREATH_X + (x - BREATH_X) * (1f + 0.012f * breath)
         y = BREATH_Y + (y - BREATH_Y) * (1f + 0.02f * breath)
 
         // Голова: поворот вокруг шеи.
-        val wHead = smooth(0.44f, 0.58f, v) * (1f - smooth(0.42f, 0.56f, u))
-        if (wHead > 0f) rotate(x, y, NECK_U, NECK_V, head * wHead, out).also { x = out.x; y = out.y }
+        val wHead = SpriteMesh.smooth(0.44f, 0.58f, v) * (1f - SpriteMesh.smooth(0.42f, 0.56f, u))
+        if (wHead > 0f) mesh.rotate(x, y, NECK_U, NECK_V, head * wHead, out).also { x = out.x; y = out.y }
 
         // Крыло: вздрагивает вокруг плеча.
-        val wWing = smooth(0.5f, 0.66f, u) * smooth(0.5f, 0.64f, v)
-        if (wWing > 0f) rotate(x, y, SHOULDER_U, SHOULDER_V, wing * wWing, out).also { x = out.x; y = out.y }
+        val wWing = SpriteMesh.smooth(0.5f, 0.66f, u) * SpriteMesh.smooth(0.5f, 0.64f, v)
+        if (wWing > 0f) mesh.rotate(x, y, SHOULDER_U, SHOULDER_V, wing * wWing, out).also { x = out.x; y = out.y }
 
         // Хвост: кончик покачивается, у основания хвоста — неподвижно.
-        val wTail = smooth(0.6f, 0.85f, u) * (1f - smooth(0.4f, 0.52f, v)) * smooth(0.12f, 0.22f, v)
+        val wTail = SpriteMesh.smooth(0.6f, 0.85f, u) * (1f - SpriteMesh.smooth(0.4f, 0.52f, v)) * SpriteMesh.smooth(0.12f, 0.22f, v)
         x += 0.018f * MathUtils.sin(clock * 2.1f) * wTail
+        y += hop * alive
         out.set(x, y)
     }
 
-    private fun rotate(x: Float, y: Float, cx: Float, cy: Float, angle: Float, out: Vector2): Vector2 {
-        // Спрайт не квадратный: поворачиваем в пикселях, иначе голова «плющится».
-        val dx = (x - cx) * ASPECT
-        val dy = y - cy
-        val c = MathUtils.cos(angle)
-        val s = MathUtils.sin(angle)
-        return out.set(cx + (dx * c - dy * s) / ASPECT, cy + dx * s + dy * c)
-    }
-
-    private fun smooth(a: Float, b: Float, x: Float): Float {
-        val t = ((x - a) / (b - a)).coerceIn(0f, 1f)
-        return t * t * (3f - 2f * t)
-    }
-
-    private fun toPlate(u: Float, v: Float): Pair<Float, Float> =
-        (PLATE_X + u * PLATE_W) to (PLATE_Y - v * PLATE_H)
-
-    private fun put(offset: Int, p: Vector2, color: Float, u: Float, v: Float) {
-        vertices[offset] = p.x
-        vertices[offset + 1] = p.y
-        vertices[offset + 2] = color
-        vertices[offset + 3] = u
-        vertices[offset + 4] = v
-    }
-
     private companion object {
-        const val COLUMNS = 10
-        const val ROWS = 12
-
         /** Где стоит фигурка на картине M14 (пиксели плиты): левый край и низ основания, размер. */
         const val PLATE_X = 1398f
         const val PLATE_Y = 608f
         const val PLATE_H = 222f
-        const val PLATE_W = PLATE_H * 627f / 760f
         const val ASPECT = 627f / 760f
 
         /** Опорные точки деформации, доли спрайта. */

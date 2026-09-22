@@ -114,3 +114,31 @@ Two copies of EXACTLY the dragon miniature from the attached image, side by side
 Both complete (whole wings, tail and base visible), well separated, same size, isolated on a flat pure bright green background (#00FF00), no shadow on the background, no other objects.
 Aspect ratio 16:9. No text, no watermark.
 ```
+
+## Раунд 3 (живые фигурки игроков)
+
+### M15 — плита M14 без фигурок игроков
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/out/M14_gpt-image-2.5-sunburst_2.png
+Reproduce the attached image EXACTLY — same camera, same framing, same composition, every object in exactly the same place and size, same painterly style, palette and warm light, same softly blurred background with customers seen from behind.
+Change ONLY one thing: remove the two miniature figurines on the left side of the table — the bearded wizard on the blue-rimmed stone base and the girl with headphones on the green-rimmed stone base — together with their round bases. The honey oak table surface continues there naturally with the same wood grain and lighting. Keep the dice box below them unchanged.
+Aspect ratio 16:9. No text, no letters, no numbers, no logos, no watermark.
+```
+
+### WIZARD — маг: спокойный / радость / злость / моргание
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_crop.png
+FOUR copies of EXACTLY the wizard miniature from the attached image in a row, identical in every detail — same pose, same purple hat and hoodie, same staff with blue crystal, same blue flame in the raised hand, same round cobblestone base with blue rim, same camera angle and warm light. The ONLY difference is the facial expression:
+(1) calm, gentle smile, eyes open; (2) very happy, big open laughing smile, eyes squinting with joy; (3) angry, furrowed eyebrows, glaring, teeth clenched in a snarl; (4) calm with eyes closed (blinking).
+All four complete, well separated, same size, isolated on a flat pure bright green background (#00FF00), no shadow on the background, no other objects.
+Aspect ratio 16:9. No text, no watermark.
+```
+
+### GIRL — девушка: спокойная / радость / злость / моргание
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_crop.png
+FOUR copies of EXACTLY the girl miniature from the attached image in a row, identical in every detail — same pose, same headphones, same brown ponytail, same purple jacket and ripped jeans, same green magic swirl at the hand, same round mossy cobblestone base with green rim, same camera angle and warm light. The ONLY difference is the facial expression:
+(1) calm, friendly smile, eyes open; (2) very happy, big open laughing smile, eyes squinting with joy; (3) angry, furrowed eyebrows, glaring, mouth in a fierce shout; (4) calm with eyes closed (blinking).
+All four complete, well separated, same size, isolated on a flat pure bright cyan background (#00FFFF), no shadow on the background, no other objects.
+Aspect ratio 16:9. No text, no watermark.
+```

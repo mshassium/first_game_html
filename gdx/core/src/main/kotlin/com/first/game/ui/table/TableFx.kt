@@ -22,7 +22,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
         val kind: Kind, val color: Color, var spin: Float, var angle: Float,
     )
 
-    private enum class Kind { DUST, PAPER, MOTE, STEAM, SMOKE }
+    private enum class Kind { DUST, PAPER, MOTE, STEAM, SMOKE, SPARK }
 
     private val particles = ArrayList<Particle>()
     private val tint = Color()
@@ -63,6 +63,20 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
         }
     }
 
+    /** Искры магии фигурок: одиночные — парят вверх, всплеск — разлетается. */
+    fun sparks(worldX: Float, worldY: Float, count: Int, burst: Boolean, color: Color) {
+        repeat(count) {
+            val a = MathUtils.random(MathUtils.PI2)
+            val speed = if (burst) MathUtils.random(40f, 110f) else MathUtils.random(4f, 12f)
+            particles += Particle(
+                worldX + MathUtils.random(-4f, 4f), worldY + MathUtils.random(-4f, 4f),
+                MathUtils.cos(a) * speed, MathUtils.sin(a) * speed * 0.6f + (if (burst) 30f else 14f),
+                MathUtils.random(0.5f, if (burst) 1.1f else 1.4f), 0f, MathUtils.random(1.4f, 2.6f),
+                Kind.SPARK, color, MathUtils.random(6f), 0f,
+            )
+        }
+    }
+
     /** Бумажное конфетти победы. */
     fun confetti(worldX: Float, worldY: Float, count: Int) {
         repeat(count) { i ->
@@ -98,6 +112,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
                 Kind.MOTE -> { p.vx += MathUtils.sin(clock * 0.7f + p.spin) * 2f * delta; p.vy += MathUtils.cos(clock * 0.5f + p.spin) * 1.5f * delta }
                 Kind.STEAM -> { p.vx += MathUtils.sin(clock * 1.7f + p.spin) * 9f * delta; p.size += 7f * delta }
                 Kind.SMOKE -> { p.vx *= 0.97f; p.size += 9f * delta }
+                Kind.SPARK -> { p.vx *= 0.94f; p.vy *= 0.97f }
             }
         }
     }
@@ -113,6 +128,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
                 Kind.MOTE -> MathUtils.sin(t * MathUtils.PI) * 0.55f
                 Kind.STEAM -> MathUtils.sin(t * MathUtils.PI) * 0.16f
                 Kind.SMOKE -> MathUtils.sin(t * MathUtils.PI) * 0.5f
+                Kind.SPARK -> (1f - t) * 0.95f
             }
             tint.set(p.color.r, p.color.g, p.color.b, p.color.a * fade * parentAlpha)
             batch.color = tint
