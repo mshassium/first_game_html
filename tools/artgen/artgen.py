@@ -43,11 +43,14 @@ DEFAULT_REFS = [
 CANDIDATE_MODELS = [
     "openai/gpt-5-image",
     "openai/gpt-5.4-image-2",
+    "openai/gpt-image-2.5-sunburst",
     "google/gemini-3-pro-image",
 ]
 
-# Выбрана сравнением на §2.1: точнее всех держит бриф v2, дешевле и быстрее остальных.
-DEFAULT_MODEL = "openai/gpt-5.4-image-2"
+# Выбрана сравнением на листе M11 (арт-лаборатория, 22.09.2026): точнее Image 2
+# держит промпт и референс, быстрее и не дороже. В /models OpenRouter не видна —
+# доступна только по прямому ID.
+DEFAULT_MODEL = "openai/gpt-image-2.5-sunburst"
 
 CONCEPT = "anchor/ui_direction_reference_16x9.png"
 CARD_ANCHOR = "anchor/card_F_anchor_v3.png"
