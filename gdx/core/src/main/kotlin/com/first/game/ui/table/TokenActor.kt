@@ -30,6 +30,11 @@ class TokenActor(
     var labelFont: BitmapFont? = null
     val labelColor = Color(0.16f, 0.12f, 0.08f, 1f)
 
+    /** Где надпись: по центру лица (выбивка) или бумажным кружком на краю (замок). */
+    var labelAt = LabelAt.CENTER
+
+    enum class LabelAt { CENTER, BADGE }
+
     private val tint = Color()
     private val glyphs = GlyphLayout()
     private val centre = Vector2()
@@ -63,6 +68,13 @@ class TokenActor(
 
         val text = label ?: return
         val font = labelFont ?: return
+        if (labelAt == LabelAt.BADGE) {
+            Badge.draw(
+                batch, painter, art, cx + w * 0.42f, cy + h * 0.38f, w * 0.55f, lift,
+                text, font, labelColor, alpha,
+            )
+            return
+        }
         val space = painter.space
         space.toWorld(cx, cy, centre)
         val grow = 1f + lift * TablePainter.LIFT_GROWTH

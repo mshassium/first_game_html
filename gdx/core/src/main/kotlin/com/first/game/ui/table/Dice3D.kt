@@ -61,6 +61,9 @@ class Dice3D(art: TableArt) : Disposable {
 
     val active: Boolean get() = dice.isNotEmpty()
 
+    /** Вызывается, когда кубики ушли со стола: партия ждёт конца ритуала. */
+    private var onFinished: (() -> Unit)? = null
+
     /**
      * Бросок. Координаты — в мире: откуда летит и где останавливается каждый кубик.
      * [scale] — множитель длительностей из настроек скорости анимации.
@@ -70,13 +73,15 @@ class Dice3D(art: TableArt) : Disposable {
         youFrom: Pair<Float, Float>, youTo: Pair<Float, Float>,
         aiFrom: Pair<Float, Float>, aiTo: Pair<Float, Float>,
         dieSize: Float, scale: Float,
+        finished: () -> Unit,
     ) {
         dice.clear()
+        onFinished = finished
         time = 0f
         size = dieSize
         total = TOTAL * scale
-        val b = blue ?: return
-        val g = green ?: return
+        val b = blue ?: return finish()
+        val g = green ?: return finish()
         dice += make(g, youValue, youFrom, youTo, 0f)
         dice += make(b, aiValue, aiFrom, aiTo, 0.12f * scale)
     }
@@ -88,7 +93,8 @@ class Dice3D(art: TableArt) : Disposable {
         val axis = Vector3(-dy, dx, 0f).nor()
         return Die(
             ModelInstance(model), from.first, from.second, to.first, to.second,
-            faceUp(value).mul(Quaternion(Vector3.Z, MathUtils.random(-25f, 25f))),
+            // Поворот вокруг вертикали стола (мировая Z), иначе кубик в покое заваливается набок.
+            Quaternion(Vector3.Z, MathUtils.random(-25f, 25f)).mul(faceUp(value)),
             axis, MathUtils.random(2.2f, 3.2f), delay,
         )
     }
@@ -108,7 +114,14 @@ class Dice3D(art: TableArt) : Disposable {
         // Первый кадр с кубиками компилирует шейдер 3D и приходит с огромным шагом —
         // без ограничения бросок перескакивает целиком.
         time += delta.coerceAtMost(1f / 30f)
-        if (time >= total) dice.clear()
+        if (time >= total) finish()
+    }
+
+    private fun finish() {
+        dice.clear()
+        val callback = onFinished
+        onFinished = null
+        callback?.invoke()
     }
 
     /** Тени — обычным батчем, до кубиков: они лежат на столе. */
@@ -181,9 +194,11 @@ class Dice3D(art: TableArt) : Disposable {
         )
         for ((value, normal, up) in layout) {
             val region = faces[value - 1]
+            // Регион атласа задаёт сдвиг и масштаб UV в самом атрибуте текстуры, поэтому
+            // меш остаётся в UV 0..1: задать диапазон ещё и на меше — значит применить
+            // его дважды, и на грань попадёт крошечный кусок чужой текстуры.
             val material = Material(TextureAttribute.createDiffuse(region))
             val part = builder.part("face$value", GL20.GL_TRIANGLES, attributes, material)
-            part.setUVRange(region)
             val right = Vector3(up).crs(normal)
             val c = Vector3(normal).scl(h)
             val r = Vector3(right).scl(h)

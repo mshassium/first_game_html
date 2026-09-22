@@ -22,7 +22,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
         val kind: Kind, val color: Color, var spin: Float, var angle: Float,
     )
 
-    private enum class Kind { DUST, PAPER, MOTE, STEAM }
+    private enum class Kind { DUST, PAPER, MOTE, STEAM, SMOKE }
 
     private val particles = ArrayList<Particle>()
     private val tint = Color()
@@ -48,6 +48,17 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
                 worldX + MathUtils.random(-12f, 12f), worldY, MathUtils.cos(a) * speed * 0.7f,
                 kotlin.math.abs(MathUtils.sin(a)) * speed * 0.35f + 10f,
                 MathUtils.random(0.45f, 0.8f), 0f, MathUtils.random(2.5f, 5f), Kind.DUST, DUST, 0f, 0f,
+            )
+        }
+    }
+
+    /** Дымок из ноздрей дракончика: несколько серых клубков вверх и в сторону. */
+    fun puff(worldX: Float, worldY: Float) {
+        repeat(9) {
+            particles += Particle(
+                worldX + MathUtils.random(-3f, 3f), worldY + MathUtils.random(-2f, 2f),
+                MathUtils.random(-38f, -12f), MathUtils.random(10f, 26f),
+                MathUtils.random(0.9f, 1.5f), 0f, MathUtils.random(3f, 5f), Kind.SMOKE, SMOKE, MathUtils.random(6f), 0f,
             )
         }
     }
@@ -86,6 +97,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
                 Kind.PAPER -> { p.vy -= 420f * delta; p.vx *= 0.985f; p.angle += p.spin * 57f * delta }
                 Kind.MOTE -> { p.vx += MathUtils.sin(clock * 0.7f + p.spin) * 2f * delta; p.vy += MathUtils.cos(clock * 0.5f + p.spin) * 1.5f * delta }
                 Kind.STEAM -> { p.vx += MathUtils.sin(clock * 1.7f + p.spin) * 9f * delta; p.size += 7f * delta }
+                Kind.SMOKE -> { p.vx *= 0.97f; p.size += 9f * delta }
             }
         }
     }
@@ -100,6 +112,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
                 Kind.PAPER -> (1f - t).coerceAtMost(0.35f) / 0.35f
                 Kind.MOTE -> MathUtils.sin(t * MathUtils.PI) * 0.55f
                 Kind.STEAM -> MathUtils.sin(t * MathUtils.PI) * 0.16f
+                Kind.SMOKE -> MathUtils.sin(t * MathUtils.PI) * 0.5f
             }
             tint.set(p.color.r, p.color.g, p.color.b, p.color.a * fade * parentAlpha)
             batch.color = tint
@@ -161,6 +174,7 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
         val DUST = Color(0.86f, 0.79f, 0.66f, 1f)
         val MOTE = Color(1f, 0.93f, 0.78f, 1f)
         val STEAM = Color(1f, 1f, 1f, 1f)
+        val SMOKE = Color(0.62f, 0.6f, 0.58f, 1f)
         val CONFETTI = listOf(
             Color(0.88f, 0.29f, 0.23f, 1f), Color(0.25f, 0.6f, 0.37f, 1f), Color(0.89f, 0.6f, 0.16f, 1f),
             Color(0.5f, 0.7f, 0.9f, 1f), Color(0.54f, 0.37f, 0.79f, 1f), Color(0.95f, 0.87f, 0.65f, 1f),
@@ -171,6 +185,6 @@ class TableFx(private val art: TableArt, private val spaceProvider: () -> TableS
         val LAMP_POOLS = listOf(760f to 380f, 1040f to 360f)
 
         /** Кружка с кофе справа внизу картины. */
-        val MUG = 1238f to 672f
+        val MUG = 1237f to 700f
     }
 }

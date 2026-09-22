@@ -91,7 +91,8 @@ class GameScreen(
 
     /** В режиме автоигры за игрока тоже ходит ИИ — так проверяются все анимации подряд. */
     private val autoPolicy = aiPolicy(GamePrefs.difficulty, SeededRng(System.nanoTime() + 17))
-    private val director = AnimationDirector { GamePrefs.animationSpeed }
+    // На столе клуба всё медленнее (E9 р.1): эффекты, добор и сброс не успевали читаться.
+    private val director = AnimationDirector({ GamePrefs.animationSpeed }) { if (club) CLUB_TEMPO else 1f }
 
     private var state: GameState
     private var layout = BoardLayout(WORLD_WIDTH, WORLD_HEIGHT)
@@ -113,6 +114,12 @@ class GameScreen(
     private val fxGroup = PlaneGroup()
     private val tableFx = TableFx(assets.table) { if (club) painter.space else null }
     private val dice = Dice3D(assets.table)
+    private val coffee = com.first.game.ui.table.Coffee(
+        { assets.background("bg_table_landscape") }, { if (club) painter.space else null },
+    )
+    private val dragon = com.first.game.ui.table.Dragon(assets.table, { if (club) painter.space else null }) { x, y ->
+        tableFx.puff(x, y)
+    }
 
     /** Маркер хода — один на партию: переезжает между гнёздами, а не пересоздаётся. */
     private var marker: TokenActor? = null
@@ -162,6 +169,9 @@ class GameScreen(
     private var rulesButton: TextButton? = null
     private val overlay = com.first.game.ui.Overlay(stage, theme, assets, game.sound)
     private var resultDialogShown = false
+
+    /** Отладочный показ выбора остановил партию (см. first.overlay=steal|recover). */
+    private var debugFrozen = false
 
     /**
      * Отложенные изменения доски.
@@ -222,6 +232,9 @@ class GameScreen(
         stage.addActor(dialogGroup)
         stage.addActor(topGroup)
         boardGroup.addActor(BoardBackground())
+        // Живые предметы картины: кофе в кружке и дракончик (E9 р.1). Рисуются только на столе клуба.
+        boardGroup.addActor(coffee)
+        boardGroup.addActor(dragon)
         uiGroup.addActor(hudOverlay)
         addMenuButton()
         addRulesButton()
@@ -580,6 +593,18 @@ class GameScreen(
         }
 
         if (!director.isIdle) return
+        if (debugFrozen) return
+        // Отладка вида: -Dfirst.overlay=steal|recover — автоигра доходит до момента,
+        // когда выбирать есть из чего, замирает и показывает выбор нажатием по картам.
+        val probe = game.bootOverlay
+        if (club && (probe == "steal" && state.ai.space.size >= 2 || probe == "recover" && state.you.discard.size >= 2)) {
+            debugFrozen = true
+            val kind = if (probe == "steal") ChoiceKind.STEAL_TARGET else ChoiceKind.RECOVER_LETTER
+            val source = if (probe == "steal") state.ai.space else state.you.discard
+            showChoiceOnCards(kind, source.mapIndexed { i, l -> com.first.game.domain.ChoiceOption(i, l) }, Strings[if (probe == "steal") "choice.steal" else "choice.recover"])
+            choiceDialog = null
+            return
+        }
 
         if (state.isOver) {
             if (!resultDialogShown) {
@@ -596,7 +621,7 @@ class GameScreen(
                 // Проверочный режим: за нас ходит та же эвристика, что и за ИИ.
                 aiDelay -= delta
                 if (aiDelay <= 0f) {
-                    aiDelay = AI_THINK_TIME * GamePrefs.animationSpeed.factor
+                    aiDelay = director.duration(AI_THINK_TIME)
                     apply(policy.decide(state))
                 }
                 return
@@ -611,7 +636,7 @@ class GameScreen(
         if (state.actingSide == Side.AI || autoPlay) {
             aiDelay -= delta
             if (aiDelay <= 0f) {
-                aiDelay = AI_THINK_TIME * GamePrefs.animationSpeed.factor
+                aiDelay = director.duration(AI_THINK_TIME)
                 val brain = if (state.actingSide == Side.AI) policy else autoPolicy
                 apply(brain.decide(state))
             }
@@ -736,6 +761,8 @@ class GameScreen(
             is GameEvent.TrapTriggered -> {
                 hand(event.side, HandOp.Removed(event.handIndex, event.letter))
                 zone(pendingDiscard, event.side, event.letter)
+                // Капкан исчезает со стола вместе со своей анимацией.
+                if (!reserve) shownTraps[event.side] = event.trapsLeft
             }
 
             is GameEvent.CardStolen -> {
@@ -748,7 +775,6 @@ class GameScreen(
 
             // Капканы на столе появляются и исчезают вместе со своей анимацией.
             is GameEvent.TrapSet -> if (!reserve) shownTraps[event.on] = event.trapCount
-            is GameEvent.TrapTriggered -> if (!reserve) shownTraps[event.side] = event.trapsLeft
             is GameEvent.TrapFizzled -> if (!reserve) shownTraps[event.side] = event.trapsLeft
 
             // Запрет ложится на оппонента того, кто разыграл F, а печать встаёт
@@ -1039,6 +1065,7 @@ class GameScreen(
      * падает на место, пока оно длится, и поднимается, когда всё сделано.
      */
     private fun animateOnTable(event: GameEvent, done: () -> Unit): Boolean {
+        dragonReacts(event)
         when (event) {
             is GameEvent.GameStarted -> rollDice(event, done)
 
@@ -1049,20 +1076,12 @@ class GameScreen(
 
             is GameEvent.ForbidSet -> {
                 game.sound.play(SoundManager.Sfx.FORBID_CAST)
-                val victim = event.by.other
-                val (sx, sy) = table.socket(victim, TableLayout.Socket.FORBID)
-                val lockAt = table.cornerOf(table.spaceSlot(event.by, Letter.F))
-                val punch = punchToken(forbidLabel(victim, event.letter), sx, sy, table.tokenDiameter)
-                val lock = effectToken(Letter.F, lockAt.first, lockAt.second)
+                val lock = lockToken(event.by.other, event.letter)
                 fxGroup.addActor(lock)
-                fxGroup.addActor(punch)
                 dropToken(lock) {
-                    dropToken(punch) {
-                        delay(0.15f) {
-                            lock.remove()
-                            punch.remove()
-                            done()
-                        }
+                    delay(0.15f) {
+                        lock.remove()
+                        done()
                     }
                 }
             }
@@ -1155,6 +1174,19 @@ class GameScreen(
         return true
     }
 
+    /** Дракончик следит за партией: смотрит на розыгрыш, фыркает на пакости, радуется и грустит. */
+    private fun dragonReacts(event: GameEvent) {
+        val mood = when (event) {
+            is GameEvent.CardPlayed -> com.first.game.ui.table.Dragon.Mood.LOOK
+            is GameEvent.ForbidSet, is GameEvent.TrapSet, is GameEvent.TrapTriggered,
+            is GameEvent.CardStolen, is GameEvent.CardForbidden -> com.first.game.ui.table.Dragon.Mood.PUFF
+            is GameEvent.GameEnded ->
+                if (event.outcome.winner == Side.YOU) com.first.game.ui.table.Dragon.Mood.CHEER else com.first.game.ui.table.Dragon.Mood.SULK
+            else -> return
+        }
+        dragon.react(mood)
+    }
+
     /** Жетон эффекта буквы — из листа жетонов E9. */
     private fun effectToken(letter: Letter, cx: Float, cy: Float): TokenActor {
         val token = TokenActor(assets.table.token(letter) ?: assets.white, assets.table, table.tokenDiameter)
@@ -1172,8 +1204,22 @@ class GameScreen(
         return token
     }
 
-    /** Свою названную букву игрок видит, чужую — нет (01-rules-spec §5.1). */
-    private fun forbidLabel(victim: Side, letter: Letter): String = if (victim == Side.AI) letter.name else "?"
+    /**
+     * Замок запрета на углу карты F наложившей стороны. Свою названную букву игрок
+     * видит — она написана на замке; чужую нет (01-rules-spec §5.1).
+     */
+    private fun lockToken(victim: Side, letter: Letter): TokenActor {
+        val (lx, ly) = table.cornerOf(table.spaceSlot(victim.other, Letter.F))
+        val lock = effectToken(Letter.F, lx, ly)
+        lock.name = "lock:$victim"
+        if (victim == Side.AI) {
+            lock.label = letter.name
+            lock.labelFont = assets.handLargeFont
+            lock.labelColor.set(Palette.schoolInk(letter))
+            lock.labelAt = TokenActor.LabelAt.BADGE
+        }
+        return lock
+    }
 
     /** Жетон падает на своё место: сверху, с короткой пылью при касании (E4 р.3). */
     private fun dropToken(token: TokenActor, done: () -> Unit = {}) {
@@ -1212,16 +1258,15 @@ class GameScreen(
         if (!club) return
         val c = painter.space.toWorld(rect.x + rect.width / 2f, rect.y + rect.height * 0.2f)
         tableFx.land(c.x, c.y, strength)
+        coffee.shake(strength)
     }
 
     /** Запрет снят: замок и выбивка поднимаются со стола. */
     private fun liftForbid(victim: Side) {
-        for (name in listOf("forbid:$victim", "lock:$victim")) {
-            val token = tokenGroup.findActor<TokenActor>(name) ?: continue
-            token.remove()
-            fxGroup.addActor(token)
-            raiseToken(token)
-        }
+        val token = tokenGroup.findActor<TokenActor>("lock:$victim") ?: return
+        token.remove()
+        fxGroup.addActor(token)
+        raiseToken(token)
     }
 
     /** Капкан срабатывает: верхний жетон щёлкает и поднимается. */
@@ -1294,8 +1339,7 @@ class GameScreen(
             youFrom = world(TableSpace.WIDTH * 0.28f, -40f), youTo = world(TableSpace.WIDTH * 0.46f, TableSpace.HEIGHT * 0.38f),
             aiFrom = world(TableSpace.WIDTH * 0.72f, TableSpace.HEIGHT + 60f), aiTo = world(TableSpace.WIDTH * 0.55f, TableSpace.HEIGHT * 0.62f),
             dieSize = size, scale = scale,
-        )
-        delay(2.4f) { done() }
+        ) { done() }
     }
 
     /**
@@ -1767,6 +1811,7 @@ class GameScreen(
                 val slot = table.spaceSlot(side, letter)
                 val card = CardActor(assets, letter)
                 card.stackCount = count
+                card.stackStyle = CardActor.StackStyle.LADDER
                 card.setBounds(slot.x, slot.y, slot.width, slot.height, centerOrigin = true)
                 cardGroup.addActor(card)
             }
@@ -1789,14 +1834,10 @@ class GameScreen(
     private fun syncTokens() {
         val keep = marker
         tokenGroup.clear()
+        // Запрет — один замок на карте F того, кто его наложил (E9 р.1): пока карта
+        // на столе, запрет в силе. Дубль-жетон в гнезде жертвы сбивал с толку.
         for ((victim, letter) in shownForbid) {
-            val (sx, sy) = table.socket(victim, TableLayout.Socket.FORBID)
-            tokenGroup.addActor(punchToken(forbidLabel(victim, letter), sx, sy, table.tokenDiameter).apply { name = "forbid:$victim" })
-            // Замок лежит на карте F того, кто наложил запрет: пока она на столе, запрет в силе.
-            if (visualSpace(victim.other).contains(Letter.F)) {
-                val (lx, ly) = table.cornerOf(table.spaceSlot(victim.other, Letter.F))
-                tokenGroup.addActor(effectToken(Letter.F, lx, ly).apply { name = "lock:$victim" })
-            }
+            if (visualSpace(victim.other).contains(Letter.F)) tokenGroup.addActor(lockToken(victim, letter))
         }
         for (side in Side.entries) {
             repeat(shownTraps[side] ?: 0) { i ->
@@ -2094,7 +2135,11 @@ class GameScreen(
             ChoiceKind.TRAP_DISCARD -> "choice.trap"
         }
         if (club) {
-            showChoiceTokens(pending.options.map { it.letter }, Strings[titleKey])
+            if (pending.kind == ChoiceKind.FORBID_LETTER) {
+                showChoiceTokens(pending.options.map { it.letter }, Strings[titleKey])
+            } else {
+                showChoiceOnCards(pending.kind, pending.options, Strings[titleKey])
+            }
             return
         }
 
@@ -2147,8 +2192,90 @@ class GameScreen(
         val group = PlaneGroup()
         group.painter = painter
         group.setSize(layout.worldWidth, layout.worldHeight)
+        // Касания ловят только дети: иначе группа во весь экран закрыла бы карты под ней.
+        group.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.childrenOnly
         val (tx, ty) = table.choiceCaption()
         group.addActor(com.first.game.ui.table.PaperTag(assets, title, tx, ty))
+        addChoiceTokens(group, letters)
+    }
+
+    /**
+     * Выбор карты (E9 р.1): нажимают прямо на карту. S — карты соперника на коврике
+     * приподнимаются, T — карты своей руки, R — сброс раскладывается веером над
+     * ковриком. Рядом — бирка с вопросом почерком.
+     */
+    private fun showChoiceOnCards(kind: ChoiceKind, options: List<com.first.game.domain.ChoiceOption>, title: String) {
+        val group = PlaneGroup()
+        group.painter = painter
+        group.setSize(layout.worldWidth, layout.worldHeight)
+        // Касания ловят только дети: иначе группа во весь экран закрыла бы карты под ней.
+        group.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.childrenOnly
+        fun choose(position: Int) {
+            dismissChoiceDialog()
+            game.sound.play(SoundManager.Sfx.UI_CLICK)
+            apply(Command.ChooseOption(position))
+        }
+        when (kind) {
+            ChoiceKind.STEAL_TARGET -> {
+                group.addActor(com.first.game.ui.table.PaperTag(assets, title, TableSpace.WIDTH / 2f, TableLayout.y(-0.07f)))
+                // Одинаковые буквы в слоте — одна стопка: крадётся любая из них.
+                for (letter in options.map { it.letter }.distinct()) {
+                    val position = options.indexOfFirst { it.letter == letter }
+                    val slot = table.spaceSlot(Side.AI, letter)
+                    val card = cardGroup.children.filterIsInstance<CardActor>()
+                        .firstOrNull { kotlin.math.abs(it.x - slot.x) < 1f && kotlin.math.abs(it.y - slot.y) < 1f } ?: continue
+                    offerCard(card) { choose(position) }
+                }
+            }
+
+            ChoiceKind.TRAP_DISCARD -> {
+                group.addActor(com.first.game.ui.table.PaperTag(assets, title, TableSpace.WIDTH / 2f, TableLayout.y(1.02f)))
+                options.forEachIndexed { position, option ->
+                    val card = handActors.getOrNull(option.index) ?: return@forEachIndexed
+                    card.dimmed = false
+                    offerCard(card) { choose(position) }
+                }
+            }
+
+            else -> {
+                // R: сброс раскладывается веером над серединой коврика.
+                group.addActor(com.first.game.ui.table.PaperTag(assets, title, TableSpace.WIDTH / 2f, TableLayout.y(1.02f)))
+                val letters = options.map { it.letter }.distinct()
+                val step = table.cardWidth * 1.25f
+                letters.forEachIndexed { i, letter ->
+                    val position = options.indexOfFirst { it.letter == letter }
+                    val card = CardActor(assets, letter)
+                    val cx = TableSpace.WIDTH / 2f + (i - (letters.size - 1) / 2f) * step
+                    card.setBounds(cx - table.cardWidth / 2f, TableSpace.HEIGHT / 2f - table.cardHeight / 2f, table.cardWidth, table.cardHeight, centerOrigin = true)
+                    card.rotation = (i - (letters.size - 1) / 2f) * -3f
+                    card.color.a = 0f
+                    card.addAction(Actions.delay(i * 0.06f, Actions.fadeIn(0.2f)))
+                    group.addActor(card)
+                    offerCard(card) { choose(position) }
+                }
+            }
+        }
+        dialogGroup.addActor(group)
+        choiceDialog = group
+    }
+
+    /** Карта, которую можно выбрать: приподнята и покачивается, нажатие — выбор. */
+    private fun offerCard(card: CardActor, onPick: () -> Unit) {
+        card.clearListeners()
+        card.addAction(
+            Actions.forever(
+                Actions.sequence(
+                    LiftTo(OFFER_LIFT, 0.5f, Interpolation.sine),
+                    LiftTo(OFFER_LIFT * 0.55f, 0.5f, Interpolation.sine),
+                ),
+            ),
+        )
+        card.addListener(object : ClickListener() {
+            override fun clicked(event: InputEvent?, x: Float, y: Float) = onPick()
+        })
+    }
+
+    private fun addChoiceTokens(group: PlaneGroup, letters: List<Letter>) {
         table.choiceRow(letters.size).forEachIndexed { index, (x, y) ->
             val letter = letters[index]
             val token = punchToken(letter.name, x, y, table.choiceDiameter)
@@ -2190,8 +2317,12 @@ class GameScreen(
         val won = outcome.winner == Side.YOU
         if (club) {
             // Итог партии — запись в том же блокноте (E8 р.5), стол под ним не гаснет.
-            // Блокнот ложится на место руки: собранный набор на коврике остаётся виден.
-            val pad = Notepad(assets, theme, layout.worldWidth, layout.worldHeight, dim = 0f, size = 0.3f, centerY = 0.13f)
+            // Сначала полторы секунды виден финальный стол, потом по центру выезжает
+            // блокнот в размер паузы (E9 р.1: маленький внизу терялся).
+            val pad = Notepad(assets, theme, layout.worldWidth, layout.worldHeight, dim = 0.3f, size = 0.62f)
+            pad.clearActions()
+            pad.color.a = 0f
+            pad.addAction(Actions.delay(RESULT_DELAY, Actions.fadeIn(0.35f)))
             pad.leftPage(
                 Strings[if (won) "result.victory" else "result.defeat"],
                 Strings[resultReasonKey(outcome, won)],
@@ -2782,12 +2913,21 @@ class GameScreen(
         /** Насколько опускается рука (единицы доски), пока на столе лежат жетоны выбора. */
         const val CHOICE_HAND_DROP = 120f
 
+        /** Во сколько раз медленнее идут анимации на столе клуба. */
+        const val CLUB_TEMPO = 1.7f
+
+        /** Сколько секунд виден финальный стол перед блокнотом итога. */
+        const val RESULT_DELAY = 1.5f
+
+        /** Насколько приподнимается карта, которую можно выбрать (единицы мира). */
+        const val OFFER_LIFT = 20f
+
         /** Свеча-таймер: сдвиг от гнезда маркера (единицы доски) и высота (единицы мира). */
         const val CANDLE_OFFSET = 62f
         const val CANDLE_HEIGHT = 105f
 
-        /** Кубик в долях ширины карты — реальный масштаб предметов на столе (E5 р.4). */
-        const val DIE_OF_CARD = 0.34f
+        /** Кубик в долях ширины карты: вдвое крупнее «реального» масштаба E5 р.4 — решение судьи E9 р.1, точки читаются сразу. */
+        const val DIE_OF_CARD = 0.7f
 
         /** Масштаб шрифта в подсказке счётчика относительно обычного текста. */
         const val HUD_HINT_FONT = 0.72f

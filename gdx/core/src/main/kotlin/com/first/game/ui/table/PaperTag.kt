@@ -24,6 +24,17 @@ class PaperTag(
     private val glyphs = GlyphLayout()
     private val point = Vector2()
     private val tint = Color()
+    private var patch: com.badlogic.gdx.graphics.g2d.NinePatch? = null
+
+    private fun patchFor(region: com.badlogic.gdx.graphics.g2d.TextureRegion): com.badlogic.gdx.graphics.g2d.NinePatch =
+        patch ?: com.badlogic.gdx.graphics.g2d.NinePatch(
+            region, (region.regionWidth * STRING_SHARE).toInt(), (region.regionWidth * 0.06f).toInt(), 0, 0,
+        ).also { patch = it }
+
+    private companion object {
+        /** Доля ширины бирки, занятая шнурком и дыркой. */
+        const val STRING_SHARE = 0.44f
+    }
 
     init {
         touchable = Touchable.disabled
@@ -43,17 +54,25 @@ class PaperTag(
         glyphs.setText(font, text)
         // Бирка по тексту: слева шнурок и дырка — туда текст не заходит.
         val height = textHeight * 2.6f
-        val width = glyphs.width + textHeight * 4f
+        val width = glyphs.width + textHeight * 2.2f
         val x = point.x - width / 2f
         val y = point.y - height / 2f
 
         tint.set(0f, 0f, 0f, 0.35f * parentAlpha * color.a)
         batch.color = tint
         batch.draw(assets.table.cardShadow, x + 3f, y - 6f, width, height)
+        // Бирка тремя частями: шнурок с дыркой и правый край не растягиваются,
+        // середина тянется под длину надписи — текст не заходит на шнурок.
+        val cap = height * region.regionWidth / region.regionHeight * STRING_SHARE
+        val patch = patchFor(region)
+        // Неподвижные края девятипатча — в пикселях спрайта; подгоняем их под высоту бирки.
+        val k = height / region.regionHeight
+        patch.leftWidth = region.regionWidth * STRING_SHARE * k
+        patch.rightWidth = region.regionWidth * 0.06f * k
         batch.setColor(1f, 1f, 1f, parentAlpha * color.a)
-        batch.draw(region, x, y, width / 2f, height / 2f, width, height, 1f, 1f, -1.2f)
-
-        font.draw(batch, glyphs, x + width - glyphs.width - textHeight * 1.1f, y + height / 2f + glyphs.height / 2f)
+        // Шнурок с дыркой — слева от текста, текст — в растянутой середине.
+        patch.draw(batch, x - cap, y, cap + width, height)
+        font.draw(batch, glyphs, x + (width - glyphs.width) / 2f - textHeight * 0.2f, y + height / 2f + glyphs.height / 2f)
         font.data.setScale(1f)
         font.color = Color.WHITE
         batch.color = Color.WHITE

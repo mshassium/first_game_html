@@ -94,3 +94,23 @@ The camera looks straight DOWN at the empty dark playmat. Lying alone on the pla
 Plain dark mat with NO printed markings, no other objects.
 Aspect ratio 16:9. No text, no letters, no numbers, no logos, no watermark.
 ```
+
+## Раунд 2 (вердикт судьи E9 р.1)
+
+### M14 — та же плита: посетители спиной и в расфокусе, без дракончика
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M13_gpt-5.4-image-2_1.png
+Reproduce the attached image EXACTLY — same camera, same framing, same composition, every object in exactly the same place and size: the empty dark playmat with its border ornaments, the wizard and girl miniatures on the left, the two card decks and the wooden tray on the right, the dice box, deck boxes, card binder, notepad with pen, coffee cup and snack bowl along the bottom edge, the shelves, booster packs and pendant lamps in the background. Same painterly style, palette and warm light.
+Change ONLY two things:
+(1) The customers in the background game store now sit with their backs or in profile turned away from the viewer — no faces visible — and the whole background behind the table is softly out of focus, like a photo with shallow depth of field, calm and cozy.
+(2) Remove the small red dragon figurine and its stone base on the right side of the table; the honey oak table surface continues there naturally with the same wood grain and lighting.
+Aspect ratio 16:9. No text, no letters, no numbers, no logos, no watermark.
+```
+
+### DRAGON — дракончик отдельно, глаза открыты / закрыты
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/dragon_crop.png
+Two copies of EXACTLY the dragon miniature from the attached image, side by side, identical in every detail — same pose, same painted red scales, same round cobblestone base, same camera angle and warm light — the ONLY difference: the LEFT one has its eyes open, the RIGHT one has its eyes gently closed.
+Both complete (whole wings, tail and base visible), well separated, same size, isolated on a flat pure bright green background (#00FF00), no shadow on the background, no other objects.
+Aspect ratio 16:9. No text, no watermark.
+```

@@ -21,8 +21,17 @@ class CardActor(
     var faceUp: Boolean = true,
 ) : Actor(), com.first.game.ui.table.Liftable {
 
-    /** Сколько одинаковых карт лежит стопкой — видны края нижних. */
+    /** Сколько карт лежит стопкой. */
     var stackCount: Int = 1
+
+    /**
+     * Как видна стопка. LADDER — одинаковые буквы в SPACE: нижние карты сдвинуты
+     * лесенкой вверх, на углу — «×N» почерком (E9 р.1: по краям стопку не видно).
+     * EDGES — сброс: аккуратная стопка, видны только края.
+     */
+    var stackStyle = StackStyle.EDGES
+
+    enum class StackStyle { EDGES, LADDER }
 
     /**
      * Приглушить недоступную для розыгрыша карту.
@@ -72,11 +81,21 @@ class CardActor(
         }
 
         tint.set(color.r * shade, color.g * shade, color.b * shade, alpha)
-        // Нижние карты стопки: видны их края, счётчик «×N» не нужен.
+        val ladder = stackStyle == StackStyle.LADDER
         for (i in (stackCount - 1).coerceAtMost(MAX_STACK_VISIBLE) downTo 1) {
-            painter.draw(batch, region, cx + i * STACK_STEP, cy - i * STACK_STEP, w, h, rotation + i * 1.5f, lift, tint)
+            if (ladder) {
+                painter.draw(batch, region, cx - i * 2f, cy + i * LADDER_STEP * h, w, h, rotation - i * 1.2f, lift, tint)
+            } else {
+                painter.draw(batch, region, cx + i * STACK_STEP, cy - i * STACK_STEP, w, h, rotation + i * 1.5f, lift, tint)
+            }
         }
         painter.draw(batch, region, cx, cy, w, h, rotation, lift, tint)
+        if (ladder && stackCount > 1) {
+            com.first.game.ui.table.Badge.draw(
+                batch, painter, art, cx + w * 0.36f, cy + h * 0.36f, w * 0.52f, lift,
+                "×$stackCount", assets.handLargeFont, Palette.INK, alpha,
+            )
+        }
         batch.setColor(Color.WHITE)
     }
 
@@ -96,5 +115,8 @@ class CardActor(
         /** Стопка: шаг сдвига нижней карты и сколько краёв видно максимум. */
         const val STACK_STEP = 3.2f
         const val MAX_STACK_VISIBLE = 4
+
+        /** Лесенка одинаковых карт: шаг вверх в долях высоты карты. */
+        const val LADDER_STEP = 0.085f
     }
 }

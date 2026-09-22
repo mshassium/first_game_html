@@ -9,7 +9,11 @@ import com.first.game.AnimationSpeed
  * только приводит картинку в соответствие. Поэтому упавшая или пропущенная
  * анимация не может испортить партию.
  */
-class AnimationDirector(private val speed: () -> AnimationSpeed) {
+class AnimationDirector(
+    private val speed: () -> AnimationSpeed,
+    /** Множитель темпа экрана поверх настройки игрока (стол клуба идёт медленнее). */
+    private val tempo: () -> Float = { 1f },
+) {
 
     /** Шаг анимации: делает своё дело и вызывает [onDone], когда закончил. */
     private val queue = ArrayDeque<(onDone: () -> Unit) -> Unit>()
@@ -38,7 +42,7 @@ class AnimationDirector(private val speed: () -> AnimationSpeed) {
 
     /** Длительность с учётом настройки скорости и режима «пропустить». */
     fun duration(seconds: Float): Float =
-        if (fastForward) 0f else seconds * speed().factor
+        if (fastForward) 0f else seconds * speed().factor * tempo()
 
     private fun pump() {
         if (running) return
