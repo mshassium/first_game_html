@@ -1,0 +1,16 @@
+{
+ "sheet": "/Users/railkhamitov/projects/personal/first_game_html/docs/gdx/12-art-direction-lab/e9-club-game/out/K_BACK_gpt-image-2.5-sunburst_1.png",
+ "items": [
+  {
+   "name": "CARD_BACK",
+   "box": [
+    217,
+    287,
+    807,
+    1208
+   ],
+   "w": 590,
+   "h": 921
+  }
+ ]
+}

@@ -34,7 +34,8 @@ fun menuButton(
 ): TextButton {
     val button = TextButton(text, theme.button)
     val label = button.label
-    val region = assets.icon(icon ?: "")
+    // На бумаге клуба латунные иконки старого набора выглядят чужими — только текст.
+    val region = if (assets.table.available) null else assets.icon(icon ?: "")
 
     // Длинная подпись на узкой кнопке наезжает на иконку, поэтому её ужимаем.
     // Ширина известна не всегда: в главном меню кнопки заведомо просторные.

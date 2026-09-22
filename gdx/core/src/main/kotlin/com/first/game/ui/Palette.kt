@@ -31,6 +31,25 @@ object Palette {
         Letter.T to Color.valueOf("C6B3FF"),
     )
 
+    /**
+     * Чернила на бумаге (E9): записи в блокноте, подписи, текст правил. Светлая
+     * палитра выше рассчитана на тёмные панели и на кремовой бумаге не читается.
+     */
+    val INK: Color = Color.valueOf("2B3354")
+    val INK_SOFT: Color = Color.valueOf("4D5063")
+    val INK_ACCENT: Color = Color.valueOf("8A3B22")
+
+    /** Насыщенные цвета школ — как буквы, нарисованные на картах. Для бумаги и выбивок. */
+    private val SCHOOL_INK = mapOf(
+        Letter.F to Color.valueOf("2F6EA8"),
+        Letter.I to Color.valueOf("3F7A3A"),
+        Letter.R to Color.valueOf("C07A1E"),
+        Letter.S to Color.valueOf("A8322C"),
+        Letter.T to Color.valueOf("5A3F9E"),
+    )
+
+    fun schoolInk(letter: Letter): Color = SCHOOL_INK.getValue(letter)
+
     fun school(letter: Letter): Color = SCHOOL.getValue(letter)
 
     /** Затемнённый вариант цвета школы — для теней и подложек. */

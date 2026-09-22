@@ -32,6 +32,13 @@ class Assets : Disposable {
     /** Тёмные чернила со светлой обводкой — для текста по пергаменту. */
     lateinit var bodyInkFont: BitmapFont private set
 
+    /** Почерк стола: меню в блокноте, подписи на бумаге (E9). Белый — тонируется чернилами. */
+    lateinit var handFont: BitmapFont private set
+    lateinit var handLargeFont: BitmapFont private set
+
+    /** Предметы стола и сгенерированные тени/разметка. */
+    lateinit var table: com.first.game.ui.table.TableArt private set
+
     /** Настоящие ассеты найдены — заглушки не используются. */
     var usesGeneratedArt: Boolean = false
         private set
@@ -43,6 +50,9 @@ class Assets : Disposable {
         bodyFont = font("fonts/body.fnt")
         bodyBoldFont = font("fonts/body_bold.fnt")
         bodyInkFont = font("fonts/body_ink.fnt")
+        handFont = font("fonts/hand.fnt")
+        handLargeFont = font("fonts/hand_large.fnt")
+        table = com.first.game.ui.table.TableArt()
 
         if (Gdx.files.internal(CARDS_ATLAS).exists()) {
             cardsAtlas = TextureAtlas(Gdx.files.internal(CARDS_ATLAS))
@@ -128,6 +138,9 @@ class Assets : Disposable {
             bodyFont.dispose()
             bodyBoldFont.dispose()
             bodyInkFont.dispose()
+            handFont.dispose()
+            handLargeFont.dispose()
+            table.dispose()
         }
     }
 

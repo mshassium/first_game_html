@@ -73,7 +73,7 @@ tasks.register<JavaExec>("prepareBackgrounds") {
 /** Пакует нарезанные ассеты в атласы, которые грузит игра. */
 tasks.register<JavaExec>("packAtlases") {
     group = "assets"
-    description = "Собирает assets_src/{ui,cards,vfx} в gdx/assets/atlas"
+    description = "Собирает assets_src/{ui,cards,vfx,table} в gdx/assets/atlas"
     mainClass.set("com.first.game.tools.AtlasPackerKt")
     classpath = sourceSets["main"].runtimeClasspath
     args = listOf(

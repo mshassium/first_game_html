@@ -30,14 +30,19 @@ class Theme(val assets: Assets) {
     val panel: Drawable = stretchable("panel_wood", 0.06f, 0.17f, assets.panel)
     val panelStone: Drawable = stretchable("panel_stone", COMPACT_SPLIT, COMPACT_SPLIT, assets.panelStone)
     val panelParchment: Drawable = stretchable("panel_parchment", 0.22f, 0.30f, assets.panelStone)
-    val modalFrame: Drawable = stretchable("modal_frame", COMPACT_SPLIT, COMPACT_SPLIT, assets.panel)
+    /**
+     * Рамка окна — лист из блокнота на столе (E9): окна правил, настроек, форм
+     * лежат бумагой на том же столе, а не висят резной панелью поверх него.
+     */
+    val modalFrame: Drawable = paper("paper_sheet", 0.12f, 0.16f) ?: stretchable("modal_frame", COMPACT_SPLIT, COMPACT_SPLIT, assets.panel)
     val slot: Drawable = stretchable("slot_card", 0.30f, 0.30f, assets.slot)
 
-    val titleLarge = Label.LabelStyle(assets.titleLargeFont, Color.WHITE)
-    val title = Label.LabelStyle(assets.titleFont, Color.WHITE)
-    val body = Label.LabelStyle(assets.bodyFont, Palette.TEXT)
-    val bodyMuted = Label.LabelStyle(assets.bodyFont, Palette.TEXT_MUTED)
-    val bodyBold = Label.LabelStyle(assets.bodyBoldFont, Palette.TEXT)
+    // Заголовки пишутся от руки, текст — тёмными чернилами: всё читается на бумаге.
+    val titleLarge = Label.LabelStyle(assets.handLargeFont, Palette.INK)
+    val title = Label.LabelStyle(assets.handFont, Palette.INK)
+    val body = Label.LabelStyle(assets.bodyInkFont, Color.WHITE)
+    val bodyMuted = Label.LabelStyle(assets.bodyInkFont, Palette.INK_SOFT)
+    val bodyBold = Label.LabelStyle(assets.handFont, Palette.INK_ACCENT)
 
     /**
      * Поле ввода: ник, название комнаты, пароль.
@@ -47,15 +52,37 @@ class Theme(val assets: Assets) {
      * подкрашенным палитрой.
      */
     val textField = TextField.TextFieldStyle(
-        assets.bodyFont,
-        Palette.TEXT,
-        TextureRegionDrawable(assets.white).tint(Palette.GOLD_LIGHT),
-        TextureRegionDrawable(assets.white).tint(Palette.rgba(Palette.GOLD, 0.35f)),
-        fieldBackground("dropdown_closed"),
+        assets.bodyInkFont,
+        Color.WHITE,
+        TextureRegionDrawable(assets.white).tint(Palette.INK),
+        TextureRegionDrawable(assets.white).tint(Palette.rgba(Palette.INK, 0.25f)),
+        paperField(0.5f),
     ).apply {
-        focusedBackground = fieldBackground("dropdown_focus")
-        messageFontColor = Palette.TEXT_MUTED
-        messageFont = assets.bodyFont
+        focusedBackground = paperField(0.95f)
+        messageFontColor = Palette.INK_SOFT
+        messageFont = assets.bodyInkFont
+    }
+
+    /**
+     * Поле ввода на бумаге: светлая плашка с линией-подчёркиванием, как строка
+     * в бланке. [line] — насколько заметна линия (в фокусе — ярче).
+     */
+    private fun paperField(line: Float): Drawable = object : com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable() {
+        init {
+            leftWidth = FIELD_PAD_X
+            rightWidth = FIELD_PAD_X
+            topHeight = FIELD_PAD_Y
+            bottomHeight = FIELD_PAD_Y
+        }
+
+        override fun draw(batch: com.badlogic.gdx.graphics.g2d.Batch, x: Float, y: Float, width: Float, height: Float) {
+            val old = Color(batch.color)
+            batch.setColor(1f, 0.98f, 0.93f, 0.85f * old.a)
+            batch.draw(assets.white, x, y, width, height)
+            batch.setColor(Palette.INK.r, Palette.INK.g, Palette.INK.b, line * old.a)
+            batch.draw(assets.white, x + 6f, y + 4f, width - 12f, 2f)
+            batch.color = old
+        }
     }
 
     /**
@@ -74,7 +101,11 @@ class Theme(val assets: Assets) {
             bottomHeight = FIELD_PAD_Y
         }
 
-    val button = TextButton.TextButtonStyle(
+    /**
+     * Кнопка — бумажная бирка со шнурком (E9), подпись от руки. Нажатая темнеет,
+     * как бумага под пальцем. Без атласа стола — прежняя латунная кнопка.
+     */
+    val button = paperButton() ?: TextButton.TextButtonStyle(
         stretchable("btn_primary_up", 0.12f, 0.32f, assets.buttonUp),
         stretchable("btn_primary_down", 0.12f, 0.32f, assets.buttonDown),
         null,
@@ -86,8 +117,8 @@ class Theme(val assets: Assets) {
         disabledFontColor = Palette.TEXT_MUTED
     }
 
-    /** Кнопка для узких мест: те же спрайты, но с ужатыми углами. */
-    val buttonCompact = TextButton.TextButtonStyle(
+    /** Кнопка для узких мест: та же бирка. */
+    val buttonCompact = paperButton() ?: TextButton.TextButtonStyle(
         stretchable("btn_primary_up", 0.12f, 0.32f, assets.buttonUp, COMPACT_BUTTON_SCALE),
         stretchable("btn_primary_down", 0.12f, 0.32f, assets.buttonDown, COMPACT_BUTTON_SCALE),
         null,
@@ -95,6 +126,50 @@ class Theme(val assets: Assets) {
     ).apply {
         fontColor = Color.WHITE
         downFontColor = Palette.GOLD_LIGHT
+    }
+
+    /**
+     * Кнопка на бумаге — строка почерком, подчёркнутая карандашом. Бирка со
+     * шнурком при растяжке наезжала шнурком на подпись и читалась как ценник.
+     */
+    private fun paperButton(): TextButton.TextButtonStyle? {
+        if (!assets.table.available) return null
+        val up = pencilLine(0.35f, Palette.INK)
+        val down = pencilLine(0.8f, Palette.INK_ACCENT)
+        return TextButton.TextButtonStyle(up, down, null, assets.handFont).apply {
+            over = pencilLine(0.7f, Palette.INK_ACCENT)
+            disabled = pencilLine(0.15f, Palette.INK_SOFT)
+            fontColor = Palette.INK
+            overFontColor = Palette.INK_ACCENT
+            downFontColor = Palette.INK_ACCENT
+            disabledFontColor = Palette.INK_SOFT
+        }
+    }
+
+    /** Карандашная черта под подписью, слегка неровная — от руки. */
+    private fun pencilLine(alpha: Float, ink: Color): Drawable = object : com.badlogic.gdx.scenes.scene2d.utils.BaseDrawable() {
+        override fun draw(batch: com.badlogic.gdx.graphics.g2d.Batch, x: Float, y: Float, width: Float, height: Float) {
+            val old = Color(batch.color)
+            batch.setColor(ink.r, ink.g, ink.b, alpha * old.a)
+            val inset = width * 0.12f
+            batch.draw(assets.white, x + inset, y + height * 0.14f, width - inset * 2f, 2.2f)
+            batch.draw(assets.white, x + inset * 1.4f, y + height * 0.14f - 2f, width * 0.35f, 1.4f)
+            batch.color = old
+        }
+    }
+
+    /**
+     * Бумага из атласа стола девятипатчем: края (рваный верх листа, шнурок бирки)
+     * не растягиваются, середина тянется. Null — атласа стола нет.
+     */
+    private fun paper(name: String, horizontal: Float, vertical: Float, tint: Color = Color.WHITE): Drawable? {
+        val region = assets.table.region(name) ?: return null
+        val left = (region.regionWidth * horizontal).toInt().coerceAtLeast(1)
+        val right = (region.regionWidth * 0.08f).toInt().coerceAtLeast(1)
+        val top = (region.regionHeight * vertical).toInt().coerceAtLeast(1)
+        val patch = NinePatch(region, left, right, top, top)
+        patch.setPadding(0f, 0f, 0f, 0f)
+        return NinePatchDrawable(patch).tint(tint)
     }
 
     /**

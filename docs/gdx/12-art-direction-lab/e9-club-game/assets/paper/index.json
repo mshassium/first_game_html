@@ -1,0 +1,38 @@
+{
+ "sheet": "/private/tmp/claude-501/-Users-railkhamitov-projects-personal-first-game-html/67f0d9f9-46c0-4d68-918b-874af91e0b65/scratchpad/P_PAPER_crop.png",
+ "items": [
+  {
+   "name": "NOTEPAD",
+   "box": [
+    25,
+    58,
+    846,
+    630
+   ],
+   "w": 821,
+   "h": 572
+  },
+  {
+   "name": "TAG",
+   "box": [
+    910,
+    28,
+    1242,
+    457
+   ],
+   "w": 332,
+   "h": 429
+  },
+  {
+   "name": "SHEET",
+   "box": [
+    897,
+    501,
+    1230,
+    634
+   ],
+   "w": 333,
+   "h": 133
+  }
+ ]
+}

@@ -79,6 +79,12 @@ private val ATLASES = listOf(
     // дисплее, поэтому 768 в атласе — троекратный запас впустую.
     AtlasSpec("cards", "cards", 2048, maxSprite = 512),
     AtlasSpec("vfx", "vfx", 1024, maxSprite = 256),
+    // Предметы стола (E9): жетоны, бумага, кубики, свеча. Блокнот и лист
+    // раскрываются почти на весь экран — им свой потолок.
+    AtlasSpec(
+        "table", "table", 2048, maxSprite = 256,
+        spriteCaps = listOf("notepad" to 1024, "paper_sheet" to 768, "paper_tag" to 512, "candle" to 384),
+    ),
 )
 
 fun main(args: Array<String>) {

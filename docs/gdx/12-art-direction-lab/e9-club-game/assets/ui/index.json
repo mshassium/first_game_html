@@ -1,0 +1,49 @@
+{
+ "sheet": "/private/tmp/claude-501/-Users-railkhamitov-projects-personal-first-game-html/67f0d9f9-46c0-4d68-918b-874af91e0b65/scratchpad/T_UI_crop.png",
+ "items": [
+  {
+   "name": "PUNCH",
+   "box": [
+    28,
+    129,
+    295,
+    404
+   ],
+   "w": 267,
+   "h": 275
+  },
+  {
+   "name": "MARKER",
+   "box": [
+    341,
+    128,
+    613,
+    407
+   ],
+   "w": 272,
+   "h": 279
+  },
+  {
+   "name": "MENU",
+   "box": [
+    664,
+    128,
+    935,
+    407
+   ],
+   "w": 271,
+   "h": 279
+  },
+  {
+   "name": "RULES",
+   "box": [
+    984,
+    129,
+    1256,
+    408
+   ],
+   "w": 272,
+   "h": 279
+  }
+ ]
+}

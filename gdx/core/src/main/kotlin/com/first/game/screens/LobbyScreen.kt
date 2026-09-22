@@ -131,14 +131,15 @@ class LobbyScreen(private val game: FirstGame, private val room: RoomInfo) : Ktx
         val capSize = (worldHeight * 0.05f).coerceIn(26f, 40f)
         val buttonWidth = (worldWidth * 0.3f).coerceIn(240f, 420f)
         val buttonHeight = (worldHeight * 0.085f).coerceIn(44f, 70f)
+        onPaper(worldWidth, worldHeight)
 
         root.add(Label(Strings["online.waiting.title"], theme.titleLarge).apply {
-            color = Palette.GOLD_LIGHT
+            color = Palette.INK_ACCENT
             setAlignment(Align.center)
         }).padBottom(gap).row()
 
         root.add(Label(Strings["online.code"], theme.bodyMuted)).padBottom(gap * 0.3f).row()
-        root.add(Label(room.code, theme.titleLarge).apply { color = Palette.GOLD_LIGHT })
+        root.add(Label(room.code, theme.titleLarge).apply { color = Palette.INK_ACCENT })
             .padBottom(gap * 0.4f).row()
 
         // Код диктуют голосом или пересылают, поэтому его нужно уметь забрать
@@ -156,6 +157,18 @@ class LobbyScreen(private val game: FirstGame, private val room: RoomInfo) : Ktx
         root.add(
             menuButton(theme, game.assets, game.sound, Strings["online.leave"], null, capSize, buttonWidth) { leave() },
         ).size(buttonWidth, buttonHeight).row()
+    }
+
+    /**
+     * Содержимое экрана — на листе из блокнота посреди стола (E9): прямо по
+     * картине клуба почерк не читается.
+     */
+    private fun onPaper(worldWidth: Float, worldHeight: Float) {
+        if (!game.assets.table.available) return
+        root.setFillParent(false)
+        root.setBounds(worldWidth * 0.2f, worldHeight * 0.03f, worldWidth * 0.6f, worldHeight * 0.94f)
+        root.background = theme.modalFrame
+        root.pad(worldHeight * 0.1f, worldWidth * 0.04f, worldHeight * 0.05f, worldWidth * 0.04f)
     }
 
     private companion object {

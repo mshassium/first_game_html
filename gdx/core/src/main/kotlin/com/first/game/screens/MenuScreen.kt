@@ -91,6 +91,12 @@ class MenuScreen(private val game: FirstGame) : KtxScreen {
 
     private fun buildMenu() {
         root.clear()
+        notepad?.remove()
+        notepad = null
+        if (game.assets.table.available) {
+            buildNotepadMenu()
+            return
+        }
         root.setFillParent(true)
         // Фон нарисован так, что левая треть тёмная и пустая — меню становится там.
         if (game.assets.background("bg_menu") != null) root.left().padLeft(stage.viewport.worldWidth * 0.06f)
@@ -115,7 +121,7 @@ class MenuScreen(private val game: FirstGame) : KtxScreen {
         )
 
         val title = Label(Strings["app.title"], theme.titleLarge).apply {
-            color = Palette.GOLD_LIGHT
+            color = Palette.INK_ACCENT
             setAlignment(Align.center)
         }
         val subtitle = Label(Strings["app.subtitle"], theme.bodyMuted).apply { setAlignment(Align.center) }
@@ -159,6 +165,37 @@ class MenuScreen(private val game: FirstGame) : KtxScreen {
             root.add(menuButton(text, icon, action))
                 .size(buttonWidth, buttonHeight).padBottom(gap).row()
         }
+    }
+
+    private var notepad: com.first.game.ui.table.Notepad? = null
+
+    /**
+     * Меню светлого клуба (E8 р.2, E9): раскрытый блокнот на пустом столе. Слева
+     * название игры, справа пункты почерком — то же, что пауза и итог партии.
+     */
+    private fun buildNotepadMenu() {
+        val pad = com.first.game.ui.table.Notepad(
+            game.assets, theme, stage.viewport.worldWidth, stage.viewport.worldHeight, dim = 0f,
+        )
+        pad.leftPage(Strings["app.title"], Strings["app.subtitle"], Palette.INK_ACCENT)
+        val items = mutableListOf<Pair<String, () -> Unit>>()
+        if (SaveGame.exists) items += Strings["menu.continue"] to { game.continueGame() }
+        items += listOf(
+            Strings["menu.play"] to { confirmNewGame() },
+            Strings["menu.online"] to { game.showOnline() },
+            Strings["menu.rules"] to { overlay.showRules() },
+            Strings["menu.settings"] to { showSettings() },
+            Strings.language.label to { toggleLanguage() },
+        )
+        items.forEachIndexed { index, (text, action) ->
+            pad.item(index, text) {
+                game.sound.play(SoundManager.Sfx.UI_CLICK)
+                action()
+            }
+        }
+        stage.addActor(pad)
+        pad.toBack()
+        notepad = pad
     }
 
     /** Веер карт вместо эмблемы: показывается, пока её нет в атласе. */
@@ -226,7 +263,7 @@ class MenuScreen(private val game: FirstGame) : KtxScreen {
         val button = TextButton(text, theme.button)
         val label = button.label
         val size = (stage.viewport.worldHeight * 0.055f).coerceIn(28f, 44f)
-        val region = game.assets.icon(icon ?: "")
+        val region = if (game.assets.table.available) null else game.assets.icon(icon ?: "")
 
         button.clearChildren()
         label.setAlignment(Align.center)

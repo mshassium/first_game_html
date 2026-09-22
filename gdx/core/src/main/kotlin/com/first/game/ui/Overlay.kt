@@ -60,7 +60,8 @@ class Overlay(
         val group = Group()
         group.setBounds(0f, 0f, worldWidth, worldHeight)
 
-        val dim = Image(theme.dim(0.88f))
+        // Лист лежит на столе: стол под ним притушен, но виден (E9).
+        val dim = Image(theme.dim(0.5f))
         dim.setBounds(0f, 0f, worldWidth, worldHeight)
         group.addActor(dim)
 
@@ -120,13 +121,9 @@ class Overlay(
         group.addActor(scroll)
         stage.scrollFocus = scroll
 
-        // Круглая кнопка закрытия в углу панели.
-        assets.icon("close")?.let { icon ->
-            val close = Button(
-                TextureRegionDrawable(assets.roundButtonUp),
-                TextureRegionDrawable(assets.roundButtonDown),
-            )
-            close.add(Image(icon)).grow()
+        // Закрыть — бумажная бирка с крестиком в углу листа.
+        run {
+            val close = com.badlogic.gdx.scenes.scene2d.ui.TextButton("×", theme.buttonCompact)
             // Размер по меньшей стороне: на вытянутом экране кнопка от высоты
             // выходила больше самой панели. Положение ограничено краями экрана —
             // у широкой панели угол уходил за границу.
@@ -201,7 +198,7 @@ class Overlay(
 
     private fun heading(text: String, scale: Float): Label =
         Label(text, theme.bodyBold).apply {
-            color = Palette.GOLD_LIGHT
+            color = Palette.INK_ACCENT
             setFontScale(scale)
         }
 

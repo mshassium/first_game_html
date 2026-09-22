@@ -1,0 +1,60 @@
+{
+ "sheet": "/private/tmp/claude-501/-Users-railkhamitov-projects-personal-first-game-html/67f0d9f9-46c0-4d68-918b-874af91e0b65/scratchpad/T_FX_crop.png",
+ "items": [
+  {
+   "name": "TOK_F",
+   "box": [
+    24,
+    160,
+    246,
+    398
+   ],
+   "w": 222,
+   "h": 238
+  },
+  {
+   "name": "TOK_I",
+   "box": [
+    291,
+    161,
+    516,
+    395
+   ],
+   "w": 225,
+   "h": 234
+  },
+  {
+   "name": "TOK_R",
+   "box": [
+    560,
+    160,
+    788,
+    398
+   ],
+   "w": 228,
+   "h": 238
+  },
+  {
+   "name": "TOK_S",
+   "box": [
+    835,
+    159,
+    1066,
+    398
+   ],
+   "w": 231,
+   "h": 239
+  },
+  {
+   "name": "TOK_T",
+   "box": [
+    1111,
+    161,
+    1339,
+    396
+   ],
+   "w": 228,
+   "h": 235
+  }
+ ]
+}

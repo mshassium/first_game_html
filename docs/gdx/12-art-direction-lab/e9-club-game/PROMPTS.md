@@ -1,0 +1,96 @@
+# E9 — игра на референсе M9_3: ассеты для сборки libGDX
+
+Модель — GPT Image 2.5 Sunburst. Первый референс всегда M9_3 (мир, свет), второй — принятый дизайн предмета.
+Листы режутся `tools/artlab/sheetcut.py`: предметы на пустом тёмном коврике, крупно и порознь, тени рисует движок.
+
+### K_F — карта F крупно
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M10_gpt-5.4-image-2_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. In the middle of the frame lies ONE single large playing card, flat, seen from directly above without any perspective distortion, taking about two thirds of the frame height, with generous empty dark mat around it on every side.
+The card is drawn EXACTLY like the matching card in the SECOND attached image (same card stock, same thin gold corner ornament, same hand-painted brush-stroke lettering): portrait 2:3, one huge capital letter F in ice blue with a small padlock emblem beneath it.
+Plain dark mat, no printed markings, no other objects.
+Aspect ratio 2:3. No text other than the one letter, no numbers, no logos, no watermark.
+```
+
+### K_I — карта I крупно
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M10_gpt-5.4-image-2_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. In the middle of the frame lies ONE single large playing card, flat, seen from directly above without any perspective distortion, taking about two thirds of the frame height, with generous empty dark mat around it on every side.
+The card is drawn EXACTLY like the matching card in the SECOND attached image (same card stock, same thin gold corner ornament, same hand-painted brush-stroke lettering): portrait 2:3, one huge capital letter I in jade green with a small sprout emblem beneath it.
+Plain dark mat, no printed markings, no other objects.
+Aspect ratio 2:3. No text other than the one letter, no numbers, no logos, no watermark.
+```
+
+### K_R — карта R крупно
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M10_gpt-5.4-image-2_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. In the middle of the frame lies ONE single large playing card, flat, seen from directly above without any perspective distortion, taking about two thirds of the frame height, with generous empty dark mat around it on every side.
+The card is drawn EXACTLY like the matching card in the SECOND attached image (same card stock, same thin gold corner ornament, same hand-painted brush-stroke lettering): portrait 2:3, one huge capital letter R in amber with a small quill feather emblem beneath it.
+Plain dark mat, no printed markings, no other objects.
+Aspect ratio 2:3. No text other than the one letter, no numbers, no logos, no watermark.
+```
+
+### K_S — карта S крупно
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M10_gpt-5.4-image-2_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. In the middle of the frame lies ONE single large playing card, flat, seen from directly above without any perspective distortion, taking about two thirds of the frame height, with generous empty dark mat around it on every side.
+The card is drawn EXACTLY like the matching card in the SECOND attached image (same card stock, same thin gold corner ornament, same hand-painted brush-stroke lettering): portrait 2:3, one huge capital letter S in crimson with a small shadowy hand emblem beneath it.
+Plain dark mat, no printed markings, no other objects.
+Aspect ratio 2:3. No text other than the one letter, no numbers, no logos, no watermark.
+```
+
+### K_T — карта T крупно
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M10_gpt-5.4-image-2_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. In the middle of the frame lies ONE single large playing card, flat, seen from directly above without any perspective distortion, taking about two thirds of the frame height, with generous empty dark mat around it on every side.
+The card is drawn EXACTLY like the matching card in the SECOND attached image (same card stock, same thin gold corner ornament, same hand-painted brush-stroke lettering): portrait 2:3, one huge capital letter T in violet with a small bear-trap emblem beneath it.
+Plain dark mat, no printed markings, no other objects.
+Aspect ratio 2:3. No text other than the one letter, no numbers, no logos, no watermark.
+```
+
+### K_BACK — рубашка карты крупно
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M10_gpt-5.4-image-2_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. In the middle of the frame lies ONE single large playing card FACE-DOWN, flat, seen from directly above without any perspective distortion, taking about two thirds of the frame height, with generous empty dark mat around it on every side.
+The card back is EXACTLY like the face-down card in the SECOND attached image: dark indigo back with a cream rune compass emblem in the centre and a thin cream border, rounded corners.
+Plain dark mat, no printed markings, no other objects.
+Aspect ratio 2:3. No text, no letters, no numbers, no logos, no watermark.
+```
+
+### T_FX — жетоны пяти эффектов
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M11_gpt-image-2.5-sunburst_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat, close in. Lying alone on the plain mat in one row, WELL SEPARATED with a gap of at least half a token between neighbours, all the same size, seen from directly above:
+five round tokens drawn EXACTLY like the SECOND attached image — (1) ice-blue rim with a padlock, (2) jade-green rim with a sprout in soil, (3) amber rim with a quill feather, (4) crimson rim with a shadowy hand, (5) violet rim with a bear trap.
+Plain dark mat with NO printed markings, no slot outlines, no border ornaments inside the frame, no other objects.
+Aspect ratio 16:9. No text, no letters, no numbers, no logos, no watermark.
+```
+
+### T_UI — служебные жетоны
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png, docs/gdx/12-art-direction-lab/e8-one-canvas/out/M11_gpt-image-2.5-sunburst_1.png
+Painterly digital illustration in exactly the style, palette and lighting of the FIRST attached image — the same bright tabletop-game store, the same honey-toned oak table, the same daylight plus warm pendant lamps, the same visible brushwork.
+The camera looks straight DOWN at the empty dark playmat, close in. Lying alone on the plain mat in one row, WELL SEPARATED, all the same size, seen from directly above, four round tokens of the same family as the SECOND attached image (dark walnut wood, worn painted-model finish) but with a plain NATURAL WOOD rim instead of a coloured one:
+(1) a token with a completely EMPTY smooth cream-painted centre (a blank punch-board token); (2) a token with a small carved brass hourglass on its face; (3) a token with three short carved horizontal bars on its face (a menu symbol); (4) a token with a small carved open book on its face.
+Plain dark mat with NO printed markings, no other objects.
+Aspect ratio 16:9. No text, no letters, no numbers, no logos, no watermark.
+```
+
+### P_PAPER — бумага интерфейса
+```prompt
+refs: docs/gdx/12-art-direction-lab/e8-one-canvas/out/M9_gpt-5.4-image-2_3.png
+Painterly digital illustration in exactly the style, palette and lighting of the attached image — the same bright tabletop-game store, the same honey-toned oak table, daylight plus warm pendant lamps, visible brushwork.
+The camera looks straight DOWN at the empty dark playmat. Lying alone on the plain mat, well separated from each other, seen from directly above without perspective:
+(1) on the left, an OPEN spiral-bound notepad, both pages blank cream paper with faint blue ruled lines and a thin red margin line, a metal spiral along the vertical fold, taking half of the frame width;
+(2) top right, a single loose sheet torn from that notepad, blank cream paper with faint ruled lines, a ragged torn top edge, lying perfectly straight;
+(3) bottom right, a small blank cream paper price tag, rectangular with rounded corners and a tiny punched hole with a short brown string at its left end, lying perfectly straight.
+Plain dark mat with NO printed markings, no other objects.
+Aspect ratio 16:9. No text, no letters, no numbers, no logos, no watermark.
+```

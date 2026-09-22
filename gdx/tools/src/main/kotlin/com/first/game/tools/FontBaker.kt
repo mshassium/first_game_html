@@ -86,6 +86,17 @@ private val SPECS = listOf(
         fillTop = Color(0xFF, 0xFA, 0xEE), fillBottom = Color(0xDE, 0xD5, 0xC0),
         outlineColor = Color(0x14, 0x10, 0x0C), outlineWidth = 2f, shadowOffset = 1, pageSize = 512,
     ),
+    // Почерк стола (E6/E9): всё, что игрок читает на бумаге — меню в блокноте,
+    // счёт, правила. Заливка белая и без обводки: цвет чернил задаёт движок
+    // тонированием, так одна текстура пишет и графитом, и цветом школы.
+    FontSpec(
+        name = "hand", source = "Caveat-SemiBold.ttf", size = 44,
+        fillTop = Color.WHITE, fillBottom = Color.WHITE, pageSize = 1024,
+    ),
+    FontSpec(
+        name = "hand_large", source = "Caveat-SemiBold.ttf", size = 84,
+        fillTop = Color.WHITE, fillBottom = Color.WHITE, pageSize = 2048,
+    ),
 )
 
 fun main(args: Array<String>) {

@@ -250,10 +250,11 @@ class OnlineScreen(private val game: FirstGame) : KtxScreen {
         val gap = worldHeight * 0.016f
         val capSize = (worldHeight * 0.05f).coerceIn(26f, 40f)
         val rowHeight = (worldHeight * 0.09f).coerceIn(44f, 74f)
-        val listWidth = (worldWidth * 0.62f).coerceIn(320f, 760f)
+        onPaper(worldWidth, worldHeight)
+        val listWidth = (worldWidth * 0.5f).coerceIn(320f, 640f)
 
         root.add(Label(Strings["online.title"], theme.titleLarge).apply {
-            color = Palette.GOLD_LIGHT
+            color = Palette.INK_ACCENT
         }).padTop(gap * 2f).row()
 
         val hint = when {
@@ -296,6 +297,18 @@ class OnlineScreen(private val game: FirstGame) : KtxScreen {
             menuButton(theme, game.assets, game.sound, Strings["common.back"], null, capSize, buttonWidth) { game.showMenu() },
         ).size(buttonWidth, rowHeight).row()
         root.add(bottom).padTop(gap * 0.6f).row()
+    }
+
+    /**
+     * Содержимое экрана — на листе из блокнота посреди стола (E9): прямо по
+     * картине клуба почерк не читается.
+     */
+    private fun onPaper(worldWidth: Float, worldHeight: Float) {
+        if (!game.assets.table.available) return
+        root.setFillParent(false)
+        root.setBounds(worldWidth * 0.2f, worldHeight * 0.03f, worldWidth * 0.6f, worldHeight * 0.94f)
+        root.background = theme.modalFrame
+        root.pad(worldHeight * 0.1f, worldWidth * 0.04f, worldHeight * 0.05f, worldWidth * 0.04f)
     }
 
     private fun defaultRoomName(): String = Auth.nickname ?: Strings["online.title"]

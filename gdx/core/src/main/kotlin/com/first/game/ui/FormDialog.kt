@@ -94,7 +94,7 @@ class FormDialog(
         content.top()
 
         content.add(Label(title, theme.title).apply {
-            color = Palette.GOLD_LIGHT
+            color = Palette.INK_ACCENT
             setAlignment(Align.center)
         }).width(panelWidth * 0.86f).padBottom(gap * 0.6f).row()
 
