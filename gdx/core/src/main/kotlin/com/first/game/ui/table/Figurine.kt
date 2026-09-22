@@ -5,291 +5,367 @@ import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureRegion
 import com.badlogic.gdx.math.Interpolation
 import com.badlogic.gdx.math.MathUtils
-import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.scenes.scene2d.Actor
 
 /**
- * Фигурка игрока на подставке (E9 р.3): маг — соперник, девушка в наушниках — вы.
+ * Фигурка игрока на подставке (E9 р.4): маг — соперник, девушка в наушниках — вы.
  *
- * Как и дракончик, это один нарисованный спрайт, оживлённый деформацией сетки.
- * Подставка и ноги неподвижны: вес деформации нулевой ниже бёдер и плавно растёт
- * к поясу, поэтому движется только сама фигурка. Лицо меняется заплатками того
- * же рисунка — спокойное, радость, злость, закрытые глаза.
+ * Анимируется как настоящая миниатюра в покадровой съёмке: подставка лежит
+ * отдельным неподвижным спрайтом, а фигурка меняет нарисованные позы (руки,
+ * посох, огонёк, магия, прыжок) и при этом по-настоящему движется — подпрыгивает
+ * над подставкой, приседает перед прыжком, пружинит при приземлении, качается
+ * в танце, крутится. Поверх одной позы ничего не гнётся: деформация сетки
+ * судьёй отвергнута (р.3 — «топорно», «бесконечно деформируется»).
  *
- * У каждого свой характер движения:
- * * маг — неторопливый: дышит, кивает, огонёк в ладони парит и искрит;
- * * девушка — в ритме музыки из наушников: качает головой, пружинит, хвост волос
- *   запаздывает за головой, зелёная магия пульсирует в ладони.
- *
- * Реакции: [Mood.JOY] — на собственный эффект, [Mood.ANGER] — на пакость соперника
- * (запрет, ловушка, кража), [Mood.WIN] и [Mood.LOSE] — в конце партии.
+ * Каждая эмоция — несколько сценок ([Step]-последовательностей); сценка выбирается
+ * случайно и не повторяется подряд. В покое фигурка стоит спокойно и изредка
+ * делает что-то своё: маг смотрит в огонёк, девушка слушает музыку и пританцовывает.
  */
 class Figurine(
     private val character: Character,
     art: TableArt,
     private val spaceProvider: () -> TableSpace?,
-    /** Искры магии: мир x, y, сколько, всплеск ли. */
+    /** Искры магии: мир x, y, сколько, всплеск ли, цвет. */
     private val sparks: (Float, Float, Int, Boolean, Color) -> Unit,
+    /** Фигурка топнула или приземлилась — стол чуть вздрагивает. */
+    private val thud: (Float, Float, Float) -> Unit,
 ) : Actor() {
 
     enum class Character { WIZARD, GIRL }
 
     enum class Mood { JOY, ANGER, WIN, LOSE }
 
-    private val name = if (character == Character.WIZARD) "wizard" else "girl"
-    private val body: TextureRegion? = art.region(name)
-    private val faceHappy = art.region("${name}_happy")
-    private val faceAngry = art.region("${name}_angry")
-    private val faceBlink = art.region("${name}_blink")
-    private val shadow = art.roundShadow
+    /**
+     * Шаг сценки: поза и что с ней происходит за [time] секунд.
+     * [jump] — высота прыжка (дугой), [tilt] — наклон к концу шага, [dx] — сдвиг
+     * в сторону стола, [shake] — дрожь, [spin] — число оборотов вокруг себя,
+     * [land] — удар о подставку в конце, [burst] — всплеск искр в точке позы.
+     */
+    private class Step(
+        val pose: String,
+        val time: Float,
+        val jump: Float = 0f,
+        val tilt: Float = 0f,
+        val dx: Float = 0f,
+        val shake: Float = 0f,
+        val spin: Float = 0f,
+        val squash: Float = 0f,
+        val land: Boolean = false,
+        val burst: Int = 0,
+        val burstAt: Pair<Float, Float> = 0.5f to 0.9f,
+    )
 
+    private val prefix = if (character == Character.WIZARD) "wizard" else "girl"
+    private val base: TextureRegion? = art.figureRegion("${prefix}_base")
+    private val poses = POSES.getValue(character).associateWith { art.figureRegion("${prefix}_$it") }
+    private val idle: TextureRegion? = poses["idle"]
+    private val shadow = art.roundShadow
     private val spec = if (character == Character.WIZARD) WIZARD else GIRL
-    private val mesh = SpriteMesh(spec.plateX, spec.plateY, spec.plateH, spec.aspect)
-    private val deformer: (Float, Float, Vector2) -> Unit = ::deform
     private val tint = Color()
 
     private var clock = MathUtils.random(10f)
+    private var routine: List<Step> = emptyList()
+    private var stepIndex = 0
+    private var stepTime = 0f
+    private var lastPick = -1
     private var mood: Mood? = null
-    private var moodTime = 0f
-    private var nextBlink = MathUtils.random(1f, 3f)
-    private var blink = 0f
+    private var fidgetIn = MathUtils.random(3f, 6f)
     private var sparkTimer = 0f
-    private var burstDone = false
 
-    // Сглаженные параметры позы.
-    private var head = 0f
-    private var lean = 0f
-    private var stretch = 0f
-    private var armL = 0f
-    private var armR = 0f
-    private var tremble = 0f
+    // Текущая поза; [swap] — сколько прошло с её смены (для «щелчка» кадра).
+    private var pose = "idle"
+    private var swap = 1f
 
-    // Прозрачность заплаток лица: плавная смена выражения.
-    private var happy = 0f
-    private var angry = 0f
-    private var closed = 0f
+    // Состояние от прошлого шага, от него интерполируется следующий.
+    private var fromTilt = 0f
+    private var fromDx = 0f
+    private var landing = 0f
 
     fun react(kind: Mood) {
         // Злость важнее радости: пакость соперника не перебивается собственной картой.
-        if (mood == Mood.ANGER && kind == Mood.JOY && moodTime < MOOD_TIME[Mood.ANGER.ordinal] * 0.7f) return
+        if (mood == Mood.ANGER && kind == Mood.JOY && routine.isNotEmpty()) return
         mood = kind
-        moodTime = 0f
-        burstDone = false
+        start(pick(kind))
+    }
+
+    private fun pick(kind: Mood): List<Step> {
+        val set = when (kind) {
+            Mood.JOY, Mood.WIN -> spec.joy
+            Mood.ANGER -> spec.anger
+            Mood.LOSE -> listOf(spec.lose)
+        }
+        var i = MathUtils.random(set.size - 1)
+        if (set.size > 1 && i == lastPick) i = (i + 1) % set.size
+        lastPick = i
+        return set[i]
+    }
+
+    private fun start(steps: List<Step>) {
+        fromTilt = currentTilt()
+        fromDx = currentDx()
+        routine = steps
+        stepIndex = 0
+        stepTime = 0f
+        setPose(steps.firstOrNull()?.pose ?: "idle")
+    }
+
+    private fun setPose(name: String) {
+        if (name == pose) return
+        pose = name
+        swap = 0f
     }
 
     override fun act(delta: Float) {
         super.act(delta)
         clock += delta
-        moodTime += delta
-        val m = mood
-        if (m != null && moodTime > MOOD_TIME[m.ordinal]) mood = null
+        swap = (swap + delta / SWAP_TIME).coerceAtMost(1f)
+        landing = (landing - delta / LAND_TIME).coerceAtLeast(0f)
 
-        nextBlink -= delta
-        if (nextBlink <= 0f) {
-            blink = 0.13f
-            nextBlink = if (MathUtils.randomBoolean(0.15f)) 0.3f else MathUtils.random(2.2f, 5.5f)
+        if (routine.isNotEmpty()) {
+            stepTime += delta
+            val step = routine[stepIndex]
+            if (stepTime >= step.time) finishStep(step)
+        } else {
+            when (mood) {
+                // Победитель радуется до конца, сценка за сценкой.
+                Mood.WIN -> start(pick(Mood.WIN))
+                Mood.LOSE -> Unit
+                else -> {
+                    mood = null
+                    setPose("idle")
+                    fidgetIn -= delta
+                    if (fidgetIn <= 0f) {
+                        fidgetIn = MathUtils.random(4f, 9f)
+                        start(spec.fidgets[MathUtils.random(spec.fidgets.size - 1)])
+                    }
+                }
+            }
         }
-        blink = (blink - delta).coerceAtLeast(0f)
-
-        val t = moodTime
-        val k = when (mood) {
-            null -> 0f
-            Mood.WIN, Mood.LOSE -> bump(t, MOOD_TIME[mood!!.ordinal], hold = true)
-            else -> bump(t, MOOD_TIME[mood!!.ordinal])
-        }
-        val targets = if (character == Character.WIZARD) wizardPose(t, k) else girlPose(t, k)
-        val ease = 1f - kotlin.math.exp(-delta * 12f)
-        head += (targets[0] - head) * ease
-        lean += (targets[1] - lean) * ease
-        stretch += (targets[2] - stretch) * ease
-        armL += (targets[3] - armL) * ease
-        armR += (targets[4] - armR) * ease
-        tremble = if (mood == Mood.ANGER) k else 0f
-
-        val faceEase = 1f - kotlin.math.exp(-delta * 18f)
-        happy += ((if (mood == Mood.JOY || mood == Mood.WIN) 1f else 0f) - happy) * faceEase
-        angry += ((if (mood == Mood.ANGER) 1f else 0f) - angry) * faceEase
-        closed += ((if (mood == Mood.LOSE || (blink > 0f && mood == null)) 1f else 0f) - closed) *
-            (1f - kotlin.math.exp(-delta * 40f))
-
-        emitSparks(delta, t)
+        ambientSparks(delta)
     }
 
-    /**
-     * Поза мага: [голова, наклон вперёд, растяжение, левая рука (с огнём), правая].
-     * Спокойный маг еле кивает и поднимает огонёк; радуясь — откидывает голову и
-     * вскидывает огонь; злясь — подаётся к столу, трясётся и бьёт посохом.
-     */
-    private fun wizardPose(t: Float, k: Float): FloatArray {
-        val idleHead = 0.035f * MathUtils.sin(clock * 0.7f)
-        val idleArm = 0.05f * MathUtils.sin(clock * 1.1f + 0.6f)
-        return when (mood) {
-            Mood.JOY, Mood.WIN -> floatArrayOf(
-                idleHead + 0.12f * k, -0.02f * k, 0.05f * k * (0.6f + 0.4f * MathUtils.sin(t * 12f)),
-                idleArm - 0.4f * k, 0f,
-            )
-            Mood.ANGER -> floatArrayOf(
-                idleHead - 0.1f * k + 0.05f * k * MathUtils.sin(t * 30f), 0.07f * k, -0.03f * k,
-                idleArm - 0.2f * k, 0.05f * k * MathUtils.sin(t * 22f),
-            )
-            Mood.LOSE -> floatArrayOf(idleHead - 0.18f * k, 0.02f * k, -0.05f * k, idleArm + 0.15f * k, 0f)
-            null -> floatArrayOf(idleHead, 0f, 0f, idleArm, 0f)
+    private fun finishStep(step: Step) {
+        val space = spaceProvider()
+        if (step.land && space != null) {
+            landing = 1f
+            val feet = feet(space)
+            thud(feet.first, feet.second, 0.45f)
         }
-    }
-
-    /**
-     * Поза девушки: качает головой в такт (ровный бит ~2 Гц), пружинит на ногах.
-     * Радуясь — вскидывает обе руки и подпрыгивает корпусом; злясь — наклоняется
-     * к столу, руки вперёд рывками, голова трясётся.
-     */
-    private fun girlPose(t: Float, k: Float): FloatArray {
-        val beat = MathUtils.sin(clock * MathUtils.PI2 * BEAT_HZ)
-        val idleHead = 0.07f * beat
-        val bounce = 0.012f * kotlin.math.abs(beat)
-        val idleArm = 0.06f * MathUtils.sin(clock * MathUtils.PI2 * BEAT_HZ * 0.5f)
-        return when (mood) {
-            Mood.JOY, Mood.WIN -> floatArrayOf(
-                idleHead * 0.5f + 0.08f * k * MathUtils.sin(t * 14f), 0f,
-                bounce + 0.06f * k * kotlin.math.abs(MathUtils.sin(t * 9f)),
-                idleArm - 0.55f * k, 0.55f * k,
-            )
-            Mood.ANGER -> floatArrayOf(
-                0.05f * k * MathUtils.sin(t * 34f) - 0.06f * k, 0.09f * k, -0.02f * k,
-                idleArm + 0.25f * k + 0.08f * k * MathUtils.sin(t * 26f), -0.2f * k,
-            )
-            Mood.LOSE -> floatArrayOf(-0.16f * k, 0.03f * k, -0.05f * k, idleArm + 0.2f * k, -0.2f * k)
-            null -> floatArrayOf(idleHead, 0f, bounce, idleArm, -idleArm * 0.6f)
+        if (step.burst > 0 && space != null) {
+            val (x, y) = pointOnPose(space, step.burstAt)
+            sparks(x, y, step.burst, true, spec.magic)
+        }
+        fromTilt = step.tilt
+        fromDx = step.dx
+        stepIndex++
+        stepTime = 0f
+        if (stepIndex >= routine.size) {
+            routine = emptyList()
+            // Возврат в покой: наклон и сдвиг гаснут отдельным коротким шагом, а не щелчком.
+            if (fromTilt != 0f || fromDx != 0f) {
+                routine = listOf(Step(if (mood == Mood.WIN) pose else "idle", RETURN_TIME))
+                stepIndex = 0
+                setPose(routine[0].pose)
+            } else if (mood != Mood.WIN) {
+                setPose("idle")
+            }
+        } else {
+            setPose(routine[stepIndex].pose)
         }
     }
 
-    /** Огонёк мага и магия девушки искрят; на всплесках эмоций — выброс искр. */
-    private fun emitSparks(delta: Float, t: Float) {
+    private fun currentStep(): Step? = routine.getOrNull(stepIndex)
+
+    private fun progress(): Float {
+        val s = currentStep() ?: return 1f
+        return (stepTime / s.time).coerceIn(0f, 1f)
+    }
+
+    private fun currentTilt(): Float {
+        val s = currentStep() ?: return fromTilt
+        val base = fromTilt + (s.tilt - fromTilt) * Interpolation.sine.apply(progress())
+        return base + s.shake * MathUtils.sin(stepTime * 42f)
+    }
+
+    private fun currentDx(): Float {
+        val s = currentStep() ?: return fromDx
+        return fromDx + (s.dx - fromDx) * Interpolation.swingOut.apply(progress())
+    }
+
+    private fun jumpHeight(): Float {
+        val s = currentStep() ?: return 0f
+        return MathUtils.sin(progress() * MathUtils.PI) * s.jump
+    }
+
+    /** Приседание: перед прыжком и при приземлении фигурка сжимается по высоте. */
+    private fun squash(): Float {
+        val s = currentStep()
+        val own = if (s != null) s.squash * MathUtils.sin(progress() * MathUtils.PI) else 0f
+        return own + 0.12f * MathUtils.sin(landing * MathUtils.PI)
+    }
+
+    private fun spinScale(): Float {
+        val s = currentStep() ?: return 1f
+        if (s.spin == 0f) return 1f
+        // Поворот вокруг себя: ширина проходит через ноль, изображение отражается.
+        return MathUtils.cos(Interpolation.sine.apply(progress()) * s.spin * MathUtils.PI2)
+    }
+
+    private fun feet(space: TableSpace): Pair<Float, Float> {
+        val p = space.plateToWorld(spec.feetX, spec.feetY)
+        return p.x to p.y
+    }
+
+    /** Точка позы (доли ширины и высоты от низа) в мире — для искр. */
+    private fun pointOnPose(space: TableSpace, at: Pair<Float, Float>): Pair<Float, Float> {
+        val region = poses[pose] ?: return feet(space)
+        val (fx, fy) = feet(space)
+        val k = unit(space)
+        return (fx + currentDx() + (at.first - 0.5f) * region.regionWidth * k) to
+            (fy + jumpHeight() + at.second * region.regionHeight * k)
+    }
+
+    /** Единиц мира на пиксель позы: рост позы покоя равен росту фигурки на картине. */
+    private fun unit(space: TableSpace): Float = spec.height * space.plateUnit / (idle?.regionHeight ?: 420)
+
+    private fun ambientSparks(delta: Float) {
         val space = spaceProvider() ?: return
-        val palm = Vector2()
-        deform(spec.palmU, spec.palmV, palm)
-        mesh.toWorld(space, palm.x, palm.y, palm)
+        if (pose != "idle" && pose != spec.sparkPose) return
         sparkTimer -= delta
-        if (sparkTimer <= 0f) {
-            sparkTimer = MathUtils.random(0.12f, 0.3f)
-            sparks(palm.x, palm.y, 1, false, spec.magic)
-        }
-        if (!burstDone && (mood == Mood.JOY || mood == Mood.ANGER || mood == Mood.WIN) && t > 0.15f) {
-            burstDone = true
-            sparks(palm.x, palm.y, if (mood == Mood.ANGER) 22 else 16, true, spec.magic)
-        }
+        if (sparkTimer > 0f) return
+        sparkTimer = MathUtils.random(0.15f, 0.35f)
+        val (x, y) = pointOnPose(space, spec.palm)
+        sparks(x, y, 1, false, spec.magic)
     }
 
     override fun draw(batch: Batch, parentAlpha: Float) {
         val space = spaceProvider() ?: return
-        val region = body ?: return
         val alpha = color.a * parentAlpha
 
-        // Тень подставки на столе — её рисует движок: на картине фигурок нет.
-        val c = space.plateToWorld(spec.plateX + mesh.plateW * 0.5f, spec.plateY - spec.plateH * 0.09f)
-        val sw = mesh.plateW * 1.02f * space.plateUnit
-        tint.set(0f, 0f, 0f, 0.4f * alpha)
-        batch.color = tint
-        batch.draw(shadow, c.x - sw / 2f + 5f, c.y - sw * 0.2f - 4f, sw, sw * 0.4f)
+        // Подставка неподвижна: её тень и она сама.
+        base?.let {
+            val w = (spec.baseX1 - spec.baseX0) * space.plateUnit
+            val h = w * it.regionHeight / it.regionWidth
+            val p = space.plateToWorld(spec.baseX0, spec.baseBottom)
+            tint.set(0f, 0f, 0f, 0.4f * alpha)
+            batch.color = tint
+            batch.draw(shadow, p.x - w * 0.02f + 5f, p.y - h * 0.12f - 4f, w * 1.04f, h * 0.55f)
+            batch.setColor(1f, 1f, 1f, alpha)
+            batch.draw(it, p.x, p.y, w, h)
+        }
 
-        tint.set(1f, 1f, 1f, alpha)
-        mesh.draw(batch, space, region, tint.toFloatBits(), 0f, 0f, 1f, 1f, 0f, deformer)
-        face(batch, space, faceHappy, happy, alpha)
-        face(batch, space, faceAngry, angry, alpha)
-        face(batch, space, faceBlink, closed, alpha)
+        val (fx, fy) = feet(space)
+        val lift = jumpHeight()
+        val k = unit(space)
+
+        // Тень ног на подставке: в прыжке меньше и бледнее.
+        val far = (lift / 60f).coerceIn(0f, 1f)
+        val sw = spec.height * space.plateUnit * 0.42f * (1f - far * 0.4f)
+        tint.set(0f, 0f, 0f, 0.38f * alpha * (1f - far * 0.6f))
+        batch.color = tint
+        batch.draw(shadow, fx + currentDx() * 0.5f - sw / 2f, fy - sw * 0.16f, sw, sw * 0.32f)
+
+        val sq = squash()
+        val sx = (1f + sq * 0.6f) * spinScale()
+        val sy = 1f - sq
+        val tilt = currentTilt()
+        val x = fx + currentDx()
+        val y = fy + lift
+        // Смена кадра — чистый щелчок, как в покадровой съёмке: без полупрозрачного
+        // двойника; короткий «пружинный» толчок по высоте прячет скачок силуэта.
+        val pop = 1f + 0.05f * MathUtils.sin(swap * MathUtils.PI)
+        poses[pose]?.let { drawPose(batch, it, x, y, k, sx / pop, sy * pop, tilt, alpha) }
         batch.color = Color.WHITE
     }
 
-    private fun face(batch: Batch, space: TableSpace, region: TextureRegion?, weight: Float, alpha: Float) {
-        if (region == null || weight < 0.02f) return
-        tint.set(1f, 1f, 1f, alpha * weight)
-        mesh.draw(batch, space, region, tint.toFloatBits(), spec.faceU, spec.faceV, spec.faceW, spec.faceH, 0f, deformer)
+    private fun drawPose(batch: Batch, r: TextureRegion, x: Float, y: Float, k: Float, sx: Float, sy: Float, tilt: Float, a: Float) {
+        val w = r.regionWidth * k
+        val h = r.regionHeight * k
+        batch.setColor(1f, 1f, 1f, a)
+        // Опора — середина ступней: оттуда фигурка сжимается, качается и крутится.
+        batch.draw(r, x - w / 2f, y, w / 2f, 0f, w, h, sx, sy, tilt)
     }
 
-    /** Деформация: ниже бёдер — ноль (подставка и ноги стоят), выше — поза. */
-    private fun deform(u: Float, v: Float, out: Vector2) {
-        val w = SpriteMesh.smooth(spec.fixedV, spec.bodyV, v)
-        if (w <= 0f) {
-            out.set(u, v)
-            return
-        }
-        var x = u
-        var y = v
-        // Дыхание / пружина: корпус вытягивается вверх от бёдер.
-        val breath = 0.012f * MathUtils.sin(clock * spec.breathRate)
-        y = spec.fixedV + (y - spec.fixedV) * (1f + (breath + stretch) * w)
-        // Наклон к столу: чем выше точка, тем сильнее (стол справа от фигурок).
-        x += lean * (y - spec.fixedV) * w * 1.6f
-        // Дрожь злости.
-        if (tremble > 0f) x += 0.006f * tremble * MathUtils.sin(clock * 55f) * w
-
-        // Руки поворачиваются вокруг плеч.
-        // Сверху зона руки ограничена: иначе вместе с ней поворачивались бы поля колпака и волосы.
-        val armBand = { av: Float -> SpriteMesh.smooth(av - 0.2f, av - 0.08f, v) * (1f - SpriteMesh.smooth(av + 0.06f, av + 0.14f, v)) }
-        val wl = SpriteMesh.smooth(spec.armLU + 0.08f, spec.armLU - 0.04f, u) * armBand(spec.armLV) * w
-        if (wl > 0f) mesh.rotate(x, y, spec.armLU, spec.armLV, armL * wl, out).also { x = out.x; y = out.y }
-        val wr = SpriteMesh.smooth(spec.armRU - 0.08f, spec.armRU + 0.04f, u) * armBand(spec.armRV) * w * spec.rightArm
-        if (wr > 0f) mesh.rotate(x, y, spec.armRU, spec.armRV, armR * wr, out).also { x = out.x; y = out.y }
-
-        // Голова вокруг шеи; у девушки хвост волос догоняет голову с опозданием.
-        val wh = SpriteMesh.smooth(spec.neckV - 0.04f, spec.neckV + 0.06f, v) * w
-        if (wh > 0f) mesh.rotate(x, y, spec.neckU, spec.neckV, head * wh, out).also { x = out.x; y = out.y }
-        if (character == Character.GIRL) {
-            val wt = SpriteMesh.smooth(0.72f, 0.86f, v) * (1f - SpriteMesh.smooth(0.34f, 0.5f, u))
-            x += 0.02f * MathUtils.sin(clock * MathUtils.PI2 * BEAT_HZ - 0.9f) * wt
-        } else {
-            // Кончик колпака мага покачивается сам по себе.
-            val wt = SpriteMesh.smooth(0.8f, 0.9f, v) * (1f - SpriteMesh.smooth(0.2f, 0.35f, u))
-            y += 0.008f * MathUtils.sin(clock * 1.9f) * wt
-        }
-        out.set(x, y)
-    }
-
-    /** Горб 0→1→0 за [length]; с [hold] держится до конца (итог партии). */
-    private fun bump(t: Float, length: Float, hold: Boolean = false): Float {
-        val k = (t / length).coerceIn(0f, 1f)
-        if (hold) return Interpolation.sine.apply((k / 0.15f).coerceAtMost(1f))
-        return Interpolation.sine.apply(if (k < 0.2f) k / 0.2f else 1f - ((k - 0.2f) / 0.8f).let { it * it })
-    }
-
-    /** Где фигурка на картине и где у неё суставы — в долях спрайта (v вверх от низа). */
+    /** Где фигурка на картине M15 (пиксели плиты) и её сценки. */
     private class Spec(
-        val plateX: Float, val plateY: Float, val plateH: Float, val aspect: Float,
-        val fixedV: Float, val bodyV: Float,
-        val neckU: Float, val neckV: Float,
-        val armLU: Float, val armLV: Float, val armRU: Float, val armRV: Float, val rightArm: Float,
-        val palmU: Float, val palmV: Float,
-        val faceU: Float, val faceV: Float, val faceW: Float, val faceH: Float,
-        val breathRate: Float, val magic: Color,
+        val baseX0: Float, val baseX1: Float, val baseBottom: Float,
+        val feetX: Float, val feetY: Float, val height: Float,
+        val magic: Color,
+        val palm: Pair<Float, Float>,
+        val sparkPose: String,
+        val fidgets: List<List<Step>>,
+        val joy: List<List<Step>>,
+        val anger: List<List<Step>>,
+        val lose: List<Step>,
     )
 
     private companion object {
-        const val BEAT_HZ = 1.9f
+        const val SWAP_TIME = 0.12f
+        const val LAND_TIME = 0.22f
+        const val RETURN_TIME = 0.3f
 
-        /** Сколько длится реакция, по порядку Mood. Итог партии держится долго. */
-        val MOOD_TIME = floatArrayOf(1.6f, 1.9f, 60f, 60f)
-
-        // Маг: спрайт 377×576, стоит на M15 в (114, 116), высота 246. Лицо — заплатка
-        // 128×124 от (128, 88). Посох опирается на подставку, поэтому правая рука
-        // почти не двигается: иначе посох гнётся.
-        val WIZARD = Spec(
-            plateX = 114f, plateY = 362f, plateH = 246f, aspect = 377f / 576f,
-            fixedV = 0.40f, bodyV = 0.52f,
-            neckU = 0.5f, neckV = 0.61f,
-            armLU = 0.3f, armLV = 0.58f, armRU = 0.72f, armRV = 0.58f, rightArm = 0.25f,
-            palmU = 0.08f, palmV = 0.5f,
-            faceU = 128f / 377f, faceV = 1f - (88f + 124f) / 576f, faceW = 128f / 377f, faceH = 124f / 576f,
-            breathRate = 1.4f, magic = Color(0.45f, 0.72f, 1f, 1f),
+        val POSES = mapOf(
+            Character.WIZARD to listOf("idle", "gaze", "sad", "jig", "cheer", "toss", "jump", "spear", "fist", "stomp"),
+            Character.GIRL to listOf("idle", "music", "sulk", "disco", "jump", "guitar", "spin", "shout", "point", "charge"),
         )
 
-        // Девушка: спрайт 392×575, на M15 в (44, 330), высота 270. Лицо 104×104 от (174, 86).
+        val BLUE = Color(0.45f, 0.72f, 1f, 1f)
+        val GREEN = Color(0.55f, 0.95f, 0.45f, 1f)
+
+        /**
+         * Маг — неторопливый и театральный: смотрит в огонёк, подбрасывает его,
+         * вскидывает посох, отплясывает джигу; злясь — колет посохом в сторону стола,
+         * трясёт горящим кулаком, топает.
+         */
+        val WIZARD = Spec(
+            baseX0 = 119.6f, baseX1 = 274.6f, baseBottom = 362f,
+            feetX = 197f, feetY = 312f, height = 208f,
+            magic = BLUE, palm = 0.06f to 0.66f, sparkPose = "gaze",
+            fidgets = listOf(
+                listOf(Step("gaze", 2.2f, tilt = -2f)),
+                listOf(Step("idle", 0.6f, tilt = 3f), Step("idle", 0.7f, tilt = -2f)),
+                listOf(Step("gaze", 1.2f), Step("idle", 0.2f, squash = 0.05f), Step("idle", 0.3f, jump = 6f, land = true)),
+            ),
+            joy = listOf(
+                listOf(Step("idle", 0.14f, squash = 0.1f), Step("cheer", 0.4f, jump = 18f, land = true, burst = 14, burstAt = 0.62f to 1f), Step("cheer", 0.6f, tilt = -4f)),
+                listOf(Step("idle", 0.12f, squash = 0.06f), Step("toss", 0.9f, tilt = 3f, burst = 16, burstAt = 0.5f to 1f), Step("gaze", 0.4f)),
+                listOf(Step("idle", 0.16f, squash = 0.14f), Step("jump", 0.5f, jump = 44f, land = true), Step("cheer", 0.5f, burst = 12, burstAt = 0.62f to 1f)),
+                listOf(Step("jig", 0.3f, tilt = -7f, jump = 10f, land = true), Step("cheer", 0.3f, tilt = 5f, jump = 10f, land = true), Step("jig", 0.3f, tilt = -7f, jump = 10f, land = true), Step("idle", 0.2f)),
+            ),
+            anger = listOf(
+                listOf(Step("idle", 0.14f, tilt = -5f), Step("spear", 0.8f, dx = 7f, tilt = 6f, shake = 1.2f, burst = 18, burstAt = 0.98f to 0.55f)),
+                listOf(Step("fist", 1.0f, shake = 3f, tilt = 2f, burst = 22, burstAt = 0.2f to 0.8f)),
+                listOf(Step("stomp", 0.25f, jump = 8f, land = true), Step("idle", 0.12f, squash = 0.1f), Step("stomp", 0.25f, jump = 8f, land = true), Step("fist", 0.5f, shake = 2f)),
+            ),
+            lose = listOf(Step("sad", 0.6f, tilt = -3f), Step("sad", 60f, tilt = -3f)),
+        )
+
+        /**
+         * Девушка — живёт в ритме музыки: слушает, пританцовывает, диско; радуясь —
+         * прыгает, играет на воздушной гитаре, кружится; злясь — топает и кричит,
+         * тычет пальцем в соперника, заряжает шар зелёной магии.
+         */
         val GIRL = Spec(
-            plateX = 44f, plateY = 600f, plateH = 270f, aspect = 392f / 575f,
-            fixedV = 0.44f, bodyV = 0.56f,
-            neckU = 0.56f, neckV = 0.65f,
-            armLU = 0.33f, armLV = 0.64f, armRU = 0.72f, armRV = 0.62f, rightArm = 1f,
-            palmU = 0.07f, palmV = 0.64f,
-            faceU = 174f / 392f, faceV = 1f - (86f + 104f) / 575f, faceW = 104f / 392f, faceH = 104f / 575f,
-            breathRate = 2.2f, magic = Color(0.55f, 0.95f, 0.45f, 1f),
+            baseX0 = 64.7f, baseX1 = 227.6f, baseBottom = 600f,
+            feetX = 146f, feetY = 545f, height = 232f,
+            magic = GREEN, palm = 0.05f to 0.62f, sparkPose = "music",
+            fidgets = listOf(
+                listOf(Step("music", 0.5f, tilt = 3f), Step("music", 0.5f, tilt = -3f), Step("music", 0.5f, tilt = 3f), Step("music", 0.5f, tilt = -2f)),
+                listOf(Step("idle", 0.26f, jump = 6f, land = true), Step("idle", 0.26f, jump = 6f, land = true), Step("idle", 0.26f, jump = 6f, land = true)),
+                listOf(Step("disco", 0.45f, tilt = 4f), Step("idle", 0.25f), Step("disco", 0.45f, tilt = 4f)),
+            ),
+            joy = listOf(
+                listOf(Step("idle", 0.16f, squash = 0.16f), Step("jump", 0.55f, jump = 52f, land = true, burst = 14, burstAt = 0.5f to 1f), Step("disco", 0.5f, tilt = 4f)),
+                listOf(Step("guitar", 0.35f, tilt = -5f), Step("guitar", 0.35f, tilt = 5f, jump = 8f, land = true), Step("guitar", 0.35f, tilt = -5f), Step("guitar", 0.3f, jump = 12f, land = true)),
+                listOf(Step("idle", 0.12f, squash = 0.1f), Step("spin", 0.7f, jump = 24f, spin = 1f, land = true, burst = 12, burstAt = 0.2f to 0.6f), Step("disco", 0.45f, tilt = 4f)),
+                listOf(Step("disco", 0.35f, tilt = 5f), Step("idle", 0.2f, jump = 8f, land = true), Step("disco", 0.35f, tilt = -3f), Step("jump", 0.45f, jump = 34f, land = true)),
+            ),
+            anger = listOf(
+                listOf(Step("shout", 0.25f, jump = 8f, land = true, shake = 1.5f), Step("shout", 0.25f, jump = 8f, land = true, shake = 1.5f), Step("shout", 0.4f, shake = 2.5f)),
+                listOf(Step("idle", 0.12f, tilt = -4f), Step("point", 0.9f, dx = 8f, tilt = 5f, shake = 1f)),
+                listOf(Step("charge", 0.5f, shake = 1.5f), Step("charge", 0.45f, dx = 6f, tilt = 4f, burst = 26, burstAt = 0.62f to 0.4f)),
+            ),
+            lose = listOf(Step("sulk", 0.5f, tilt = -2f), Step("sulk", 60f, tilt = -2f)),
         )
     }
 }

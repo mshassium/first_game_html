@@ -142,3 +142,54 @@ FOUR copies of EXACTLY the girl miniature from the attached image in a row, iden
 All four complete, well separated, same size, isolated on a flat pure bright cyan background (#00FFFF), no shadow on the background, no other objects.
 Aspect ratio 16:9. No text, no watermark.
 ```
+
+## Раунд 4 (позы фигурок вместо деформации)
+
+### W1 — лист поз
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_full.png
+FOUR poses of EXACTLY the same character as the attached painted miniature figurine — same face, beard/hair, clothes, colours, painted-model finish, warm light, same camera angle from slightly above — but WITHOUT the round base: the figure stands on nothing, feet at the same bottom line. All four at EXACTLY the same scale, in one row, well separated, complete (nothing cropped). Isolated on a flat pure bright green background (#00FF00), no shadows, no base, no ground, no other objects, no text. Aspect ratio 16:9.
+The wizard holds his wooden staff with the blue crystal and has a small blue flame hovering over his other palm; keep both props in every pose unless told otherwise. Poses left to right: (1) EXACTLY the pose of the attached figure; (2) calm, looking down into the blue flame in his palm, staff resting on his shoulder; (3) sad and tired, head hanging down, leaning on the staff with both hands; (4) cheerful little jig: one knee raised high, staff held up sideways over his head, smiling.
+```
+
+### W2 — лист поз
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_full.png
+FOUR poses of EXACTLY the same character as the attached painted miniature figurine — same face, beard/hair, clothes, colours, painted-model finish, warm light, same camera angle from slightly above — but WITHOUT the round base: the figure stands on nothing, feet at the same bottom line. All four at EXACTLY the same scale, in one row, well separated, complete (nothing cropped). Isolated on a flat pure bright green background (#00FF00), no shadows, no base, no ground, no other objects, no text. Aspect ratio 16:9.
+The wizard holds his wooden staff with the blue crystal and has a small blue flame hovering over his other palm; keep both props in every pose unless told otherwise. Poses left to right: (1) EXACTLY the pose of the attached figure; (2) laughing with joy, staff thrust high overhead with the crystal blazing bright blue; (3) happily tossing the blue flame ball high up above his head, looking up at it; (4) mid-jump with both feet tucked up off the ground, arms and staff spread wide, delighted.
+```
+
+### W3 — лист поз
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_full.png
+FOUR poses of EXACTLY the same character as the attached painted miniature figurine — same face, beard/hair, clothes, colours, painted-model finish, warm light, same camera angle from slightly above — but WITHOUT the round base: the figure stands on nothing, feet at the same bottom line. All four at EXACTLY the same scale, in one row, well separated, complete (nothing cropped). Isolated on a flat pure bright green background (#00FF00), no shadows, no base, no ground, no other objects, no text. Aspect ratio 16:9.
+The wizard holds his wooden staff with the blue crystal and has a small blue flame hovering over his other palm; keep both props in every pose unless told otherwise. Poses left to right: (1) EXACTLY the pose of the attached figure; (2) furious, wide stance, thrusting the staff forward and to the right like a spear, crystal crackling; (3) enraged, shaking his raised fist which is engulfed in a big angry blue flame, other hand gripping the staff; (4) angrily stomping, one foot raised high, scowling, staff raised.
+```
+
+### G1 — лист поз
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_full.png
+FOUR poses of EXACTLY the same character as the attached painted miniature figurine — same face, beard/hair, clothes, colours, painted-model finish, warm light, same camera angle from slightly above — but WITHOUT the round base: the figure stands on nothing, feet at the same bottom line. All four at EXACTLY the same scale, in one row, well separated, complete (nothing cropped). Isolated on a flat pure bright cyan background (#00FFFF), no shadows, no base, no ground, no other objects, no text. Aspect ratio 16:9.
+The girl wears green headphones and has swirling green magic at her hand; keep them in every pose. Poses left to right: (1) EXACTLY the pose of the attached figure; (2) eyes closed enjoying music, one hand pressing her headphone, head tilted, other hand relaxed with small green magic; (3) sad and sulking, arms crossed, looking down, pouting; (4) disco dance: one arm pointing up to the sky, hip out, smiling.
+```
+
+### G2 — лист поз
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_full.png
+FOUR poses of EXACTLY the same character as the attached painted miniature figurine — same face, beard/hair, clothes, colours, painted-model finish, warm light, same camera angle from slightly above — but WITHOUT the round base: the figure stands on nothing, feet at the same bottom line. All four at EXACTLY the same scale, in one row, well separated, complete (nothing cropped). Isolated on a flat pure bright cyan background (#00FFFF), no shadows, no base, no ground, no other objects, no text. Aspect ratio 16:9.
+The girl wears green headphones and has swirling green magic at her hand; keep them in every pose. Poses left to right: (1) EXACTLY the pose of the attached figure; (2) jumping for joy, both fists raised up, feet tucked; (3) playing air guitar, one knee bent, laughing; (4) spinning dance with both arms out wide, ponytail flying, laughing.
+```
+
+### G3 — лист поз
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_full.png
+FOUR poses of EXACTLY the same character as the attached painted miniature figurine — same face, beard/hair, clothes, colours, painted-model finish, warm light, same camera angle from slightly above — but WITHOUT the round base: the figure stands on nothing, feet at the same bottom line. All four at EXACTLY the same scale, in one row, well separated, complete (nothing cropped). Isolated on a flat pure bright cyan background (#00FFFF), no shadows, no base, no ground, no other objects, no text. Aspect ratio 16:9.
+The girl wears green headphones and has swirling green magic at her hand; keep them in every pose. Poses left to right: (1) EXACTLY the pose of the attached figure; (2) furious, fists clenched at her sides, stomping one foot, shouting; (3) angrily pointing to the right with an outstretched arm, glaring; (4) charging a big glowing green magic ball between both hands, fierce angry face.
+```
+
+### BASES — пустые подставки
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_full.png, docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_full.png
+Two EMPTY round miniature bases side by side, with nobody standing on them: (1) left — EXACTLY the base of the FIRST attached figure (grey cobblestones with a little moss, glossy blue rim); (2) right — EXACTLY the base of the SECOND attached figure (mossy earth with stones and small plants, glossy green rim). Same camera angle from slightly above, same size relation, same painted-model finish and warm light, the whole top surface visible and complete.
+Isolated on a flat pure bright magenta background (#FF00FF), no shadows, no other objects, no text. Aspect ratio 16:9.
+```

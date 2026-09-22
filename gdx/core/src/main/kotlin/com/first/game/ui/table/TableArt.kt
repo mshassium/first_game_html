@@ -26,6 +26,12 @@ class TableArt : Disposable {
 
     val available: Boolean get() = atlas != null
 
+    /** Позы и подставки фигурок игроков — свой атлас: их много и они крупные. */
+    private val figures: TextureAtlas? =
+        Gdx.files.internal(FIGURES).takeIf { it.exists() }?.let { TextureAtlas(it) }
+
+    fun figureRegion(name: String): TextureRegion? = figures?.findRegion(name)
+
     private val generated = mutableListOf<Texture>()
 
     /** Мягкая тень карты: скруглённый прямоугольник, размытый по краю. */
@@ -139,10 +145,12 @@ class TableArt : Disposable {
 
     override fun dispose() {
         atlas?.dispose()
+        figures?.dispose()
         generated.forEach { it.dispose() }
     }
 
     private companion object {
         const val ATLAS = "atlas/table.atlas"
+        const val FIGURES = "atlas/figures.atlas"
     }
 }

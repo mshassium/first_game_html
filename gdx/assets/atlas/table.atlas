@@ -6,253 +6,197 @@ filter: MipMapLinearLinear, Linear
 repeat: none
 candle
   rotate: false
-  xy: 404, 252
+  xy: 8, 279
   size: 174, 384
   orig: 174, 384
   offset: 0, 0
   index: -1
 die_blue_1
   rotate: false
-  xy: 404, 20
+  xy: 1356, 1390
   size: 212, 216
   orig: 212, 216
   offset: 0, 0
   index: -1
 die_blue_2
   rotate: false
-  xy: 1799, 1092
+  xy: 1356, 1158
   size: 212, 216
   orig: 212, 216
   offset: 0, 0
   index: -1
 die_blue_3
   rotate: false
-  xy: 1570, 1092
+  xy: 898, 1133
   size: 213, 216
   orig: 213, 216
   offset: 0, 0
   index: -1
 die_blue_4
   rotate: false
-  xy: 1124, 665
+  xy: 1127, 1133
   size: 213, 216
   orig: 213, 216
   offset: 0, 0
   index: -1
 die_blue_5
   rotate: false
-  xy: 1293, 433
+  xy: 1124, 901
   size: 213, 216
   orig: 213, 216
   offset: 0, 0
   index: -1
 die_blue_6
   rotate: false
-  xy: 1297, 201
+  xy: 912, 668
   size: 211, 216
   orig: 211, 216
   offset: 0, 0
   index: -1
 die_green_1
   rotate: false
-  xy: 835, 393
+  xy: 246, 174
   size: 213, 217
   orig: 213, 217
   offset: 0, 0
   index: -1
 die_green_2
   rotate: false
-  xy: 839, 160
+  xy: 475, 196
   size: 213, 217
   orig: 213, 217
   offset: 0, 0
   index: -1
 die_green_3
   rotate: false
-  xy: 895, 647
+  xy: 898, 1365
   size: 213, 217
   orig: 213, 217
   offset: 0, 0
   index: -1
 die_green_4
   rotate: false
-  xy: 1163, 920
+  xy: 1356, 926
   size: 213, 216
   orig: 213, 216
   offset: 0, 0
   index: -1
 die_green_5
   rotate: false
-  xy: 1064, 414
+  xy: 895, 900
   size: 213, 217
   orig: 213, 217
   offset: 0, 0
   index: -1
 die_green_6
   rotate: false
-  xy: 1068, 181
+  xy: 1127, 1365
   size: 213, 217
   orig: 213, 217
   offset: 0, 0
   index: -1
 dragon
   rotate: false
-  xy: 8, 652
+  xy: 8, 679
   size: 627, 760
   orig: 627, 760
   offset: 0, 0
   index: -1
 dragon_eyes
   rotate: false
-  xy: 1584, 1578
+  xy: 246, 8
   size: 220, 150
   orig: 220, 150
   offset: 0, 0
   index: -1
 flame
   rotate: false
-  xy: 632, 128
+  xy: 705, 447
   size: 191, 232
   orig: 191, 232
   offset: 0, 0
   index: -1
-girl
-  rotate: false
-  xy: 8, 61
-  size: 380, 575
-  orig: 380, 575
-  offset: 0, 0
-  index: -1
-girl_angry
-  rotate: false
-  xy: 1426, 1162
-  size: 104, 104
-  orig: 104, 104
-  offset: 0, 0
-  index: -1
-girl_blink
-  rotate: false
-  xy: 632, 8
-  size: 104, 104
-  orig: 104, 104
-  offset: 0, 0
-  index: -1
-girl_happy
-  rotate: false
-  xy: 1820, 1616
-  size: 104, 104
-  orig: 104, 104
-  offset: 0, 0
-  index: -1
 notepad
   rotate: false
-  xy: 8, 1428
+  xy: 8, 1455
   size: 821, 572
   orig: 821, 572
   offset: 0, 0
   index: -1
 paper_sheet
   rotate: false
-  xy: 1236, 1571
+  xy: 845, 1598
   size: 332, 429
   orig: 332, 429
   offset: 0, 0
   index: -1
 paper_tag
   rotate: false
-  xy: 1236, 1422
+  xy: 1193, 1622
   size: 333, 133
   orig: 333, 133
   offset: 0, 0
   index: -1
 tok_F
   rotate: false
-  xy: 1585, 1324
+  xy: 8, 25
   size: 222, 238
   orig: 222, 238
   offset: 0, 0
   index: -1
 tok_I
   rotate: false
-  xy: 594, 376
+  xy: 464, 429
   size: 225, 234
   orig: 225, 234
   offset: 0, 0
   index: -1
 tok_R
   rotate: false
-  xy: 651, 626
+  xy: 651, 946
   size: 228, 238
   orig: 228, 238
   offset: 0, 0
   index: -1
 tok_S
   rotate: false
-  xy: 916, 897
+  xy: 651, 1200
   size: 231, 239
   orig: 231, 239
   offset: 0, 0
   index: -1
 tok_T
   rotate: false
-  xy: 1182, 1171
+  xy: 651, 695
   size: 228, 235
   orig: 228, 235
   offset: 0, 0
   index: -1
 token_marker
   rotate: false
-  xy: 1584, 1744
+  xy: 1193, 1771
   size: 250, 256
   orig: 250, 256
   offset: 0, 0
   index: -1
 token_menu
   rotate: false
-  xy: 917, 1152
+  xy: 1459, 1771
   size: 249, 256
   orig: 249, 256
   offset: 0, 0
   index: -1
 token_punch
   rotate: false
-  xy: 651, 880
+  xy: 1724, 1771
   size: 249, 256
   orig: 249, 256
   offset: 0, 0
   index: -1
 token_rules
   rotate: false
-  xy: 651, 1152
+  xy: 198, 407
   size: 250, 256
   orig: 250, 256
-  offset: 0, 0
-  index: -1
-wizard
-  rotate: false
-  xy: 845, 1424
-  size: 375, 576
-  orig: 375, 576
-  offset: 0, 0
-  index: -1
-wizard_angry
-  rotate: false
-  xy: 1850, 1876
-  size: 128, 124
-  orig: 128, 124
-  offset: 0, 0
-  index: -1
-wizard_blink
-  rotate: false
-  xy: 1426, 1282
-  size: 128, 124
-  orig: 128, 124
-  offset: 0, 0
-  index: -1
-wizard_happy
-  rotate: false
-  xy: 1850, 1736
-  size: 128, 124
-  orig: 128, 124
   offset: 0, 0
   index: -1

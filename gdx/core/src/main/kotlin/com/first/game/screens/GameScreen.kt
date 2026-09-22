@@ -119,9 +119,11 @@ class GameScreen(
     private val girl = figurine(com.first.game.ui.table.Figurine.Character.GIRL)
 
     private fun figurine(character: com.first.game.ui.table.Figurine.Character) =
-        com.first.game.ui.table.Figurine(character, assets.table, { if (club) painter.space else null }) { x, y, n, burst, color ->
-            tableFx.sparks(x, y, n, burst, color)
-        }
+        com.first.game.ui.table.Figurine(
+            character, assets.table, { if (club) painter.space else null },
+            sparks = { x, y, n, burst, color -> tableFx.sparks(x, y, n, burst, color) },
+            thud = { x, y, strength -> tableFx.land(x, y, strength * 0.5f) },
+        )
 
     private val coffee = com.first.game.ui.table.Coffee(
         { assets.background("bg_table_landscape") }, { if (club) painter.space else null },
@@ -473,15 +475,19 @@ class GameScreen(
         // жетоны выбора сразу, чтобы снять их скриншотом без кликов.
         when (game.bootOverlay) {
             "pause" -> stage.addAction(Actions.delay(0.5f, Actions.run { showPauseDialog() }))
-            // Эмоции фигурок по очереди: радость, злость — чтобы снять их скриншотом.
-            "moods" -> stage.addAction(
-                Actions.sequence(
-                    Actions.delay(1f),
-                    Actions.run { wizard.react(com.first.game.ui.table.Figurine.Mood.JOY); girl.react(com.first.game.ui.table.Figurine.Mood.JOY) },
-                    Actions.delay(2.5f),
-                    Actions.run { wizard.react(com.first.game.ui.table.Figurine.Mood.ANGER); girl.react(com.first.game.ui.table.Figurine.Mood.ANGER) },
-                ),
-            )
+            // Эмоции фигурок по очереди: три радости, три злости — чтобы снять их скриншотами.
+            "moods" -> {
+                val joy = com.first.game.ui.table.Figurine.Mood.JOY
+                val anger = com.first.game.ui.table.Figurine.Mood.ANGER
+                val plan = listOf(joy, joy, joy, anger, anger, anger)
+                stage.addAction(
+                    Actions.sequence(
+                        *plan.mapIndexed { i, mood ->
+                            Actions.delay(if (i == 0) 1f else 2.4f, Actions.run { wizard.react(mood); girl.react(mood) })
+                        }.toTypedArray(),
+                    ),
+                )
+            }
             "choice" -> stage.addAction(Actions.delay(0.5f, Actions.run {
                 // Отладочный показ не привязан к партии: иначе его снимет advance().
                 if (club) showChoiceTokens(Letter.ALL, Strings["choice.forbid"]).also { choiceDialog = null }

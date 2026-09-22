@@ -1,0 +1,160 @@
+
+figures.png
+size: 2048, 2048
+format: RGBA8888
+filter: MipMapLinearLinear, Linear
+repeat: none
+girl_base
+  rotate: false
+  xy: 8, 1677
+  size: 440, 349
+  orig: 440, 349
+  offset: 0, 0
+  index: -1
+girl_charge
+  rotate: false
+  xy: 1492, 1596
+  size: 288, 430
+  orig: 288, 430
+  offset: 0, 0
+  index: -1
+girl_disco
+  rotate: false
+  xy: 350, 858
+  size: 254, 440
+  orig: 254, 440
+  offset: 0, 0
+  index: -1
+girl_guitar
+  rotate: false
+  xy: 1704, 1163
+  size: 300, 409
+  orig: 300, 409
+  offset: 0, 0
+  index: -1
+girl_idle
+  rotate: false
+  xy: 848, 1606
+  size: 314, 420
+  orig: 314, 420
+  offset: 0, 0
+  index: -1
+girl_jump
+  rotate: false
+  xy: 8, 8
+  size: 264, 388
+  orig: 264, 388
+  offset: 0, 0
+  index: -1
+girl_music
+  rotate: false
+  xy: 1199, 726
+  size: 262, 416
+  orig: 262, 416
+  offset: 0, 0
+  index: -1
+girl_point
+  rotate: false
+  xy: 8, 412
+  size: 322, 430
+  orig: 322, 430
+  offset: 0, 0
+  index: -1
+girl_shout
+  rotate: false
+  xy: 346, 403
+  size: 274, 439
+  orig: 274, 439
+  offset: 0, 0
+  index: -1
+girl_spin
+  rotate: false
+  xy: 1178, 1594
+  size: 298, 432
+  orig: 298, 432
+  offset: 0, 0
+  index: -1
+girl_sulk
+  rotate: false
+  xy: 1480, 1157
+  size: 208, 421
+  orig: 208, 421
+  offset: 0, 0
+  index: -1
+wizard_base
+  rotate: false
+  xy: 8, 1314
+  size: 440, 347
+  orig: 440, 347
+  offset: 0, 0
+  index: -1
+wizard_cheer
+  rotate: false
+  xy: 620, 858
+  size: 253, 440
+  orig: 253, 440
+  offset: 0, 0
+  index: -1
+wizard_fist
+  rotate: false
+  xy: 636, 402
+  size: 256, 440
+  orig: 256, 440
+  offset: 0, 0
+  index: -1
+wizard_gaze
+  rotate: false
+  xy: 1796, 1588
+  size: 240, 438
+  orig: 240, 438
+  offset: 0, 0
+  index: -1
+wizard_idle
+  rotate: false
+  xy: 1172, 1158
+  size: 292, 420
+  orig: 292, 420
+  offset: 0, 0
+  index: -1
+wizard_jig
+  rotate: false
+  xy: 889, 1150
+  size: 267, 440
+  orig: 267, 440
+  offset: 0, 0
+  index: -1
+wizard_jump
+  rotate: false
+  xy: 8, 858
+  size: 326, 440
+  orig: 326, 440
+  offset: 0, 0
+  index: -1
+wizard_sad
+  rotate: false
+  xy: 1722, 749
+  size: 216, 398
+  orig: 216, 398
+  offset: 0, 0
+  index: -1
+wizard_spear
+  rotate: false
+  xy: 464, 1613
+  size: 368, 413
+  orig: 368, 413
+  offset: 0, 0
+  index: -1
+wizard_stomp
+  rotate: false
+  xy: 908, 694
+  size: 275, 440
+  orig: 275, 440
+  offset: 0, 0
+  index: -1
+wizard_toss
+  rotate: false
+  xy: 1477, 701
+  size: 229, 440
+  orig: 229, 440
+  offset: 0, 0
+  index: -1

@@ -81,12 +81,14 @@ private val ATLASES = listOf(
     AtlasSpec("vfx", "vfx", 1024, maxSprite = 256),
     // Предметы стола (E9): жетоны, бумага, кубики, свеча. Блокнот и лист
     // раскрываются почти на весь экран — им свой потолок.
+    // Фигурки игроков (E9 р.4): позы и подставки. На экране фигурка ~230 px в высоту.
+    AtlasSpec("figures", "figures", 2048, maxSprite = 440),
     AtlasSpec(
         "table", "table", 2048, maxSprite = 256,
         spriteCaps = listOf(
             "notepad" to 1024, "paper_sheet" to 768, "paper_tag" to 512, "candle" to 384,
             // Дракончик и заплатка его глаз: одинаковый масштаб, иначе моргание съедет.
-            "dragon" to 800, "wizard" to 800, "girl" to 800,
+            "dragon" to 800,
         ),
     ),
 )
