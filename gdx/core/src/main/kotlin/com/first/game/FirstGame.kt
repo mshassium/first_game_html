@@ -60,7 +60,7 @@ class FirstGame(
         assets = Assets().apply { load() }
         theme = Theme(assets)
         sound = SoundManager().apply { load() }
-        forcedSpeed?.let { GamePrefs.animationSpeed = it }
+        GamePrefs.speedOverride = forcedSpeed
         Strings.load(GamePrefs.language)
         when {
             bootNet != null -> startNetScenario(bootNet)

@@ -22,8 +22,14 @@ object GamePrefs {
         set(value) = prefs.putFloat(KEY_SFX, value.coerceIn(0f, 1f)).flush()
 
     var animationSpeed: AnimationSpeed
-        get() = AnimationSpeed.of(prefs.getString(KEY_SPEED, AnimationSpeed.NORMAL.name))
+        get() = speedOverride ?: AnimationSpeed.of(prefs.getString(KEY_SPEED, AnimationSpeed.NORMAL.name))
         set(value) = prefs.putString(KEY_SPEED, value.name).flush()
+
+    /**
+     * Скорость на один запуск (отладочный ключ -Dfirst.speed). В настройки игрока
+     * не пишется: прежде ключ сохранялся и оставлял игру «мгновенной» навсегда.
+     */
+    var speedOverride: AnimationSpeed? = null
 
     var difficulty: Difficulty
         get() = runCatching { Difficulty.valueOf(prefs.getString(KEY_DIFFICULTY, Difficulty.DEFAULT.name)) }
