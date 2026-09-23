@@ -81,11 +81,6 @@ private val ATLASES = listOf(
     AtlasSpec("vfx", "vfx", 1024, maxSprite = 256),
     // Предметы стола (E9): жетоны, бумага, кубики, свеча. Блокнот и лист
     // раскрываются почти на весь экран — им свой потолок.
-    // Фигурки игроков (E9 р.4): позы и подставки. На экране фигурка ~230 px в высоту.
-    AtlasSpec("figures", "figures", 2048, maxSprite = 440),
-    // Части скелетных фигурок (E9 р.5). Размеры в движке берутся из rig.json,
-    // поэтому уменьшение картинок пропорции не ломает.
-    AtlasSpec("rig", "rig", 2048, maxSprite = 700),
     AtlasSpec(
         "table", "table", 2048, maxSprite = 256,
         spriteCaps = listOf(

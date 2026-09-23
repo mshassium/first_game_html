@@ -114,17 +114,6 @@ class GameScreen(
     private val fxGroup = PlaneGroup()
     private val tableFx = TableFx(assets.table) { if (club) painter.space else null }
     private val dice = Dice3D(assets.table)
-    /** Фигурки игроков (E9 р.3): маг — соперник, девушка — вы. */
-    private val wizard = figurine(com.first.game.ui.table.Figurine.Character.WIZARD)
-    private val girl = figurine(com.first.game.ui.table.Figurine.Character.GIRL)
-
-    private fun figurine(character: com.first.game.ui.table.Figurine.Character) =
-        com.first.game.ui.table.Figurine(
-            character, assets.table, { if (club) painter.space else null },
-            sparks = { x, y, n, burst, color -> tableFx.sparks(x, y, n, burst, color) },
-            thud = { x, y, strength -> tableFx.land(x, y, strength * 0.5f) },
-        )
-
     private val coffee = com.first.game.ui.table.Coffee(
         { assets.background("bg_table_landscape") }, { if (club) painter.space else null },
     )
@@ -243,11 +232,10 @@ class GameScreen(
         stage.addActor(dialogGroup)
         stage.addActor(topGroup)
         boardGroup.addActor(BoardBackground())
-        // Живые предметы картины: кофе в кружке и дракончик (E9 р.1). Рисуются только на столе клуба.
+        // Живые предметы картины: кофе в кружке и дракончик (E9 р.1). Фигурки игроков нарисованы
+        // на самой картине и неподвижны (E9 р.6: анимация фигурок отвергнута). Только на столе клуба.
         boardGroup.addActor(coffee)
         boardGroup.addActor(dragon)
-        boardGroup.addActor(wizard)
-        boardGroup.addActor(girl)
         uiGroup.addActor(hudOverlay)
         addMenuButton()
         addRulesButton()
@@ -475,19 +463,6 @@ class GameScreen(
         // жетоны выбора сразу, чтобы снять их скриншотом без кликов.
         when (game.bootOverlay) {
             "pause" -> stage.addAction(Actions.delay(0.5f, Actions.run { showPauseDialog() }))
-            // Эмоции фигурок по очереди: три радости, три злости — чтобы снять их скриншотами.
-            "moods" -> {
-                val joy = com.first.game.ui.table.Figurine.Mood.JOY
-                val anger = com.first.game.ui.table.Figurine.Mood.ANGER
-                val plan = listOf(joy, joy, joy, anger, anger, anger)
-                stage.addAction(
-                    Actions.sequence(
-                        *plan.mapIndexed { i, mood ->
-                            Actions.delay(if (i == 0) 1f else 5f, Actions.run { wizard.react(mood, force = true); girl.react(mood, force = true) })
-                        }.toTypedArray(),
-                    ),
-                )
-            }
             "choice" -> stage.addAction(Actions.delay(0.5f, Actions.run {
                 // Отладочный показ не привязан к партии: иначе его снимет advance().
                 if (club) showChoiceTokens(Letter.ALL, Strings["choice.forbid"]).also { choiceDialog = null }
@@ -1094,7 +1069,6 @@ class GameScreen(
      */
     private fun animateOnTable(event: GameEvent, done: () -> Unit): Boolean {
         dragonReacts(event)
-        figurinesReact(event)
         when (event) {
             is GameEvent.GameStarted -> rollDice(event, done)
 
@@ -1214,30 +1188,6 @@ class GameScreen(
             else -> return
         }
         dragon.react(mood)
-    }
-
-    /**
-     * Фигурки радуются своим эффектам и злятся на пакости соперника (E9 р.3).
-     * Своё — любая сыгранная карта; пакость — запрет, ловушка, кража, сорванная карта.
-     */
-    private fun figurinesReact(event: GameEvent) {
-        fun of(side: Side) = if (side == Side.AI) wizard else girl
-        val joy = com.first.game.ui.table.Figurine.Mood.JOY
-        val anger = com.first.game.ui.table.Figurine.Mood.ANGER
-        // Только важное (E9 р.4): пакость против себя злит, удавшаяся пакость
-        // сопернику радует. Обычный розыгрыш карты фигурки не отслеживают.
-        when (event) {
-            is GameEvent.ForbidSet -> { of(event.by.other).react(anger); of(event.by).react(joy) }
-            is GameEvent.TrapTriggered -> { of(event.side).react(anger); of(event.side.other).react(joy) }
-            is GameEvent.CardStolen -> { of(event.victim).react(anger); of(event.victim.other).react(joy) }
-            is GameEvent.CardForbidden -> of(event.side).react(anger)
-            is GameEvent.GameEnded -> {
-                val winner = event.outcome.winner
-                of(winner).react(com.first.game.ui.table.Figurine.Mood.WIN)
-                of(winner.other).react(com.first.game.ui.table.Figurine.Mood.LOSE)
-            }
-            else -> Unit
-        }
     }
 
     /** Жетон эффекта буквы — из листа жетонов E9. */
