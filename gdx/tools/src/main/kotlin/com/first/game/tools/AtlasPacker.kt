@@ -85,7 +85,7 @@ private val ATLASES = listOf(
     AtlasSpec("figures", "figures", 2048, maxSprite = 440),
     // Части скелетных фигурок (E9 р.5). Размеры в движке берутся из rig.json,
     // поэтому уменьшение картинок пропорции не ломает.
-    AtlasSpec("rig", "rig", 2048, maxSprite = 256),
+    AtlasSpec("rig", "rig", 2048, maxSprite = 700),
     AtlasSpec(
         "table", "table", 2048, maxSprite = 256,
         spriteCaps = listOf(

@@ -5,277 +5,292 @@ import com.badlogic.gdx.graphics.Color
 import com.badlogic.gdx.graphics.g2d.Batch
 import com.badlogic.gdx.graphics.g2d.TextureAtlas
 import com.badlogic.gdx.graphics.g2d.TextureRegion
+import com.badlogic.gdx.math.Affine2
 import com.badlogic.gdx.math.MathUtils
 import com.badlogic.gdx.math.Vector2
 import com.badlogic.gdx.utils.JsonReader
 import com.badlogic.gdx.utils.JsonValue
 
 /**
- * Скелет фигурки (E9 р.5): персонаж собран из нарисованных частей, как
- * бумажная кукла для скелетной анимации.
+ * Скелетная фигурка на сетках с весами (E9 р.6) — как mesh-вложения Spine.
  *
- * Кости: таз (корень) → туловище → голова и руки; ноги висят на тазу и решаются
- * обратной кинематикой — ступни стоят, где им велено (на подставке), а колени
- * сгибаются сами, когда таз опускается. Геометрия частей (суставы в долях
- * картинки) лежит в `rig/rig.json`, картинки — в атласе `rig`.
+ * Персонаж — один цельный рисунок правильной анатомии, разрезанный на слои
+ * (ноги, тело с головой, две руки, посох, магия; `tools/artlab/rigbuild.py`).
+ * Каждый слой покрыт сеткой, вершины привязаны к 1–3 костям весами: сгиб локтя,
+ * колена, шеи плавный, швов между частями нет. Выражения лица — наплыв заплатки,
+ * привязанной к голове.
  *
- * Пространство фигурки: пиксели листа частей, ось Y вверх, таз в начале координат.
+ * Кости: таз → позвоночник → голова (→ колпак/пучок), плечи → предплечья;
+ * ноги решаются обратной кинематикой — ступни стоят, где велено, колени гнутся
+ * сами. Посох и магия не вращаются с рукой, а следуют за кистью, сохраняя свою
+ * вертикаль, — как в руке у настоящего человека.
+ *
+ * Координаты рисунка: пиксели, ось Y вниз. Каналы позы ([Ch]) — ось Y вверх.
  */
-class Rig(val character: String, atlas: TextureAtlas, geometry: JsonValue) {
+class Rig(val character: String, private val atlas: TextureAtlas, json: JsonValue) {
 
-    private class Part(val region: TextureRegion?, val w: Float, val h: Float, private val g: JsonValue) {
-        /** Точка картинки → вектор от [origin] в пространстве фигурки (Y вверх). */
-        fun vec(key: String, origin: String, out: Vector2): Vector2 {
-            val p = g.get(key)
-            val o = g.get(origin)
-            return out.set((p.getFloat(0) - o.getFloat(0)) * w, -(p.getFloat(1) - o.getFloat(1)) * h)
-        }
+    private class Bone(val name: String, val parent: Int, val x: Float, val y: Float, val tx: Float, val ty: Float)
 
-        fun point(key: String): Vector2 = g.get(key).let { Vector2(it.getFloat(0) * w, it.getFloat(1) * h) }
-        fun has(key: String) = g.has(key)
+    private class Layer(
+        val region: TextureRegion?,
+        val x: Float, val y: Float, val w: Float, val h: Float,
+        val cols: Int, val rows: Int,
+        val bones: Array<IntArray>, val weights: Array<FloatArray>, val cells: IntArray,
+    ) {
+        val count = (cols + 1) * (rows + 1)
+        val restX = FloatArray(count) { x + w * (it % (cols + 1)) / cols }
+        val restY = FloatArray(count) { y + h * (it / (cols + 1)) / rows }
+        val outX = FloatArray(count)
+        val outY = FloatArray(count)
     }
 
-    private val parts = mutableMapOf<String, Part>()
-
-    init {
-        for (entry in geometry) {
-            parts[entry.name] = Part(atlas.findRegion("${character}_${entry.name}"), entry.getFloat("w"), entry.getFloat("h"), entry)
-        }
+    private val bones: List<Bone> = json.get("bones").map {
+        Bone(it.getString("name"), it.getInt("parent"), it.getFloat("x"), it.getFloat("y"), it.getFloat("tx"), it.getFloat("ty"))
     }
 
-    private fun part(name: String) = parts.getValue(name)
-    val isWizard = character == "wizard"
+    private fun bone(name: String) = bones.indexOfFirst { it.name == name }
+    private val world = Array(bones.size) { Affine2() }
 
-    // Покой: векторы суставов и длины звеньев ног.
-    private val torsoNeck = part("torso").vec("neck", "pivot", Vector2())
-    private val torsoShL = part("torso").vec("sh_l", "pivot", Vector2())
-    private val torsoShR = part("torso").vec("sh_r", "pivot", Vector2())
-    private val hipL = part("torso").vec("hip_l", "pivot", Vector2())
-    private val hipR = part("torso").vec("hip_r", "pivot", Vector2())
-    private val upperLVec = part("upper_l").vec("dist", "prox", Vector2())
-    private val upperRVec = part("upper_r").vec("dist", "prox", Vector2())
-    private val foreLVec = part("fore_l").vec("dist", "prox", Vector2())
-    private val foreRVec = part("fore_r").vec("dist", "prox", Vector2())
+    private fun layer(v: JsonValue, regionName: String) = Layer(
+        atlas.findRegion(regionName),
+        v.getFloat("x"), v.getFloat("y"), v.getFloat("w"), v.getFloat("h"), v.getInt("cols"), v.getInt("rows"),
+        v.get("weights").map { vw -> vw.map { it.getInt(0) }.toIntArray() }.toTypedArray(),
+        v.get("weights").map { vw -> vw.map { it.getFloat(1) }.toFloatArray() }.toTypedArray(),
+        v.get("cells").asIntArray(),
+    )
 
-    private inner class Leg(side: String, val hip: Vector2) {
-        val thigh = part("thigh_$side")
-        val shin = part("shin_$side")
-        val thighVec = thigh.vec("dist", "prox", Vector2())
-        val shinVec = shin.vec("dist", "prox", Vector2())
-        val l1 = thighVec.len()
-        val l2 = shinVec.len()
-        val thighRest = thighVec.angleDeg()
-        val shinRest = shinVec.angleDeg()
-        /** Где ступня стоит в покое — туда её держит решатель. */
-        val restFoot = Vector2(hip).add(thighVec).add(shinVec)
-        /**
-         * С какой стороны колено. Из двух решений треугольника берём то, что в покое
-         * даёт нарисованный угол бедра, — так нога не выворачивается.
-         */
-        val bend: Float = run {
-            val d = Vector2(restFoot).sub(hip)
-            val base = MathUtils.atan2(d.y, d.x)
-            val a = kotlin.math.acos(((l1 * l1 + d.len2() - l2 * l2) / (2f * l1 * d.len())).coerceIn(-1f, 1f))
-            val rest = thighRest * MathUtils.degRad
-            fun diff(x: Float) = kotlin.math.abs(MathUtils.atan2(MathUtils.sin(x - rest), MathUtils.cos(x - rest)))
-            if (diff(base - a) <= diff(base + a)) 1f else -1f
-        }
+    private val layers = json.get("layers").associate { it.getString("name") to layer(it, "${character}_${it.getString("name")}") }
+    private val faces = json.get("faces").associate { it.getString("name") to layer(it, "${character}_face_${it.getString("name")}") }
 
-        // Решение на текущий кадр.
-        val hipW = Vector2()
+    val floorY = json.getFloat("floor")
+    private val footL = json.get("feet").get("l").let { Vector2(it.getFloat(0), it.getFloat(1)) }
+    private val footR = json.get("feet").get("r").let { Vector2(it.getFloat(0), it.getFloat(1)) }
+    val footCenterX = (footL.x + footR.x) / 2f
+
+    /** Рост фигурки в рисунке: рисунок обрезан по макушке, поэтому это Y подошв. */
+    val restHeight: Float = floorY
+
+    // --- ноги: двухзвенная обратная кинематика -------------------------------------
+
+    private inner class Leg(thighName: String, shinName: String, val foot: Vector2, val outward: Float) {
+        val thigh = bone(thighName)
+        val shin = bone(shinName)
+        val hip = Vector2(bones[thigh].x, bones[thigh].y)
+        val l1 = Vector2.dst(hip.x, hip.y, bones[thigh].tx, bones[thigh].ty)
+        val l2 = Vector2.dst(bones[shin].x, bones[shin].y, foot.x, foot.y)
+        val restKnee = Vector2()
+        var restThigh = 0f
+        var restShin = 0f
         val knee = Vector2()
-        var thighRot = 0f
-        var shinRot = 0f
+        var thighAngle = 0f
+        var shinAngle = 0f
 
-        fun solve(pelvis: Vector2, footDx: Float, footDy: Float) {
-            hipW.set(pelvis).add(hip)
-            val fx = restFoot.x + footDx
-            val fy = restFoot.y + footDy
-            var dx = fx - hipW.x
-            var dy = fy - hipW.y
-            val dist = Vector2.len(dx, dy).coerceIn(1f, (l1 + l2) * 0.999f)
+        init {
+            solve(hip, foot)
+            restKnee.set(knee)
+            restThigh = thighAngle
+            restShin = shinAngle
+        }
+
+        /** Колени уходят наружу — естественный присед в фас. */
+        fun solve(h: Vector2, f: Vector2) {
+            val dx = f.x - h.x
+            val dy = f.y - h.y
+            val d = Vector2.len(dx, dy).coerceIn(1f, (l1 + l2) * 0.9995f)
             val base = MathUtils.atan2(dy, dx)
-            val cosA = ((l1 * l1 + dist * dist - l2 * l2) / (2f * l1 * dist)).coerceIn(-1f, 1f)
-            val a = kotlin.math.acos(cosA)
-            val thighAngle = base - bend * a
-            knee.set(hipW.x + MathUtils.cos(thighAngle) * l1, hipW.y + MathUtils.sin(thighAngle) * l1)
-            dx = fx - knee.x
-            dy = fy - knee.y
-            thighRot = thighAngle * MathUtils.radDeg - thighRest
-            shinRot = MathUtils.atan2(dy, dx) * MathUtils.radDeg - shinRest
+            val a = kotlin.math.acos(((l1 * l1 + d * d - l2 * l2) / (2f * l1 * d)).coerceIn(-1f, 1f))
+            thighAngle = base + outward * a
+            knee.set(h.x + MathUtils.cos(thighAngle) * l1, h.y + MathUtils.sin(thighAngle) * l1)
+            shinAngle = MathUtils.atan2(f.y - knee.y, f.x - knee.x)
         }
     }
 
-    private val legL = Leg("l", hipL)
-    private val legR = Leg("r", hipR)
+    // Левая нога (слева на экране): колено наружу — к меньшему x (в рисунке Y вниз).
+    private val legL = Leg("thigh_l", "shin_l", footL, outward = 1f)
+    private val legR = Leg("thigh_r", "shin_r", footR, outward = -1f)
 
-    /** Рост фигурки в покое (от подошв до макушки) — для масштаба на столе. */
-    val restHeight: Float
-    /** Y подошв в покое — «пол» фигурки. */
-    val floorY: Float
-    /** Середина между ступнями в покое: этой точкой фигурка ставится на подставку. */
-    val footCenterX: Float
+    // --- решение позы ---------------------------------------------------------------
+
+    private val tmp = Vector2()
+    private val hipW = Vector2()
+    private val footT = Vector2()
+    private var headPrev = 0f
+    private var extraAngle = 0f
+    private var extraVel = 0f
+
+    /** Где кисть с магией и кисть с посохом в этом кадре (пиксели рисунка). */
+    val magicHand = Vector2()
+    private val propHand = Vector2()
+    private val magicRest = Vector2()
+    private val propRest = Vector2()
+    private val propMatrix = Affine2()
+    private var propY = 0f
+    private var propRot = 0f
 
     init {
-        val head = part("head")
-        val neckToTop = head.point("pivot").y
-        floorY = minOf(legL.restFoot.y, legR.restFoot.y)
-        footCenterX = (legL.restFoot.x + legR.restFoot.x) / 2f
-        restHeight = torsoNeck.y + neckToTop - floorY
+        bones[bone("magic")].let { magicRest.set(it.x, it.y) }
+        bones[bone("fore_o")].let { propRest.set(it.tx, it.ty) }
     }
 
-    // --- решение позы -------------------------------------------------------------
+    fun solve(p: FloatArray, delta: Float) {
+        for ((i, b) in bones.withIndex()) {
+            val m = world[i]
+            if (b.parent < 0) m.idt() else m.set(world[b.parent])
+            var angle = 0f
+            var sy = 1f
+            when (b.name) {
+                "root" -> m.translate(p[Ch.PELVIS_X.ordinal], -p[Ch.PELVIS_Y.ordinal])
+                "spine" -> {
+                    angle = p[Ch.SPINE.ordinal]
+                    sy = 1f + p[Ch.BREATH.ordinal]
+                }
+                "head" -> angle = p[Ch.HEAD.ordinal]
+                "extra" -> angle = p[Ch.EXTRA.ordinal] + extraAngle
+                "upper_m" -> angle = p[Ch.ARM_M.ordinal]
+                "fore_m" -> angle = p[Ch.ELBOW_M.ordinal]
+                "upper_o" -> angle = -p[Ch.ARM_O.ordinal]
+                "fore_o" -> angle = -p[Ch.ELBOW_O.ordinal]
+                else -> continue
+            }
+            // Каналы — против часовой в осях с Y вверх; в рисунке Y вниз, поэтому знак меняется.
+            m.translate(b.x, b.y).rotate(-angle).scale(1f, sy).translate(-b.x, -b.y)
+        }
 
-    private val pelvis = Vector2()
-    private val torsoPos = Vector2()
-    private var torsoRot = 0f
-    private val headPos = Vector2()
-    private var headRot = 0f
-    private val upperLPos = Vector2()
-    private val upperRPos = Vector2()
-    private var upperLRot = 0f
-    private var upperRRot = 0f
-    private val foreLPos = Vector2()
-    private val foreRPos = Vector2()
-    private var foreLRot = 0f
-    private var foreRRot = 0f
-    val palm = Vector2()
-    val fist = Vector2()
-    private val tmp = Vector2()
+        // Инерция колпака/пучка: отстают от поворота головы и покачиваются.
+        val head = p[Ch.HEAD.ordinal] + p[Ch.SPINE.ordinal]
+        if (delta > 0f) {
+            val speed = (head - headPrev) / delta
+            extraVel += (-extraAngle * EXTRA_STIFF - extraVel * EXTRA_DAMP - speed * EXTRA_DRAG) * delta
+            extraAngle = (extraAngle + extraVel * delta).coerceIn(-18f, 18f)
+        }
+        headPrev = head
 
-    fun solve(p: FloatArray) {
-        pelvis.set(p[Ch.PELVIS_X.ordinal], p[Ch.PELVIS_Y.ordinal])
-        torsoPos.set(pelvis)
-        torsoRot = p[Ch.TORSO.ordinal]
-        attach(torsoPos, torsoRot, torsoNeck, headPos)
-        headRot = torsoRot + p[Ch.HEAD.ordinal]
-        attach(torsoPos, torsoRot, torsoShL, upperLPos)
-        attach(torsoPos, torsoRot, torsoShR, upperRPos)
-        upperLRot = torsoRot + p[Ch.UPPER_L.ordinal]
-        upperRRot = torsoRot + p[Ch.UPPER_R.ordinal]
-        attach(upperLPos, upperLRot, upperLVec, foreLPos)
-        attach(upperRPos, upperRRot, upperRVec, foreRPos)
-        foreLRot = upperLRot + p[Ch.FORE_L.ordinal]
-        foreRRot = upperRRot + p[Ch.FORE_R.ordinal]
-        attach(foreLPos, foreLRot, foreLVec, palm)
-        attach(foreRPos, foreRRot, foreRVec, fist)
-        legL.solve(pelvis, p[Ch.FOOT_LX.ordinal], p[Ch.FOOT_LY.ordinal])
-        legR.solve(pelvis, p[Ch.FOOT_RX.ordinal], p[Ch.FOOT_RY.ordinal])
+        val root = world[bone("root")]
+        solveLeg(legL, root, p[Ch.FOOT_LX.ordinal], p[Ch.FOOT_LY.ordinal])
+        solveLeg(legR, root, p[Ch.FOOT_RX.ordinal], p[Ch.FOOT_RY.ordinal])
+
+        world[bone("fore_m")].applyTo(magicHand.set(magicRest))
+        world[bone("fore_o")].applyTo(propHand.set(propRest))
+        propY = p[Ch.PROP_Y.ordinal]
+        propRot = p[Ch.PROP_ROT.ordinal]
+        // Магия: без вращения, над ладонью, растёт от основания.
+        val scale = 1f + p[Ch.MAGIC_SCALE.ordinal]
+        world[bone("magic")].idt()
+            .translate(magicHand.x, magicHand.y - p[Ch.MAGIC_Y.ordinal])
+            .scale(scale, scale)
+            .translate(-magicRest.x, -magicRest.y)
     }
 
-    private fun attach(parent: Vector2, rot: Float, local: Vector2, out: Vector2) {
-        tmp.set(local).rotateDeg(rot)
-        out.set(parent).add(tmp)
+    private fun solveLeg(leg: Leg, root: Affine2, dx: Float, dy: Float) {
+        root.applyTo(hipW.set(leg.hip))
+        footT.set(leg.foot.x + dx, leg.foot.y - dy)
+        leg.solve(hipW, footT)
+        world[leg.thigh].idt().translate(hipW.x, hipW.y)
+            .rotate((leg.thighAngle - leg.restThigh) * MathUtils.radDeg).translate(-leg.hip.x, -leg.hip.y)
+        world[leg.shin].idt().translate(leg.knee.x, leg.knee.y)
+            .rotate((leg.shinAngle - leg.restShin) * MathUtils.radDeg).translate(-leg.restKnee.x, -leg.restKnee.y)
     }
 
-    // --- отрисовка ----------------------------------------------------------------
+    // --- отрисовка ------------------------------------------------------------------
 
+    private val vertices = FloatArray(20)
     private val tint = Color()
     private var ox = 0f
     private var oy = 0f
     private var s = 1f
 
     /**
-     * Рисует фигурку: подошвы покоя — в точке мира ([worldX], [worldY]), масштаб [scale]
-     * единиц мира на пиксель листа. [face] и [faceWeight] — выражение поверх нейтрального лица.
+     * Рисует фигурку: середина ступней покоя — в точке мира ([worldX], [worldY]),
+     * масштаб [scale] единиц мира на пиксель рисунка.
      */
-    fun draw(
-        batch: Batch, worldX: Float, worldY: Float, scale: Float, alpha: Float,
-        face: Face, faceWeight: Float, p: FloatArray,
-    ) {
+    fun draw(batch: Batch, worldX: Float, worldY: Float, scale: Float, alpha: Float, face: Face, faceWeight: Float) {
         s = scale
         ox = worldX - footCenterX * scale
-        oy = worldY - floorY * scale
+        oy = worldY + floorY * scale
         tint.set(1f, 1f, 1f, alpha)
-        if (!isWizard) drawTail(batch, p)
-        drawPart(batch, "thigh_l", legL.hipW, legL.thighRot, "prox")
-        drawPart(batch, "thigh_r", legR.hipW, legR.thighRot, "prox")
-        drawPart(batch, "shin_l", legL.knee, legL.shinRot, "prox")
-        drawPart(batch, "shin_r", legR.knee, legR.shinRot, "prox")
-        drawPart(batch, "torso", torsoPos, torsoRot, "pivot")
-        drawPart(batch, "upper_l", upperLPos, upperLRot, "prox")
-        drawPart(batch, "fore_l", foreLPos, foreLRot, "prox")
-        drawPart(batch, "head", headPos, headRot, "pivot")
+        layers["legs"]?.let { skin(batch, it) }
+        layers["body"]?.let { skin(batch, it) }
         if (faceWeight > 0.01f && face != Face.NEUTRAL) {
-            tint.a = alpha * faceWeight
-            drawPart(batch, "head_" + face.name.lowercase().let { if (it == "closed") "blink" else it }, headPos, headRot, "pivot")
-            tint.a = alpha
+            faces[face.name.lowercase()]?.let {
+                tint.a = alpha * faceWeight
+                skin(batch, it)
+                tint.a = alpha
+            }
         }
-        drawPart(batch, "upper_r", upperRPos, upperRRot, "prox")
-        if (isWizard) drawStaff(batch, p)
-        drawPart(batch, "fore_r", foreRPos, foreRRot, "prox")
-        drawMagic(batch, p)
+        layers["prop"]?.let { prop ->
+            // Посох следует за кистью, держит вертикаль и свой наклон.
+            propMatrix.idt().translate(propHand.x, propHand.y - propY)
+                .rotate(-propRot).translate(-propRest.x, -propRest.y)
+            rigid(batch, prop, propMatrix)
+        }
+        layers["arm_o"]?.let { skin(batch, it) }
+        layers["arm_m"]?.let { skin(batch, it) }
+        layers["magic"]?.let { rigid(batch, it, world[bone("magic")]) }
         batch.color = Color.WHITE
     }
 
-    /** Огонёк мага или магия девушки парит над ладонью и растёт на всплесках. */
-    private fun drawMagic(batch: Batch, p: FloatArray) {
-        val name = if (isWizard) "flame" else "wisp"
-        val part = part(name)
-        val region = part.region ?: return
-        val grow = 1f + p[Ch.MAGIC_SCALE.ordinal]
-        val w = part.w * MAGIC_SIZE * grow
-        val h = part.h * MAGIC_SIZE * grow
-        val x = palm.x
-        val y = palm.y + p[Ch.MAGIC_Y.ordinal] + MAGIC_LIFT
-        batch.color = tint
-        batch.draw(region, ox + (x - w / 2f) * s, oy + y * s, w / 2f * s, 0f, w * s, h * s, 1f, 1f, 0f)
+    private fun skin(batch: Batch, l: Layer) {
+        for (v in 0 until l.count) {
+            var x = 0f
+            var y = 0f
+            val bs = l.bones[v]
+            val ws = l.weights[v]
+            for (k in bs.indices) {
+                world[bs[k]].applyTo(tmp.set(l.restX[v], l.restY[v]))
+                x += tmp.x * ws[k]
+                y += tmp.y * ws[k]
+            }
+            l.outX[v] = x
+            l.outY[v] = y
+        }
+        emit(batch, l)
     }
 
-    /** Посох держится в кулаке: точка хвата — на трети длины от верха. */
-    private fun drawStaff(batch: Batch, p: FloatArray) {
-        val part = part("staff")
-        val region = part.region ?: return
-        val w = part.w
-        val h = part.h
-        val grip = STAFF_GRIP
-        val slide = p[Ch.PROP_Y.ordinal]
-        batch.color = tint
-        batch.draw(
-            region,
-            ox + (fist.x - w / 2f) * s, oy + (fist.y - h * (1f - grip) + slide) * s,
-            w / 2f * s, h * (1f - grip) * s - slide * s, w * s, h * s, 1f, 1f, p[Ch.PROP_ROT.ordinal],
-        )
+    private fun rigid(batch: Batch, l: Layer, m: Affine2) {
+        for (v in 0 until l.count) {
+            m.applyTo(tmp.set(l.restX[v], l.restY[v]))
+            l.outX[v] = tmp.x
+            l.outY[v] = tmp.y
+        }
+        emit(batch, l)
     }
 
-    /** Хвост волос за головой: качается вокруг места крепления на макушке. */
-    private fun drawTail(batch: Batch, p: FloatArray) {
-        val head = part("head")
-        val top = head.vec("top_l", "pivot", Vector2()).rotateDeg(headRot)
-        val at = Vector2(headPos).add(top)
-        val part = part("tail")
-        val region = part.region ?: return
-        batch.color = tint
-        // Крепление хвоста — его нижний правый край.
-        val px = part.w * 0.72f
-        val py = part.h * 0.28f
-        batch.draw(
-            region, ox + (at.x - px) * s, oy + (at.y - py) * s, px * s, py * s, part.w * s, part.h * s, 1f, 1f,
-            headRot + p[Ch.PROP_ROT.ordinal],
-        )
+    private fun emit(batch: Batch, l: Layer) {
+        val region = l.region ?: return
+        val color = tint.toFloatBits()
+        val du = region.u2 - region.u
+        val dv = region.v2 - region.v
+        val stride = l.cols + 1
+        for (c in l.cells) {
+            val i = c % stride
+            val j = c / stride
+            put(0, l, c, color, region.u + du * i / l.cols, region.v + dv * j / l.rows)
+            put(5, l, c + stride, color, region.u + du * i / l.cols, region.v + dv * (j + 1) / l.rows)
+            put(10, l, c + stride + 1, color, region.u + du * (i + 1) / l.cols, region.v + dv * (j + 1) / l.rows)
+            put(15, l, c + 1, color, region.u + du * (i + 1) / l.cols, region.v + dv * j / l.rows)
+            batch.draw(region.texture, vertices, 0, 20)
+        }
     }
 
-    private fun drawPart(batch: Batch, name: String, at: Vector2, rotation: Float, pivotKey: String) {
-        val part = parts[name] ?: return
-        val region = part.region ?: return
-        val pv = part.point(pivotKey)
-        val originX = pv.x
-        val originY = part.h - pv.y
-        batch.color = tint
-        batch.draw(
-            region, ox + (at.x - originX) * s, oy + (at.y - originY) * s,
-            originX * s, originY * s, part.w * s, part.h * s, 1f, 1f, rotation,
-        )
+    private fun put(o: Int, l: Layer, v: Int, color: Float, u: Float, vv: Float) {
+        vertices[o] = ox + l.outX[v] * s
+        vertices[o + 1] = oy - l.outY[v] * s
+        vertices[o + 2] = color
+        vertices[o + 3] = u
+        vertices[o + 4] = vv
     }
+
+    /** Точка рисунка → мир (для искр из ладони). Действительна после [draw]. */
+    fun toWorld(x: Float, y: Float, out: Vector2): Vector2 = out.set(ox + x * s, oy - y * s)
 
     companion object {
-        const val STAFF_GRIP = 0.5f
-        const val MAGIC_SIZE = 0.55f
-        const val MAGIC_LIFT = 6f
+        private const val EXTRA_STIFF = 60f
+        private const val EXTRA_DAMP = 7f
+        private const val EXTRA_DRAG = 0.9f
 
         fun load(atlas: TextureAtlas): Map<String, Rig> {
             val json = JsonReader().parse(Gdx.files.internal("rig/rig.json"))
-            return listOf("wizard", "girl").associateWith { Rig(it, atlas, json.get(it)) }
+            return listOf("wizard", "girl").filter { json.has(it) }.associateWith { Rig(it, atlas, json.get(it)) }
         }
     }
 }

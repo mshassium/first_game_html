@@ -209,3 +209,55 @@ refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_idle.png
 A 2D cutout-animation PUPPET PARTS SHEET (like a rig for Spine / paper-doll animation) of EXACTLY the character in the attached image — same face, colours, clothes, painted-model finish and warm light, same camera angle. The character is taken apart into separate body parts laid out in a neat grid with generous gaps, nothing overlapping, every part COMPLETE: the areas that are normally hidden behind other parts are fully painted (the whole torso without arms, the full upper arms and forearms, the whole neck). All parts at the SAME scale as each other. Isolated on a flat pure bright cyan background (#00FFFF), no shadows, no base, no labels, no text. Aspect ratio 16:9.
 Parts: (1) head WITH the green headphones and hair but WITHOUT the ponytail, neutral friendly face, eyes open; (2) the same head, laughing happily; (3) the same head, angry shouting face; (4) the same head, calm with eyes closed; (5) the ponytail / hair bun alone; (6) torso in the purple jacket from neck to hips, WITHOUT arms, without head; (7) left upper arm in the jacket sleeve; (8) left forearm with open hand, fingers spread; (9) right upper arm in the jacket sleeve; (10) right forearm with open hand; (11) left thigh in ripped jeans; (12) left shin with sneaker; (13) right thigh in ripped jeans; (14) right shin with sneaker; (15) the swirling green magic wisp alone.
 ```
+
+## Раунд 6 (цельная поза для перекладки)
+
+### APOSE_W — нейтральная поза целиком
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_idle.png
+A single full-body painted miniature figurine of EXACTLY the character in the attached image — same face, hair, clothes, colours, painted-model finish, warm light, same slightly-from-above camera — but WITHOUT any base, standing on nothing, in a calm natural NEUTRAL pose for animation rigging: facing the viewer, legs straight with feet a little apart, both arms hanging down naturally along the body with a clear gap of background between each arm and the torso, elbows only slightly bent, anatomically correct human proportions (a real neck between head and shoulders, arms attached at the shoulders, legs as long as normal). He holds the wooden staff with the blue crystal vertically in his right hand beside his body (staff tip near the ground by his foot, crystal above his head), and the small blue flame hovers just above his open left palm, the left hand turned palm-up at hip height out to the side. The whole figure centred, complete, nothing cropped, isolated on a flat pure bright green background (#00FF00), no shadow, no text. Aspect ratio 2:3.
+```
+
+### APOSE_G — нейтральная поза целиком
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_idle.png
+A single full-body painted miniature figurine of EXACTLY the character in the attached image — same face, hair, clothes, colours, painted-model finish, warm light, same slightly-from-above camera — but WITHOUT any base, standing on nothing, in a calm natural NEUTRAL pose for animation rigging: facing the viewer, legs straight with feet a little apart, both arms hanging down naturally along the body with a clear gap of background between each arm and the torso, elbows only slightly bent, anatomically correct human proportions (a real neck between head and shoulders, arms attached at the shoulders, legs as long as normal). She wears the green headphones, her hair in the high ponytail bun, and a small wisp of green magic swirls just above her open left palm, the left hand turned palm-up at hip height out to the side; the right hand relaxed and open. The whole figure centred, complete, nothing cropped, isolated on a flat pure bright cyan background (#00FFFF), no shadow, no text. Aspect ratio 2:3.
+```
+
+## Раунд 6: выражения лица на той же позе
+
+### FACE_W_happy — выражение
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/apose_wizard.png
+Reproduce the attached image EXACTLY — identical character, identical pose, identical position and size in the frame, identical staff/props, colours, lighting, background colour and framing; every pixel the same EXCEPT the facial expression, which changes to: a big happy open-mouthed laugh, eyes squinting with joy. Nothing else moves. Aspect ratio 2:3.
+```
+
+### FACE_W_angry — выражение
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/apose_wizard.png
+Reproduce the attached image EXACTLY — identical character, identical pose, identical position and size in the frame, identical staff/props, colours, lighting, background colour and framing; every pixel the same EXCEPT the facial expression, which changes to: furious — deeply furrowed eyebrows, glaring eyes, teeth clenched in an angry snarl. Nothing else moves. Aspect ratio 2:3.
+```
+
+### FACE_W_closed — выражение
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/apose_wizard.png
+Reproduce the attached image EXACTLY — identical character, identical pose, identical position and size in the frame, identical staff/props, colours, lighting, background colour and framing; every pixel the same EXCEPT the facial expression, which changes to: calm with the eyes gently closed (blinking), soft smile. Nothing else moves. Aspect ratio 2:3.
+```
+
+### FACE_G_happy — выражение
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/apose_girl.png
+Reproduce the attached image EXACTLY — identical character, identical pose, identical position and size in the frame, identical staff/props, colours, lighting, background colour and framing; every pixel the same EXCEPT the facial expression, which changes to: a big happy open-mouthed laugh, eyes squinting with joy. Nothing else moves. Aspect ratio 2:3.
+```
+
+### FACE_G_angry — выражение
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/apose_girl.png
+Reproduce the attached image EXACTLY — identical character, identical pose, identical position and size in the frame, identical staff/props, colours, lighting, background colour and framing; every pixel the same EXCEPT the facial expression, which changes to: furious — deeply furrowed eyebrows, glaring eyes, teeth clenched in an angry snarl. Nothing else moves. Aspect ratio 2:3.
+```
+
+### FACE_G_closed — выражение
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/apose_girl.png
+Reproduce the attached image EXACTLY — identical character, identical pose, identical position and size in the frame, identical staff/props, colours, lighting, background colour and framing; every pixel the same EXCEPT the facial expression, which changes to: calm with the eyes gently closed (blinking), soft smile. Nothing else moves. Aspect ratio 2:3.
+```

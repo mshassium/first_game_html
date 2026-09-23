@@ -1,17 +1,27 @@
 package com.first.game.ui.table.rig
 
 /**
- * Каналы позы скелета. Углы — градусы против часовой, добавляются к позе покоя
- * (как нарисованы части); сдвиги — в пикселях листа частей, ось Y вверх.
+ * Каналы позы скелета. Углы — градусы, добавляются к нарисованной позе покоя.
+ *
+ * Руки названы по роли, а не по стороне: M — рука с магией (огонёк мага, зелёная
+ * магия девушки), O — вторая рука (у мага — с посохом). ARM_* — отведение плеча:
+ * положительное поднимает руку наружу и вверх (90 — горизонтально, 150 — над
+ * головой), отрицательное прижимает к телу. ELBOW_* — локоть: положительный уводит
+ * предплечье наружу, отрицательный — внутрь, к груди и лицу.
+ *
+ * SPINE и HEAD — наклон против часовой (отрицательный — к столу, он справа).
+ * Сдвиги — в пикселях исходного рисунка (рост фигурки ~1350), ось Y вверх.
  */
 enum class Ch {
-    PELVIS_X, PELVIS_Y, TORSO, HEAD,
-    UPPER_L, FORE_L, UPPER_R, FORE_R,
+    PELVIS_X, PELVIS_Y, SPINE, HEAD, BREATH,
+    ARM_M, ELBOW_M, ARM_O, ELBOW_O,
     FOOT_LX, FOOT_LY, FOOT_RX, FOOT_RY,
-    /** Предмет в правой руке мага (посох) или хвост волос девушки. */
+    /** Посох: наклон (сам посох держит вертикаль, куда бы ни шла рука) и подъём. */
     PROP_ROT, PROP_Y,
-    /** Магия в левой ладони: подъём над ладонью и рост. */
+    /** Магия над ладонью: подъём и рост. */
     MAGIC_Y, MAGIC_SCALE,
+    /** Кончик колпака / пучок волос — поверх собственной инерции. */
+    EXTRA,
 }
 
 enum class Face { NEUTRAL, HAPPY, ANGRY, CLOSED }
@@ -64,8 +74,8 @@ class RigClip(
         private val keys = mutableMapOf<Ch, MutableList<Pair<Float, Float>>>()
         private val faces = mutableListOf<Pair<Float, Face>>()
         private val events = mutableListOf<Pair<Float, String>>()
-        var mixIn = 0.45f
-        var mixOut = 0.6f
+        var mixIn = 0.6f
+        var mixOut = 0.8f
 
         /** Ключевая поза в момент [t]: пары «канал — значение». */
         fun key(t: Float, vararg values: Pair<Ch, Float>) {

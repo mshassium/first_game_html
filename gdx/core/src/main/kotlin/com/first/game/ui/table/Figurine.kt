@@ -102,7 +102,7 @@ class Figurine(
             }
         }
         player.update(delta, ::onEvent)
-        rig?.solve(player.pose)
+        rig?.solve(player.pose, delta)
         ambientSparks(delta)
     }
 
@@ -129,13 +129,14 @@ class Figurine(
 
     private fun scale(space: TableSpace): Float = spec.height * space.plateUnit / (rig?.restHeight ?: 1f)
 
-    /** Где сейчас магия в ладони — в мире. */
+    /** Где сейчас магия над ладонью — в мире. */
     private fun magicPoint(space: TableSpace): Pair<Float, Float>? {
         val r = rig ?: return null
         val (fx, fy) = worldFeet(space)
         val s = scale(space)
-        val lift = player.pose[Ch.MAGIC_Y.ordinal] + 40f
-        return (fx + (r.palm.x - r.footCenterX) * s) to (fy + (r.palm.y + lift - r.floorY) * s)
+        val x = r.magicHand.x
+        val y = r.magicHand.y - player.pose[Ch.MAGIC_Y.ordinal] - MAGIC_ABOVE
+        return (fx + (x - r.footCenterX) * s) to (fy - (y - r.floorY) * s)
     }
 
     override fun draw(batch: Batch, parentAlpha: Float) {
@@ -164,7 +165,7 @@ class Figurine(
         batch.color = tint
         batch.draw(shadow, fx - sw / 2f, fy - sw * 0.15f, sw, sw * 0.3f)
 
-        r.draw(batch, fx, fy, s, alpha, player.face, player.faceWeight, player.pose)
+        r.draw(batch, fx, fy, s, alpha, player.face, player.faceWeight)
         batch.color = Color.WHITE
     }
 
@@ -177,6 +178,9 @@ class Figurine(
     private companion object {
         /** Не чаще одной реакции за столько секунд — фигурка не дёргается на каждый ход. */
         const val COOLDOWN = 10f
+
+        /** Насколько выше ладони центр огонька, px рисунка. */
+        const val MAGIC_ABOVE = 110f
 
         val WIZARD = Spec(119.6f, 274.6f, 362f, 197f, 312f, 212f, Color(0.45f, 0.72f, 1f, 1f))
         val GIRL = Spec(64.7f, 227.6f, 600f, 146f, 545f, 228f, Color(0.55f, 0.95f, 0.45f, 1f))
