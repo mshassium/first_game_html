@@ -32,6 +32,13 @@ class TableArt : Disposable {
 
     fun figureRegion(name: String): TextureRegion? = figures?.findRegion(name)
 
+    /** Скелеты фигурок игроков (E9 р.5): части в атласе `rig`, суставы в `rig/rig.json`. */
+    private val rigAtlas: TextureAtlas? =
+        Gdx.files.internal(RIG).takeIf { it.exists() }?.let { TextureAtlas(it) }
+
+    val rigs: Map<String, com.first.game.ui.table.rig.Rig> =
+        rigAtlas?.let { com.first.game.ui.table.rig.Rig.load(it) } ?: emptyMap()
+
     private val generated = mutableListOf<Texture>()
 
     /** Мягкая тень карты: скруглённый прямоугольник, размытый по краю. */
@@ -146,11 +153,13 @@ class TableArt : Disposable {
     override fun dispose() {
         atlas?.dispose()
         figures?.dispose()
+        rigAtlas?.dispose()
         generated.forEach { it.dispose() }
     }
 
     private companion object {
         const val ATLAS = "atlas/table.atlas"
         const val FIGURES = "atlas/figures.atlas"
+        const val RIG = "atlas/rig.atlas"
     }
 }

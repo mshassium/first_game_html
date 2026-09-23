@@ -1,0 +1,216 @@
+
+rig.png
+size: 2048, 1024
+format: RGBA8888
+filter: MipMapLinearLinear, Linear
+repeat: none
+girl_fore_l
+  rotate: false
+  xy: 8, 39
+  size: 256, 160
+  orig: 256, 160
+  offset: 0, 0
+  index: -1
+girl_fore_r
+  rotate: false
+  xy: 1594, 654
+  size: 256, 111
+  orig: 256, 111
+  offset: 0, 0
+  index: -1
+girl_head
+  rotate: false
+  xy: 270, 512
+  size: 256, 230
+  orig: 256, 230
+  offset: 0, 0
+  index: -1
+girl_head_angry
+  rotate: false
+  xy: 1594, 781
+  size: 256, 233
+  orig: 256, 233
+  offset: 0, 0
+  index: -1
+girl_head_blink
+  rotate: false
+  xy: 1050, 779
+  size: 256, 235
+  orig: 256, 235
+  offset: 0, 0
+  index: -1
+girl_head_happy
+  rotate: false
+  xy: 1322, 779
+  size: 256, 235
+  orig: 256, 235
+  offset: 0, 0
+  index: -1
+girl_shin_l
+  rotate: false
+  xy: 266, 215
+  size: 112, 256
+  orig: 112, 256
+  offset: 0, 0
+  index: -1
+girl_shin_r
+  rotate: false
+  xy: 394, 240
+  size: 160, 256
+  orig: 160, 256
+  offset: 0, 0
+  index: -1
+girl_tail
+  rotate: false
+  xy: 570, 240
+  size: 191, 256
+  orig: 191, 256
+  offset: 0, 0
+  index: -1
+girl_thigh_l
+  rotate: false
+  xy: 777, 240
+  size: 207, 256
+  orig: 207, 256
+  offset: 0, 0
+  index: -1
+girl_thigh_r
+  rotate: false
+  xy: 1866, 758
+  size: 172, 256
+  orig: 172, 256
+  offset: 0, 0
+  index: -1
+girl_torso
+  rotate: false
+  xy: 8, 759
+  size: 256, 255
+  orig: 256, 255
+  offset: 0, 0
+  index: -1
+girl_upper_l
+  rotate: false
+  xy: 1013, 26
+  size: 197, 198
+  orig: 197, 198
+  offset: 0, 0
+  index: -1
+girl_upper_r
+  rotate: false
+  xy: 818, 24
+  size: 179, 200
+  orig: 179, 200
+  offset: 0, 0
+  index: -1
+girl_wisp
+  rotate: false
+  xy: 1000, 240
+  size: 141, 256
+  orig: 141, 256
+  offset: 0, 0
+  index: -1
+wizard_flame
+  rotate: false
+  xy: 1157, 391
+  size: 129, 233
+  orig: 129, 233
+  offset: 0, 0
+  index: -1
+wizard_fore_l
+  rotate: false
+  xy: 1299, 653
+  size: 231, 110
+  orig: 231, 110
+  offset: 0, 0
+  index: -1
+wizard_fore_r
+  rotate: false
+  xy: 1050, 640
+  size: 233, 123
+  orig: 233, 123
+  offset: 0, 0
+  index: -1
+wizard_head
+  rotate: false
+  xy: 8, 215
+  size: 242, 256
+  orig: 242, 256
+  offset: 0, 0
+  index: -1
+wizard_head_angry
+  rotate: false
+  xy: 280, 758
+  size: 242, 256
+  orig: 242, 256
+  offset: 0, 0
+  index: -1
+wizard_head_blink
+  rotate: false
+  xy: 538, 758
+  size: 242, 256
+  orig: 242, 256
+  offset: 0, 0
+  index: -1
+wizard_head_happy
+  rotate: false
+  xy: 8, 487
+  size: 246, 256
+  orig: 246, 256
+  offset: 0, 0
+  index: -1
+wizard_shin_l
+  rotate: false
+  xy: 1302, 415
+  size: 168, 222
+  orig: 168, 222
+  offset: 0, 0
+  index: -1
+wizard_shin_r
+  rotate: false
+  xy: 1486, 409
+  size: 161, 228
+  orig: 161, 228
+  offset: 0, 0
+  index: -1
+wizard_staff
+  rotate: false
+  xy: 1663, 382
+  size: 50, 256
+  orig: 50, 256
+  offset: 0, 0
+  index: -1
+wizard_thigh_l
+  rotate: false
+  xy: 475, 8
+  size: 166, 216
+  orig: 166, 216
+  offset: 0, 0
+  index: -1
+wizard_thigh_r
+  rotate: false
+  xy: 657, 9
+  size: 145, 215
+  orig: 145, 215
+  offset: 0, 0
+  index: -1
+wizard_torso
+  rotate: false
+  xy: 796, 758
+  size: 238, 256
+  orig: 238, 256
+  offset: 0, 0
+  index: -1
+wizard_upper_l
+  rotate: false
+  xy: 280, 14
+  size: 179, 185
+  orig: 179, 185
+  offset: 0, 0
+  index: -1
+wizard_upper_r
+  rotate: false
+  xy: 1866, 565
+  size: 173, 177
+  orig: 173, 177
+  offset: 0, 0
+  index: -1

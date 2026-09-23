@@ -193,3 +193,19 @@ refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_full.png, docs/gdx/
 Two EMPTY round miniature bases side by side, with nobody standing on them: (1) left — EXACTLY the base of the FIRST attached figure (grey cobblestones with a little moss, glossy blue rim); (2) right — EXACTLY the base of the SECOND attached figure (mossy earth with stones and small plants, glossy green rim). Same camera angle from slightly above, same size relation, same painted-model finish and warm light, the whole top surface visible and complete.
 Isolated on a flat pure bright magenta background (#FF00FF), no shadows, no other objects, no text. Aspect ratio 16:9.
 ```
+
+## Раунд 5 (скелетная анимация: листы частей)
+
+### RIG_W — части марионетки
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/wizard_idle.png
+A 2D cutout-animation PUPPET PARTS SHEET (like a rig for Spine / paper-doll animation) of EXACTLY the character in the attached image — same face, colours, clothes, painted-model finish and warm light, same camera angle. The character is taken apart into separate body parts laid out in a neat grid with generous gaps, nothing overlapping, every part COMPLETE: the areas that are normally hidden behind other parts are fully painted (the whole torso without arms, the full upper arms and forearms, the whole neck). All parts at the SAME scale as each other. Isolated on a flat pure bright green background (#00FF00), no shadows, no base, no labels, no text. Aspect ratio 16:9.
+Parts: (1) head WITH the hat, neutral friendly face, eyes open; (2) the same head, laughing happily; (3) the same head, angry scowl with clenched teeth; (4) the same head, calm with eyes closed; (5) torso in the hoodie from neck to hips, WITHOUT arms, without head; (6) left upper arm in the hoodie sleeve; (7) left forearm with the open palm facing up (empty hand); (8) right upper arm in the hoodie sleeve; (9) right forearm with the hand closed in a fist gripping nothing (a hole for the staff); (10) left leg: thigh in jeans; (11) left shin with brown boot; (12) right leg: thigh in jeans; (13) right shin with brown boot; (14) the wooden staff with the blue crystal, whole, vertical; (15) the small blue magic flame alone.
+```
+
+### RIG_G — части марионетки
+```prompt
+refs: docs/gdx/12-art-direction-lab/e9-club-game/refs/girl_idle.png
+A 2D cutout-animation PUPPET PARTS SHEET (like a rig for Spine / paper-doll animation) of EXACTLY the character in the attached image — same face, colours, clothes, painted-model finish and warm light, same camera angle. The character is taken apart into separate body parts laid out in a neat grid with generous gaps, nothing overlapping, every part COMPLETE: the areas that are normally hidden behind other parts are fully painted (the whole torso without arms, the full upper arms and forearms, the whole neck). All parts at the SAME scale as each other. Isolated on a flat pure bright cyan background (#00FFFF), no shadows, no base, no labels, no text. Aspect ratio 16:9.
+Parts: (1) head WITH the green headphones and hair but WITHOUT the ponytail, neutral friendly face, eyes open; (2) the same head, laughing happily; (3) the same head, angry shouting face; (4) the same head, calm with eyes closed; (5) the ponytail / hair bun alone; (6) torso in the purple jacket from neck to hips, WITHOUT arms, without head; (7) left upper arm in the jacket sleeve; (8) left forearm with open hand, fingers spread; (9) right upper arm in the jacket sleeve; (10) right forearm with open hand; (11) left thigh in ripped jeans; (12) left shin with sneaker; (13) right thigh in ripped jeans; (14) right shin with sneaker; (15) the swirling green magic wisp alone.
+```

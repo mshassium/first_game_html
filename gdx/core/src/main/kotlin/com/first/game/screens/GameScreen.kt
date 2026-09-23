@@ -483,7 +483,7 @@ class GameScreen(
                 stage.addAction(
                     Actions.sequence(
                         *plan.mapIndexed { i, mood ->
-                            Actions.delay(if (i == 0) 1f else 2.4f, Actions.run { wizard.react(mood); girl.react(mood) })
+                            Actions.delay(if (i == 0) 1f else 5f, Actions.run { wizard.react(mood, force = true); girl.react(mood, force = true) })
                         }.toTypedArray(),
                     ),
                 )
@@ -498,7 +498,9 @@ class GameScreen(
         game.sound.playMusic(SoundManager.Track.BATTLE)
     }
 
-    override fun render(delta: Float) {
+    override fun render(frameDelta: Float) {
+        // Отладка: -Dfirst.fixedstep — ровно 1/60 с на кадр, чтобы снимать анимацию покадрово.
+        val delta = if (FIXED_STEP) 1f / 60f else frameDelta
         elapsedSeconds += delta
         net?.update(delta)
         if (online) tickTurnClock(delta)
@@ -1222,12 +1224,12 @@ class GameScreen(
         fun of(side: Side) = if (side == Side.AI) wizard else girl
         val joy = com.first.game.ui.table.Figurine.Mood.JOY
         val anger = com.first.game.ui.table.Figurine.Mood.ANGER
+        // Только важное (E9 р.4): пакость против себя злит, удавшаяся пакость
+        // сопернику радует. Обычный розыгрыш карты фигурки не отслеживают.
         when (event) {
-            is GameEvent.CardPlayed -> of(event.side).react(joy)
-            is GameEvent.ForbidSet -> of(event.by.other).react(anger)
-            is GameEvent.TrapSet -> of(event.on).react(anger)
-            is GameEvent.TrapTriggered -> of(event.side).react(anger)
-            is GameEvent.CardStolen -> of(event.victim).react(anger)
+            is GameEvent.ForbidSet -> { of(event.by.other).react(anger); of(event.by).react(joy) }
+            is GameEvent.TrapTriggered -> { of(event.side).react(anger); of(event.side.other).react(joy) }
+            is GameEvent.CardStolen -> { of(event.victim).react(anger); of(event.victim.other).react(joy) }
             is GameEvent.CardForbidden -> of(event.side).react(anger)
             is GameEvent.GameEnded -> {
                 val winner = event.outcome.winner
@@ -2966,6 +2968,8 @@ class GameScreen(
 
         /** Во сколько раз медленнее идут анимации на столе клуба. */
         const val CLUB_TEMPO = 1.7f
+
+        val FIXED_STEP = System.getProperty("first.fixedstep") != null
 
         /** Сколько секунд виден финальный стол перед блокнотом итога. */
         const val RESULT_DELAY = 1.5f
