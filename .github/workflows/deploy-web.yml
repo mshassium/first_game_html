@@ -1,12 +1,14 @@
-name: Deploy web to /v2
+name: Deploy web to first-game.com
 
 on:
   push:
-    # Пока ремейк не смержен в main, деплоим и с ветки разработки:
-    # workflow_dispatch недоступен, пока файла нет в дефолтной ветке.
-    branches: [main, feature/libgdx-remake]
+    branches: [main]
     paths:
       - "gdx/**"
+      - "index.html"
+      - "first_*.html"
+      - "images/**"
+      - "CNAME"
       - ".github/workflows/deploy-web.yml"
   workflow_dispatch:
 
@@ -34,17 +36,21 @@ jobs:
         working-directory: gdx
         run: ./gradlew :teavm:gdx_teavm_web_js_build
 
-      - name: Выложить в gh-pages/v2
+      # Раскладка сайта:
+      #   /     — libGDX-версия (TeaVM)
+      #   /v1/  — старая HTML-игра из корня репозитория
+      #   /v2/  — редирект на корень, чтобы старые ссылки не ломались
+      # Ветка gh-pages каждый раз собирается целиком заново из main.
+      - name: Выложить в gh-pages
         run: |
           set -euo pipefail
           BUILD_DIR="gdx/teavm/build/dist/js/webapp"
           test -f "$BUILD_DIR/index.html"
+          test -f CNAME
 
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
 
-          # Ветку gh-pages создаём от текущего main, если её ещё нет:
-          # так старая HTML-версия и CNAME остаются в корне нетронутыми.
           if git ls-remote --exit-code --heads origin gh-pages > /dev/null; then
             git fetch origin gh-pages
             # -B обязателен: без него worktree встаёт в detached HEAD
@@ -53,23 +59,41 @@ jobs:
           else
             git worktree add --detach ../pages
             git -C ../pages checkout --orphan gh-pages
-            git -C ../pages rm -rf . > /dev/null 2>&1 || true
-            cp index.html first_*.html CNAME ../pages/ 2>/dev/null || true
-            cp -r images ../pages/ 2>/dev/null || true
           fi
+          git -C ../pages rm -rf --quiet . > /dev/null 2>&1 || true
+          find ../pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
-          rm -rf ../pages/v2
+          cp -r "$BUILD_DIR"/. ../pages/
+          rm -f ../pages/npot-test.html ../pages/*.map ../pages/*.teavmdbg
+
+          mkdir -p ../pages/v1
+          cp index.html first_*.html ../pages/v1/
+          cp -r images ../pages/v1/
+          find ../pages/v1 -name .DS_Store -delete
+
           mkdir -p ../pages/v2
-          cp -r "$BUILD_DIR"/. ../pages/v2/
+          cat > ../pages/v2/index.html <<'HTML'
+          <!DOCTYPE html>
+          <html lang="en">
+          <head>
+            <meta charset="UTF-8" />
+            <meta http-equiv="refresh" content="0; url=/" />
+            <link rel="canonical" href="https://first-game.com/" />
+            <title>F!RST</title>
+            <script>location.replace("/");</script>
+          </head>
+          <body><a href="/">first-game.com</a></body>
+          </html>
+          HTML
 
           # CNAME обязателен в раздаваемой ветке, иначе кастомный домен отвалится.
-          cp CNAME ../pages/CNAME 2>/dev/null || true
+          cp CNAME ../pages/CNAME
 
           cd ../pages
           git add -A
           if git diff --cached --quiet; then
             echo "Изменений нет"
           else
-            git commit -m "deploy: веб-версия v2 из ${GITHUB_SHA::7}"
+            git commit -m "deploy: сайт из ${GITHUB_SHA::7}"
             git push origin gh-pages
           fi

@@ -45,7 +45,7 @@ jobs:
             gdx/android/build/outputs/apk/debug/*.apk
             first-game-web.zip
           body: |
-            Веб-версия: https://first-game.com/v2/
+            Веб-версия: https://first-game.com/
 
             iOS собирается отдельно на macOS с профилем подписи:
             `./gradlew :ios:createIPA`
