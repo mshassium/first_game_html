@@ -1,48 +1,48 @@
 
 cards.png
-size: 2048, 1024
+size: 1024, 2048
 format: RGBA8888
 filter: MipMapLinearLinear, Linear
 repeat: none
 card_F
   rotate: false
-  xy: 8, 8
-  size: 332, 512
-  orig: 332, 512
+  xy: 8, 1064
+  size: 326, 512
+  orig: 326, 512
   offset: 0, 0
   index: -1
 card_I
   rotate: false
-  xy: 1693, 8
-  size: 306, 512
-  orig: 306, 512
+  xy: 8, 536
+  size: 326, 512
+  orig: 326, 512
   offset: 0, 0
   index: -1
 card_R
   rotate: false
-  xy: 703, 8
-  size: 318, 512
-  orig: 318, 512
+  xy: 350, 1064
+  size: 326, 512
+  orig: 326, 512
   offset: 0, 0
   index: -1
 card_S
   rotate: false
-  xy: 1037, 8
-  size: 314, 512
-  orig: 314, 512
+  xy: 8, 8
+  size: 326, 512
+  orig: 326, 512
   offset: 0, 0
   index: -1
 card_T
   rotate: false
-  xy: 356, 8
-  size: 331, 512
-  orig: 331, 512
+  xy: 350, 536
+  size: 326, 512
+  orig: 326, 512
   offset: 0, 0
   index: -1
 card_back
   rotate: false
-  xy: 1367, 8
-  size: 310, 512
-  orig: 310, 512
+  xy: 350, 8
+  size: 326, 512
+  orig: 326, 512
   offset: 0, 0
   index: -1
