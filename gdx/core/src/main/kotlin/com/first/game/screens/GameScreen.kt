@@ -313,7 +313,8 @@ class GameScreen(
         stage.addListener(object : InputListener() {
             override fun touchDown(event: InputEvent?, x: Float, y: Float, pointer: Int, button: Int): Boolean {
                 game.sound.unlock()
-                if (!director.isIdle) director.skip()
+                // Тап анимацию не пропускает (Rail 04.12): пропуск доигрывал добор и эффекты
+                // мгновенно — новая карта просто возникала в руке, эффект обрывался.
                 return false
             }
         })

@@ -19,7 +19,6 @@ class AnimationDirector(
     private val queue = ArrayDeque<(onDone: () -> Unit) -> Unit>()
 
     private var running = false
-    private var fastForward = false
 
     val isIdle: Boolean get() = !running && queue.isEmpty()
 
@@ -28,29 +27,18 @@ class AnimationDirector(
         pump()
     }
 
-    /** Доиграть всё немедленно — по тапу игрока. */
-    fun skip() {
-        if (isIdle) return
-        fastForward = true
-    }
-
     fun clear() {
         queue.clear()
         running = false
-        fastForward = false
     }
 
-    /** Длительность с учётом настройки скорости и режима «пропустить». */
-    fun duration(seconds: Float): Float =
-        if (fastForward) 0f else seconds * speed().factor * tempo()
+    /** Длительность с учётом настройки скорости и темпа экрана. */
+    fun duration(seconds: Float): Float = seconds * speed().factor * tempo()
 
     private fun pump() {
         if (running) return
         val step = queue.removeFirstOrNull()
-        if (step == null) {
-            fastForward = false
-            return
-        }
+        if (step == null) return
         running = true
         step {
             running = false
