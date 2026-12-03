@@ -19,6 +19,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener
 import com.badlogic.gdx.utils.viewport.ExtendViewport
+import com.first.game.DebugTrace
 import com.first.game.FirstGame
 import com.first.game.GamePrefs
 import com.first.game.SaveGame
@@ -57,6 +58,7 @@ import com.first.game.ui.table.TableLayout
 import com.first.game.ui.table.TablePainter
 import com.first.game.ui.table.TableSpace
 import com.first.game.ui.table.TokenActor
+import com.first.game.ui.table.Strike
 import ktx.app.KtxScreen
 
 /**
@@ -86,11 +88,12 @@ class GameScreen(
     private val theme = game.theme
     private val stage = Stage(ExtendViewport(WORLD_WIDTH, WORLD_HEIGHT), game.batch)
 
-    private val engine = GameEngine(SeededRng(System.currentTimeMillis()))
-    private val policy = aiPolicy(GamePrefs.difficulty, SeededRng(System.nanoTime()))
+    // Сид из first.seed воспроизводит партию для съёмки судьёй (см. DebugTrace).
+    private val engine = GameEngine(SeededRng(DebugTrace.seed ?: System.currentTimeMillis()))
+    private val policy = aiPolicy(GamePrefs.difficulty, SeededRng(DebugTrace.seed?.plus(1) ?: System.nanoTime()))
 
     /** В режиме автоигры за игрока тоже ходит ИИ — так проверяются все анимации подряд. */
-    private val autoPolicy = aiPolicy(GamePrefs.difficulty, SeededRng(System.nanoTime() + 17))
+    private val autoPolicy = aiPolicy(GamePrefs.difficulty, SeededRng(DebugTrace.seed?.plus(17) ?: (System.nanoTime() + 17)))
     // На столе клуба всё медленнее (E9 р.1): эффекты, добор и сброс не успевали читаться.
     private val director = AnimationDirector({ GamePrefs.animationSpeed }) { if (club) CLUB_TEMPO else 1f }
 
@@ -105,21 +108,69 @@ class GameScreen(
      * плоская раскладка ([BoardLayout]), для неё художник не задаётся.
      */
     private val painter = TablePainter(TableSpace(WORLD_WIDTH, WORLD_HEIGHT))
+    private val clubPlate: com.first.game.ui.table.ClubPlate
+        get() = if (layout.portrait) com.first.game.ui.table.ClubPlate.PORTRAIT else com.first.game.ui.table.ClubPlate.LANDSCAPE
     private val table = TableLayout()
-    private val club: Boolean get() = !layout.portrait && assets.table.available
+    private val club: Boolean get() = assets.table.available && assets.background(clubPlate.texture) != null
     private val cardGroup = PlaneGroup()
 
     /** Жетоны, которые лежат на столе между ходами: маркер хода, запрет, ловушки. */
     private val tokenGroup = PlaneGroup()
     private val fxGroup = PlaneGroup()
-    private val tableFx = TableFx(assets.table) { if (club) painter.space else null }
+    private val tableFx = TableFx(assets.table, { if (club) painter.space else null }) { assets.vfxRegion(it) }
     private val dice = Dice3D(assets.table)
-    private val coffee = com.first.game.ui.table.Coffee(
-        { assets.background("bg_table_landscape") }, { if (club) painter.space else null },
-    )
+    private val coffee = com.first.game.ui.table.Coffee { if (club) painter.space else null }
+
+    /** Предметы, вырезанные из картины (§7): фигурки, кубики, миска, кружка, блокнот. */
+    private val props = com.first.game.ui.table.TableProps(assets.table, { if (club) painter.space else null }, tableFx)
+        .also { it.coffee = coffee }
     private val dragon = com.first.game.ui.table.Dragon(assets.table, { if (club) painter.space else null }) { x, y ->
         tableFx.puff(x, y)
     }
+
+    /** Фигурки сторон: реакции светом поверх картины (03 §6), раздумье противника. */
+    /** Лоток сброса в портрете — предмет мира под стопками (в альбоме он на картине). */
+    private val discardTray = com.first.game.ui.table.DiscardTray({ if (club) painter.space else null }) { if (club) table.trayFloor() else null }
+    private val figurines = com.first.game.ui.table.Figurines(assets.table, { if (club) painter.space else null }, tableFx, props)
+
+    /**
+     * Фоновая жизнь (pipeline §5): мелочи раз в 0.9–2.8 с и акценты раз в 7–10 с
+     * поверх петель покоя. Пока идёт событие, расписание стоит.
+     */
+    private val idleLife = com.first.game.ui.table.IdleLife(
+        micro = listOf(
+            { handActors.filter { it.isVisible }.takeIf { it.isNotEmpty() }?.let { it[MathUtils.random(it.size - 1)].fidget() } },
+            { figurines.sparkle(Side.YOU) },
+            { tableFx.moteGlint() },
+            { tableFx.steamPuff() },
+            { figurines.sparkle(Side.AI) },
+            { props.idleDie() },
+            { props.idleBowl() },
+        ),
+        accents = listOf(
+            { figurines.ponder(Side.AI) },
+            { dragon.react(com.first.game.ui.table.Dragon.Mood.PUFF) },
+            { tableFx.lampSwing(12f) },
+            { coffee.shake(0.7f); tableFx.steamPuff() },
+            { figurines.ponder(Side.YOU) },
+            { props.idleFigure(Side.AI) },
+            { props.idleFigure(Side.YOU) },
+        ),
+    )
+
+    /** Раздумье противника над выбором: по какой из целей сейчас «водит взглядом». */
+    private var intentTimer = 0f
+    private var intentIndex = 0
+
+    /**
+     * Язык удара (pipeline-rules §2–3): все события стола собираются из одних
+     * тактов — блик, рывок со шлейфом, стоп-кадр, звезда, осколки, толчок, соседи.
+     */
+    private val strike = com.first.game.ui.table.Strike(
+        tableFx, { if (club) painter.space else null }, { director.duration(it) }, fxGroup,
+        { ghostOf(it) },
+        { tokenGroup.children.toList() + cardGroup.children.filter { it is CardActor && it !in handActors } },
+    ) { coffee.shake(it); figurines.jolt(it) }
 
     /** Маркер хода — один на партию: переезжает между гнёздами, а не пересоздаётся. */
     private var marker: TokenActor? = null
@@ -187,12 +238,28 @@ class GameScreen(
      */
     private val pendingHandOps = mutableListOf<HandOp>()
 
+    /** Положение карты руки до пересборки — чтобы рука перестраивалась плавно. */
+    private class HandPose(val letter: Letter?, val rect: Rectangle, val rotation: Float)
+
+    /** Куда только что приземлилась летевшая карта: с этого места она встаёт в руку. */
+    private var lastLanding: HandPose? = null
+
+    /** Раздача закончилась — рука при пересборке переворачивается лицом по одной карте. */
+    private var flipDealt = false
+
     /** Карты руки игрока в порядке раскладки: события адресуют их по индексу. */
     private val handActors = mutableListOf<CardActor>()
+
+    /** Текущая яркость руки — догоняет цель плавно (см. render). */
+    private var handShade = 1f
+    private var handGlow = 0f
 
     private val pendingSpace = mutableListOf<Pair<Side, Letter>>()
     private val leavingSpace = mutableListOf<Pair<Side, Letter>>()
     private val pendingDiscard = mutableListOf<Pair<Side, Letter>>()
+
+    /** Верхние карты стопок сброса на столе клуба: их пересобирают отдельно от доски (R2-01). */
+    private val discardActors = mutableMapOf<Side, CardActor>()
 
     /**
      * Длящиеся эффекты в том виде, в каком они уже показаны на столе.
@@ -208,6 +275,7 @@ class GameScreen(
     private var forbidPopOn: Side? = null
 
     init {
+        DebugTrace.seed?.let { MathUtils.random.setSeed(it) }
         val start = engine.newGame()
         // В сетевой партии расклад присылает сервер. До первого ответа на столе
         // пусто: показывать свою раздачу было бы враньём, её тут же заменят.
@@ -234,8 +302,10 @@ class GameScreen(
         boardGroup.addActor(BoardBackground())
         // Живые предметы картины: кофе в кружке и дракончик (E9 р.1). Фигурки игроков нарисованы
         // на самой картине и неподвижны (E9 р.6: анимация фигурок отвергнута). Только на столе клуба.
-        boardGroup.addActor(coffee)
+        boardGroup.addActor(props)
+        boardGroup.addActor(discardTray)
         boardGroup.addActor(dragon)
+        boardGroup.addActor(figurines)
         uiGroup.addActor(hudOverlay)
         addMenuButton()
         addRulesButton()
@@ -494,14 +564,41 @@ class GameScreen(
         }
 
         advance(delta)
+        com.first.game.ui.IdleClock.advance(delta)
+        idleLife.update(delta, club && director.isIdle && !state.isOver)
         stage.act(delta)
+        // Яркость руки меняется плавно, ~0.18 с (R0-14): рука пересобирается новыми
+        // актёрами, и флаг «приглушена» переключался за один кадр.
+        val handTarget = if (handActors.any { it.dimmed }) HAND_DIM else 1f
+        handShade += (handTarget - handShade) * (delta / 0.06f).coerceAtMost(1f)
+        // Обводка «можно» проявляется за ~0.25 с, а не включается за кадр.
+        val glowTarget = if (handActors.any { it.playable && !it.dimmed }) 1f else 0f
+        handGlow += (glowTarget - handGlow) * (delta / 0.08f).coerceAtMost(1f)
+        for (card in handActors) {
+            card.shadeOverride = handShade
+            card.glowOverride = handGlow
+        }
+        DebugTrace.busy = !director.isIdle
         dice.update(delta)
 
         // Тряска стола (E3): камера на кадр смещается на затухающую амплитуду.
         val camera = stage.viewport.camera
         val baseX = camera.position.x
         val baseY = camera.position.y
-        camera.position.add(tableFx.shakeX, tableFx.shakeY, 0f)
+        val sx = tableFx.shakeX
+        val sy = tableFx.shakeY
+        camera.position.add(sx, sy, 0f)
+        // Толчок L3–L4 наклоняет стол (04 §5); камера приближается ровно настолько,
+        // насколько стол сейчас сдвинут, чтобы сдвиг и наклон не открывали край картины.
+        // Приближение идёт вместе с толчком — «удар камерой». Масштаб общий для всего кадра.
+        val tilt = tableFx.tilt
+        val baseZoom = (camera as com.badlogic.gdx.graphics.OrthographicCamera).zoom
+        val margin = maxOf(
+            kotlin.math.abs(sx) / (stage.viewport.worldWidth / 2f),
+            kotlin.math.abs(sy) / (stage.viewport.worldHeight / 2f),
+        ) * 1.1f
+        camera.zoom = baseZoom * (1f - kotlin.math.abs(tilt) * 0.03f - margin)
+        if (tilt != 0f) camera.rotate(tilt)
         camera.update()
         stage.draw()
         if (dice.active) {
@@ -512,6 +609,10 @@ class GameScreen(
             dice.draw(camera)
         }
         camera.position.set(baseX, baseY, camera.position.z)
+        // Сбрасываем ориентацию точно, а не обратным поворотом: так ошибка не копится.
+        camera.up.set(0f, 1f, 0f)
+        camera.direction.set(0f, 0f, -1f)
+        camera.zoom = baseZoom
         camera.update()
 
         drawTurnTimer(delta)
@@ -550,7 +651,8 @@ class GameScreen(
     override fun resize(width: Int, height: Int) {
         stage.viewport.update(width, height, true)
         layout = BoardLayout(stage.viewport.worldWidth, stage.viewport.worldHeight)
-        painter.space = TableSpace(layout.worldWidth, layout.worldHeight)
+        painter.space = TableSpace(layout.worldWidth, layout.worldHeight, clubPlate)
+        table.portrait = layout.portrait
         val tablePainter = painter.takeIf { club }
         cardGroup.painter = tablePainter
         tokenGroup.painter = tablePainter
@@ -578,6 +680,8 @@ class GameScreen(
     override fun dispose() {
         net?.stop()
         dice.dispose()
+        props.dispose()
+        discardTray.dispose()
         stage.dispose()
     }
 
@@ -637,6 +741,7 @@ class GameScreen(
         }
 
         if (state.actingSide == Side.AI || autoPlay) {
+            if (state.actingSide == Side.AI) aiThinks(delta)
             aiDelay -= delta
             if (aiDelay <= 0f) {
                 aiDelay = director.duration(AI_THINK_TIME)
@@ -698,7 +803,9 @@ class GameScreen(
                     dealHand(batch) {
                         batch.forEach(::release)
                         syncBoard()
-                        delay(BEAT_PLAY, done)
+                        // Пауза дожидается, пока рука откроется целиком: следующая
+                        // пересборка руки обрывала переворот последних карт (аудит M-02).
+                        delay(BEAT_PLAY + FLIP_STEP * 7 + FLIP_HALF * 2, done)
                     }
                 }
                 continue
@@ -826,6 +933,7 @@ class GameScreen(
      * она целиком в момент, когда доска пересобирается.
      */
     private fun dealHand(batch: List<GameEvent.CardDealt>, done: () -> Unit) {
+        DebugTrace.event("CardDealt x${batch.size}")
         game.sound.play(SoundManager.Sfx.CARD_DRAW)
         val duration = director.duration(DEAL_TIME)
         val yourCards = batch.filter { it.side == Side.YOU }
@@ -855,7 +963,10 @@ class GameScreen(
                     ),
                     Actions.run {
                         ghost.remove()
-                        if (--pending == 0) done()
+                        if (--pending == 0) {
+                            if (yourCards.isNotEmpty()) flipDealt = true
+                            done()
+                        }
                     },
                 ),
             )
@@ -887,6 +998,7 @@ class GameScreen(
     }
 
     private fun animate(event: GameEvent, done: () -> Unit) {
+        DebugTrace.event(event.toString())
         if (club && animateOnTable(event, done)) return
         when (event) {
             is GameEvent.GameStarted -> animateDice(event, done)
@@ -912,6 +1024,8 @@ class GameScreen(
                 toRotation = handArrivalTurn(event.side),
                 flip = club,
                 vanish = club && event.side == Side.AI,
+                // T-03: свою добранную карту игрок видит крупно 1.2 с; рука противника скрыта.
+                showcase = if (event.side == Side.YOU) table.showcase() else null,
             ) {
                 // Добор от I: жетон-росток у колоды сделал своё и поднимается.
                 liftActionToken(event.side)
@@ -953,17 +1067,31 @@ class GameScreen(
                 pulse(spaceTarget(event.by.other), Palette.school(Letter.F), done)
             }
 
-            is GameEvent.CardRecovered -> flyCard(
-                from = discardTarget(event.side),
-                to = handArrivalSlot(event.side),
-                letter = event.letter,
-                sound = SoundManager.Sfx.RECOVER,
-                seconds = 0.7f,
-                toRotation = handArrivalTurn(event.side),
-                vanish = club && event.side == Side.AI,
-            ) {
-                liftActionToken(event.side)
-                done()
+            is GameEvent.CardRecovered -> {
+                // R2-01: верхняя карта сброса уходит из лотка сама — призрак взлетает с
+                // её места и под её углом, а стопка сразу пересобирается без неё. Раньше
+                // карта была видна дважды (в показе и в лотке) и потом пропадала из лотка.
+                if (club) refreshDiscard(event.side)
+                flyCard(
+                    from = discardTarget(event.side),
+                    fromRotation = if (club) table.discardTilt(event.side) else 0f,
+                    to = handArrivalSlot(event.side),
+                    letter = event.letter,
+                    sound = SoundManager.Sfx.RECOVER,
+                    seconds = 0.7f,
+                    toRotation = handArrivalTurn(event.side),
+                    vanish = club && event.side == Side.AI,
+                    // E-R: возвращённая карта открыта обоим — крупный показ 0.8 с, потом в руку.
+                    showcase = table.showcase(),
+                    // ≈0.85 с на экране с темпом стола.
+                    showHold = 0.5f,
+                    // Стопка сброса уже показывает состояние после возврата: её не прячем,
+                    // иначе она исчезает на время полёта и возникает за кадр (R1-02).
+                    hideSource = false,
+                ) {
+                    liftActionToken(event.side)
+                    done()
+                }
             }
 
             is GameEvent.CardStolen -> {
@@ -1069,68 +1197,44 @@ class GameScreen(
      */
     private fun animateOnTable(event: GameEvent, done: () -> Unit): Boolean {
         dragonReacts(event)
+        figuresReact(event)
         when (event) {
-            is GameEvent.GameStarted -> rollDice(event, done)
+            is GameEvent.GameStarted -> matchIntro { rollDice(event, done) }
 
             is GameEvent.TurnBegan -> {
-                if (event.side == Side.YOU) game.sound.play(SoundManager.Sfx.TURN_START, pitchVariation = false)
-                moveMarker(event.side, done)
+                // M-01: затемнение входа снимается вместе с первым ходом.
+                liftIntroShade()
+                if (event.side == Side.YOU) {
+                    game.sound.play(SoundManager.Sfx.TURN_START, pitchVariation = false)
+                    // T-01: баннер «Твой ход» — только игроку; ход противника без баннера (T-02).
+                    turnBanner()
+                    moveMarker(event.side) { after(director.duration(TURN_BANNER_LEAD)) { done() } }
+                } else {
+                    moveMarker(event.side, done)
+                }
             }
 
             is GameEvent.ForbidSet -> {
                 game.sound.play(SoundManager.Sfx.FORBID_CAST)
-                val lock = lockToken(event.by.other, event.letter)
-                fxGroup.addActor(lock)
-                dropToken(lock) {
-                    delay(0.15f) {
-                        lock.remove()
-                        done()
-                    }
-                }
+                forbidStrike(event, done)
             }
 
             is GameEvent.ForbidBroken -> {
                 game.sound.play(SoundManager.Sfx.FORBID_TRIGGER)
-                liftForbid(event.on)
-                delay(0.35f, done)
+                breakForbid(event.on, done)
             }
 
             is GameEvent.CardForbidden -> {
                 game.sound.play(SoundManager.Sfx.FORBID_TRIGGER)
-                liftForbid(event.side)
-                flyFromHand(
-                    side = event.side, handIndex = event.handIndex, to = discardTarget(event.side),
-                    letter = event.letter, sound = null, seconds = 0.75f, shake = true,
-                ) {
-                    landOn(discardTarget(event.side), 0.6f)
-                    done()
-                }
+                blockedByForbid(event, done)
             }
 
             is GameEvent.TrapSet -> {
                 game.sound.play(SoundManager.Sfx.TRAP_SET)
-                val (sx, sy) = trapPlace(event.on, (shownTraps[event.on] ?: 0))
-                val trap = effectToken(Letter.T, sx, sy)
-                fxGroup.addActor(trap)
-                dropToken(trap) {
-                    delay(0.1f) {
-                        trap.remove()
-                        done()
-                    }
-                }
+                setTrap(event, done)
             }
 
-            is GameEvent.TrapTriggered -> {
-                game.sound.play(SoundManager.Sfx.TRAP_SNAP)
-                snapTrap(event.side)
-                flyFromHand(
-                    side = event.side, handIndex = event.handIndex, to = discardTarget(event.side),
-                    letter = event.letter, sound = null, seconds = 0.6f, shake = true,
-                ) {
-                    landOn(discardTarget(event.side), 0.6f)
-                    done()
-                }
-            }
+            is GameEvent.TrapTriggered -> trapStrike(event, done)
 
             is GameEvent.TrapFizzled -> {
                 snapTrap(event.side)
@@ -1139,42 +1243,243 @@ class GameScreen(
 
             is GameEvent.CardStolen -> {
                 game.sound.play(SoundManager.Sfx.STEAL)
-                val slot = spaceSlotFor(event.victim, event.letter)
-                val (hx, hy) = table.cornerOf(slot)
-                val hand = effectToken(Letter.S, hx, hy)
-                fxGroup.addActor(hand)
-                dropToken(hand) {
-                    flyCard(
-                        from = slot, to = discardTarget(event.victim), letter = event.letter,
-                        sound = null, seconds = 0.6f,
-                    ) {
-                        landOn(discardTarget(event.victim), 0.6f)
-                        raiseToken(hand)
-                        done()
-                    }
-                }
+                stealStrike(event, done)
             }
 
-            is GameEvent.EffectFizzled -> {
-                liftActionToken(event.side)
-                delay(0.2f, done)
+            is GameEvent.EffectFizzled -> fizzle(event.side, done)
+
+            // P-04: розыгрыш противника — крупное превью и падение с высоты.
+            is GameEvent.CardPlayed -> if (event.side == Side.AI) aiPlay(event, done) else return false
+
+            is GameEvent.HandOverflow -> {
+                game.sound.play(SoundManager.Sfx.CARD_DISCARD)
+                overflow(event, done)
             }
 
-            is GameEvent.GameEnded -> {
-                val won = event.outcome.winner == Side.YOU
-                game.sound.play(if (won) SoundManager.Sfx.VICTORY else SoundManager.Sfx.DEFEAT, pitchVariation = false)
-                if (won) {
-                    val from = painter.space.toWorld(TableSpace.WIDTH * 0.3f, -60f)
-                    val from2 = painter.space.toWorld(TableSpace.WIDTH * 0.7f, -60f)
-                    tableFx.confetti(from.x, from.y, 90)
-                    tableFx.confetti(from2.x, from2.y, 90)
-                }
-                delay(if (won) 1.1f else 0.5f, done)
-            }
+            is GameEvent.GameEnded -> finale(event, done)
 
             else -> return false
         }
         return true
+    }
+
+    /**
+     * Финал партии, L4 (скилл, 04 §8 и 07): стол гаснет, над рядом победителя
+     * загорается тёплый свет, пауза-предвкушение, буквы победного ряда по одной
+     * подпрыгивают с золотыми искрами, затем общий удар — вспышка, толчок,
+     * у победы игрока ещё и конфетти. Блокнот итога выезжает только после этого.
+     */
+    private fun finale(event: GameEvent.GameEnded, done: () -> Unit) {
+        val winner = event.outcome.winner
+        val won = winner == Side.YOU
+        val space = painter.space
+        val slots = if (winner != null) table.spaceSlots(winner) else emptyList()
+        val cards = slots.mapNotNull { slot ->
+            cardGroup.children.filterIsInstance<CardActor>()
+                .firstOrNull { kotlin.math.abs(it.x - slot.x) < 1f && kotlin.math.abs(it.y - slot.y) < 1f }
+        }
+        // Причина победы решает, что светится (судья R1-02): FIRST — весь ряд F-I-R-S-T
+        // волной; «пять одинаковых» — только стопка одинаковых букв, остальной ряд притушен.
+        val fiveCard = if (event.outcome.reason == com.first.game.domain.EndReason.FIVE_OF_A_KIND) {
+            cards.maxByOrNull { it.stackCount }?.takeIf { it.stackCount >= 5 }
+        } else null
+        val row = when {
+            fiveCard != null -> Rectangle(fiveCard.x, fiveCard.y, fiveCard.width, fiveCard.height)
+            winner != null -> table.spaceSlot(winner, Letter.I).let {
+                Rectangle(slots.first().x, it.y, slots.last().x + slots.last().width - slots.first().x, it.height)
+            }
+            else -> Rectangle(0f, 0f, TableSpace.WIDTH, TableSpace.HEIGHT)
+        }
+
+        // Затемнение стола под картами: смотри сюда, не трогай.
+        val shade = com.badlogic.gdx.scenes.scene2d.ui.Image(theme.dim(1f))
+        shade.setBounds(0f, 0f, layout.worldWidth, layout.worldHeight)
+        shade.color.a = 0f
+        shade.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+        boardGroup.addActor(shade)
+        shade.addAction(Actions.alpha(0.42f, director.duration(0.25f), Interpolation.fade))
+
+        // Тёплый свет над рядом победителя: аддитивное пятно поверх затемнения.
+        val c = space.toWorld(row.x + row.width / 2f, row.y + row.height / 2f)
+        val lightW = (if (fiveCard != null) row.width * 3.2f else row.width) * space.scaleAt(row.x + row.width / 2f, row.y + row.height / 2f) * 1.35f
+        val light = GlowActor(assets.glow)
+        light.setBounds(c.x - lightW / 2f, c.y - lightW * 0.32f, lightW, lightW * 0.64f)
+        light.color = Palette.rgba(Palette.GOLD, 0f)
+        light.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+        boardGroup.addActor(light)
+        light.addAction(Actions.alpha(0.55f, director.duration(0.4f), Interpolation.fade))
+
+        val gold = Palette.GOLD
+        // При «пяти одинаковых» остальные буквы ряда гаснут: смотреть надо на стопку.
+        if (fiveCard != null) cards.filter { it !== fiveCard }.forEach {
+            it.addAction(
+                Actions.sequence(
+                    Actions.color(Color(0.5f, 0.47f, 0.45f, 1f), director.duration(0.3f)),
+                    Actions.delay(director.duration(FINALE_PAUSE + FINALE_STEP * 5 + FINALE_TAIL - 0.3f)),
+                    Actions.color(Color.WHITE, director.duration(0.3f)),
+                ),
+            )
+        }
+        delay(FINALE_PAUSE) {
+            game.sound.play(if (won) SoundManager.Sfx.VICTORY else SoundManager.Sfx.DEFEAT, pitchVariation = false)
+            val step = director.duration(FINALE_STEP)
+            val hoppers = if (fiveCard != null) fanOutStack(fiveCard) else cards
+            hoppers.forEachIndexed { i, card ->
+                card.addAction(
+                    Actions.sequence(
+                        Actions.delay(step * i),
+                        Actions.run {
+                            val p = space.toWorld(card.x + card.width / 2f, card.y + card.height * 0.8f)
+                            tableFx.sparks(p.x, p.y, 12, burst = true, color = gold)
+                        },
+                        LiftTo(FINALE_HOP, step * 1.1f, Interpolation.pow2Out),
+                        LiftTo(0f, step * 1.3f, Interpolation.bounceOut),
+                    ),
+                )
+            }
+            delay(FINALE_STEP * maxOf(hoppers.size, 1) + 0.25f) {
+                // Общий удар: вспышка во весь ряд и толчок L4.
+                val w = row.width * space.scaleAt(row.x + row.width / 2f, row.y + row.height / 2f)
+                // Общий удар L4: вспышка, звезда, золотые искры, толчок с наклоном,
+                // лампы вспыхивают и сыплют пыль, все предметы стола вздрагивают.
+                strike.contact(
+                    row.x + row.width / 2f, row.y + row.height / 2f, row.width * 0.35f,
+                    Strike.Level.L4, Strike.Outcome.FINALE, row.x + row.width / 2f, row.y + row.height,
+                )
+                // Фигурки отвечают общему удару в его кадр: победитель подпрыгивает,
+                // проигравшая качается на подставке, оседает и пылит (§7).
+                figurines.finale(winner)
+                tableFx.debris(c.x, c.y, TableFx.Debris.SPARKS_GOLD, 24, 0f, 1f, 2.6f)
+                // Конфетти у любой победы (07 W-01, судья R0-10): взлетают с края стола
+                // за рядом победителя, треть бумажек ложится на коврик и остаётся там
+                // до выхода — след финала (W-05). У проигравшего — вмятина и трещина
+                // у подставки, тоже до выхода.
+                if (winner != null) {
+                    // Хлопушки бьют из победного ряда: бумажки взлетают над ним и падают
+                    // на коврик раньше, чем выедет блокнот.
+                    val lo = space.toWorld(TableSpace.WIDTH / 2f, TableSpace.HEIGHT * 0.06f).y
+                    val hi = space.toWorld(TableSpace.WIDTH / 2f, TableSpace.HEIGHT * 0.94f).y
+                    for (k in floatArrayOf(0.2f, 0.8f)) {
+                        val from = space.toWorld(row.x + row.width * k, row.y + row.height * 0.6f)
+                        tableFx.confettiTrace(from.x, from.y, 50, minOf(lo, hi), maxOf(lo, hi), keepEvery = 2)
+                    }
+                    val spot = if (winner == Side.AI) space.plate.figureYou else space.plate.figureAi
+                    // Вмятина и трещина — на столе перед подставкой, а не на ней.
+                    val base = space.plateToWorld(spot.baseX - spot.baseW * 0.1f, spot.baseY + spot.baseW * 0.12f)
+                    tableFx.baseCrack(base.x, base.y, spot.baseW * space.plateUnit)
+                }
+                light.addAction(Actions.sequence(Actions.delay(director.duration(1.2f)), Actions.fadeOut(director.duration(0.6f)), Actions.removeActor()))
+                shade.addAction(Actions.sequence(Actions.delay(director.duration(1.2f)), Actions.fadeOut(director.duration(0.6f)), Actions.removeActor()))
+                delay(FINALE_TAIL, done)
+            }
+        }
+    }
+
+    /**
+     * W-02: стопка «пять одинаковых» раскрывается веером из пяти карт одной буквы
+     * над своим слотом, чтобы было видно, что их пять; после удара веер снова
+     * собирается в стопку. Возвращает карты веера по порядку волны.
+     */
+    private fun fanOutStack(stack: CardActor): List<CardActor> {
+        val n = stack.stackCount.coerceAtMost(5)
+        stack.isVisible = false
+        val spread = stack.width * 0.62f
+        val open = director.duration(0.22f)
+        val fan = List(n) { i ->
+            val k = i - (n - 1) / 2f
+            val card = CardActor(assets, stack.letter, faceUp = true)
+            card.setBounds(stack.x, stack.y, stack.width, stack.height, centerOrigin = true)
+            cardGroup.addActor(card)
+            card.addAction(
+                Actions.sequence(
+                    Actions.parallel(
+                        Actions.moveBy(k * spread, 0f, open, Interpolation.pow2Out),
+                        Actions.rotateTo(-k * 5f, open, Interpolation.pow2Out),
+                    ),
+                    // Веер собирается до того, как стол пересоберётся после финала:
+                    // иначе стопка схлопывается за один кадр.
+                    Actions.delay(director.duration(FINALE_STEP * n + 0.25f + FINALE_TAIL - 0.5f)),
+                    Actions.parallel(
+                        Actions.moveTo(stack.x, stack.y, open, Interpolation.pow2In),
+                        Actions.rotateTo(0f, open),
+                    ),
+                    Actions.run { if (i == n - 1) stack.isVisible = true },
+                    Actions.removeActor(),
+                ),
+            )
+            card
+        }
+        return fan
+    }
+
+    /**
+     * Противник думает (pipeline §1: ожидание — напряжение). Фигурка разгорается,
+     * а если он выбирает цель, лёгкое кольцо «взгляда» перебегает по вариантам —
+     * видно, над чем он думает, но не видно, что выберет.
+     */
+    private fun aiThinks(delta: Float) {
+        figurines.think(Side.AI)
+        val pending = state.pending ?: return
+        if (state.phase != Phase.AWAITING_CHOICE || pending.side != Side.AI) return
+        intentTimer -= delta
+        if (intentTimer > 0f) return
+        intentTimer = director.duration(INTENT_STEP)
+        val targets: List<Rectangle> = when (pending.kind) {
+            ChoiceKind.STEAL_TARGET -> pending.options.map { it.letter }.distinct().map { table.spaceSlot(Side.YOU, it) }
+            ChoiceKind.RECOVER_LETTER -> listOf(table.discard(Side.AI))
+            ChoiceKind.FORBID_LETTER -> listOf(table.spaceSlot(Side.AI, com.first.game.domain.Letter.F))
+            ChoiceKind.TRAP_DISCARD -> emptyList()
+        }
+        if (targets.isEmpty()) return
+        intentIndex = (intentIndex + 1) % targets.size
+        val (bx, by) = centre(targets[intentIndex])
+        val w = painter.space.toWorld(bx, by)
+        val size = table.cardWidth * 1.6f * painter.space.scaleAt(bx, by)
+        tableFx.ring(w.x, w.y, size, INTENT, director.duration(INTENT_STEP) * 1.3f)
+    }
+
+    /**
+     * Баннер начала хода (07 T-01, 05 §2): бирка «Твой ход» над серединой коврика,
+     * поп 0.2 с → держится 1.3 с → уходит 0.12 с; лампы теплеют, над фигуркой игрока
+     * засвет. Предмет мира (бумажная бирка), а не плашка интерфейса.
+     */
+    private fun turnBanner() {
+        val tag = com.first.game.ui.table.PaperTag(assets, Strings["hud.yourTurn"], TableSpace.WIDTH / 2f, TableSpace.HEIGHT / 2f, size = 1.7f)
+        // R0-06: бирка не проявляется серой альфой, а выскакивает непрозрачной с
+        // перелётом (0.4 → 1.12 → 1 за 0.2 с) на тёплом засвете — самый светлый
+        // момент хода (закон 9). Уходит быстро, сжимаясь.
+        tag.setScale(0.4f)
+        tag.addAction(
+            Actions.sequence(
+                Actions.scaleTo(1.12f, 1.12f, director.duration(0.12f), Interpolation.pow2Out),
+                Actions.scaleTo(1f, 1f, director.duration(0.08f), Interpolation.sine),
+                // Держится 1.3 с на экране (07 T-01), а не 1.3 × темп стола ≈ 2.2 с:
+                // бирка поверх рядов не должна задерживать взгляд (судья R0-06).
+                Actions.delay(director.duration(0.75f)),
+                // Уход — только уменьшением, непрозрачной: полупрозрачная бирка над
+                // тёмным ковриком читалась серой плашкой (судья R0-06).
+                Actions.scaleTo(1.06f, 1.06f, director.duration(0.05f), Interpolation.sine),
+                Actions.scaleTo(0.02f, 0.02f, director.duration(0.14f), Interpolation.pow2In),
+                Actions.removeActor(),
+            ),
+        )
+        fxGroup.addActor(tag)
+        painter.space.toWorld(TableSpace.WIDTH / 2f, TableSpace.HEIGHT / 2f, scratch).let {
+            tableFx.flash(it.x, it.y, table.cardWidth * 4f * painter.space.scaleAt(TableSpace.WIDTH / 2f, TableSpace.HEIGHT / 2f), TURN_GLOW)
+        }
+        tableFx.lampSwing(8f)
+        tableFx.lampsGlow(0.35f)
+    }
+
+    /** Фигурки отзываются на партию светом: ход, розыгрыш, удар, финал (03 §6). */
+    private fun figuresReact(event: GameEvent) {
+        when (event) {
+            is GameEvent.TurnBegan -> figurines.turn(event.side)
+            is GameEvent.CardPlayed -> figurines.cast(event.side)
+            // Удары (кража, капкан, запрет) и финал фигурки получают в кадр контакта —
+            // см. stealStrike, trapStrike, blockedByForbid, forbidStrike, finale.
+            else -> {}
+        }
     }
 
     /** Дракончик следит за партией: смотрит на розыгрыш, фыркает на пакости, радуется и грустит. */
@@ -1191,6 +1496,9 @@ class GameScreen(
     }
 
     /** Жетон эффекта буквы — из листа жетонов E9. */
+    /** Место перо-жетона у лотка сброса стороны. */
+    private fun besideDiscard(side: Side): Pair<Float, Float> = table.discardToken(side)
+
     private fun effectToken(letter: Letter, cx: Float, cy: Float): TokenActor {
         val token = TokenActor(assets.table.token(letter) ?: assets.white, assets.table, table.tokenDiameter)
         token.placeAt(cx, cy)
@@ -1208,11 +1516,12 @@ class GameScreen(
     }
 
     /**
-     * Замок запрета на углу карты F наложившей стороны. Свою названную букву игрок
-     * видит — она написана на замке; чужую нет (01-rules-spec §5.1).
+     * Замок запрета в гнезде запрета жертвы (07 E-F1, судья R1-04): замок прилетает
+     * от F наложившей стороны к ряду противника и держится там. Свою названную букву
+     * игрок видит — она написана на замке; чужую нет (01-rules-spec §5.1).
      */
     private fun lockToken(victim: Side, letter: Letter): TokenActor {
-        val (lx, ly) = table.cornerOf(table.spaceSlot(victim.other, Letter.F))
+        val (lx, ly) = table.socket(victim, TableLayout.Socket.FORBID)
         val lock = effectToken(Letter.F, lx, ly)
         lock.name = "lock:$victim"
         if (victim == Side.AI) {
@@ -1256,12 +1565,749 @@ class GameScreen(
         )
     }
 
-    /** Удар о стол в точке прямоугольника доски: пыль и тряска. */
+    /**
+     * Удар о стол в точке прямоугольника доски по грамматике скилла (04 §2):
+     * белая вспышка в кадре контакта, пыль по нижнему краю, искры, толчок.
+     */
     private fun landOn(rect: Rectangle, strength: Float = 1f) {
         if (!club) return
-        val c = painter.space.toWorld(rect.x + rect.width / 2f, rect.y + rect.height * 0.2f)
-        tableFx.land(c.x, c.y, strength)
-        coffee.shake(strength)
+        val bx = rect.x + rect.width / 2f
+        val by = rect.y + rect.height * 0.2f
+        strike.contact(bx, by, rect.width * (0.6f + 0.4f * strength), Strike.Level.L1, Strike.Outcome.LAND)
+    }
+
+    // ------------------------------------------------------- язык удара: события
+
+    private val scratch = com.badlogic.gdx.math.Vector2()
+
+    private fun d(seconds: Float) = director.duration(seconds)
+
+    private fun centre(r: Rectangle) = (r.x + r.width / 2f) to (r.y + r.height / 2f)
+
+    /** Действие на уже пересчитанное (с темпом) время — для стоп-кадров из [Strike.contact]. */
+    private fun after(scaledSeconds: Float, then: () -> Unit) {
+        if (scaledSeconds <= 0f) return then()
+        stage.addAction(Actions.sequence(Actions.delay(scaledSeconds), Actions.run(then)))
+    }
+
+    /** Копия предмета для шлейфа рывка: без тени, чтобы шлейф не «парил». */
+    private fun ghostOf(actor: Actor): Actor? = when (actor) {
+        is CardActor -> CardActor(assets, actor.letter, actor.faceUp).also { it.castsShadow = false }
+        is TokenActor -> TokenActor(actor.region, assets.table, actor.width)
+        else -> null
+    }
+
+    /** Карта SPACE, лежащая в слоте [rect], — чтобы затемнить цель в кадр удара. */
+    private fun boardCardAt(rect: Rectangle): CardActor? =
+        cardGroup.children.filterIsInstance<CardActor>().firstOrNull {
+            it.isVisible && kotlin.math.abs(it.x - rect.x) < 2f && kotlin.math.abs(it.y - rect.y) < 2f
+        }
+
+    /** Прицельная линия намерения от точки доски к точке доски (04 §3). */
+    private fun aimLine(x1: Float, y1: Float, x2: Float, y2: Float, life: Float) {
+        val a = painter.space.toWorld(x1, y1, com.badlogic.gdx.math.Vector2())
+        val b = painter.space.toWorld(x2, y2, com.badlogic.gdx.math.Vector2())
+        tableFx.aim(a.x, a.y, b.x, b.y, d(life), ringSize = table.cardWidth * 1.25f * painter.space.scaleAt(x2, y2))
+    }
+
+    /**
+     * Знаки результата (04 §6): печать-выбивка с символом или предметом мира, без
+     * слов (решение судьи R1-03). Один и тот же исход — один и тот же знак.
+     */
+    private enum class Mark { LOST, BURNED, EMPTY, BACK, PLUS, BLOCKED, LIFTED }
+
+    /**
+     * Знак результата у места результата: поп-перелётом, держится [hold] секунд и
+     * переживает предмет — карта уже в лотке, а знак ещё на месте. Знак сам
+     * прижимается внутрь кадра (R1-01).
+     */
+    private fun mark(kind: Mark, bx: Float, by: Float, hold: Float) {
+        // Решение Rail §7: знаков с цифрами и словами нет — результат показывает предмет,
+        // а на месте остаётся след. Здесь только следы на столе.
+        val w = painter.space.toWorld(bx, by, com.badlogic.gdx.math.Vector2())
+        val size = table.cardWidth * 1.5f * painter.space.scaleAt(bx, by)
+        when (kind) {
+            Mark.LOST, Mark.BURNED -> {
+                tableFx.scorch(w.x, w.y, size, d(hold + 0.3f))
+                tableFx.debris(w.x, w.y, TableFx.Debris.ASH, 10, 0f, 1f, 1.6f)
+            }
+            Mark.BLOCKED -> tableFx.scorch(w.x, w.y, size * 0.9f, d(hold), frost = true)
+            // Пустой сброс — только дымок (он уже в контакте промаха); добор и возврат
+            // показывает сама карта.
+            Mark.EMPTY, Mark.BACK, Mark.PLUS, Mark.LIFTED -> {}
+        }
+    }
+
+    /**
+     * Потерянная карта горит (§7): теплеет, обугливается и трескается, искры и
+     * дымок поднимаются от неё. Карта — жёсткая картинка: горит цвет и свет, а не
+     * форма. На месте горения остаётся подпалина с пеплом ([mark]).
+     */
+    private fun burnCard(card: CardActor, seconds: Float): com.badlogic.gdx.scenes.scene2d.Action {
+        val total = d(seconds)
+        val ticks = 6
+        val at = com.badlogic.gdx.math.Vector2()
+        fun cardWorld(): com.badlogic.gdx.math.Vector2 {
+            painter.space.toWorld(card.x + card.width / 2f, card.y + card.height * 0.45f, at)
+            return at.add(0f, card.lift)
+        }
+        return Actions.parallel(
+            Actions.sequence(
+                Actions.color(BURN_HOT, total * 0.35f, Interpolation.pow2Out),
+                Actions.color(BURN_CHAR, total * 0.65f, Interpolation.pow2In),
+            ),
+            Actions.repeat(
+                ticks,
+                Actions.sequence(
+                    Actions.run {
+                        val p = cardWorld()
+                        val s = card.width * painter.space.scaleAt(card.x, card.y)
+                        tableFx.debris(p.x + MathUtils.random(-s * 0.3f, s * 0.3f), p.y - s * 0.4f, TableFx.Debris.SPARKS_GOLD, 3, 0f, 1f, 0.5f)
+                        tableFx.debris(p.x, p.y, TableFx.Debris.ASH, 2, 0f, 1f, 0.8f)
+                    },
+                    Actions.delay(total / ticks),
+                ),
+            ),
+            Actions.sequence(
+                Actions.delay(total * 0.45f),
+                Actions.run {
+                    val p = cardWorld()
+                    val s = card.width * painter.space.scaleAt(card.x, card.y)
+                    tableFx.crack(p.x, p.y, s * 1.3f, total * 0.7f)
+                    tableFx.smokePuff(p.x, p.y + s * 0.6f, s * 1.2f)
+                },
+            ),
+        )
+    }
+
+    /**
+     * Отлёт карты в лоток сброса: первые 150 мс замедленно, потом спокойная дуга —
+     * непрозрачная, с тенью, без шлейфа (судья R1-02: шлейф у отлёта читался белым
+     * смазом). В лотке — посадка L1 с пылью; карта ложится точно туда и под тем же
+     * углом, где её покажет стопка, поэтому подмены за кадр нет. Тёмная карта
+     * светлеет к посадке. [ash] — сгоревшая карта: у лотка остаётся пепел (T-06).
+     */
+    private fun tossToDiscard(card: CardActor, side: Side, seconds: Float, ash: Boolean = false, done: () -> Unit) {
+        val to = table.discard(side)
+        val total = d(seconds)
+        val dx = to.x - card.x
+        val dy = to.y - card.y
+        card.color.a = 1f
+        card.addAction(
+            Actions.sequence(
+                Actions.moveBy(dx * 0.05f, dy * 0.05f, d(0.15f), Interpolation.pow2Out),
+                Actions.parallel(
+                    // Дуга: сначала вдоль своего ряда наружу, потом к лотку — карта не
+                    // пролетает над чужим рядом (R0-17). Подъём низкий по той же причине.
+                    strike.arcVia(to.x, to.y, to.x, card.y + dy * 0.05f, seconds, Interpolation.pow2),
+                    Actions.sizeTo(to.width, to.height, total, Interpolation.sine),
+                    Actions.rotateTo(table.discardTilt(side), total, Interpolation.sine),
+                    LiftArc(FLY_ARC * 0.3f, total),
+                    Actions.color(Color.WHITE, total),
+                ),
+                Actions.run {
+                    landOn(to, 0.7f)
+                    if (ash) {
+                        // След сгоревшей карты — у лотка, а не на месте горения (R1-03, R0-11).
+                        val (bx, by) = besideDiscard(side)
+                        mark(Mark.BURNED, bx, by, 1.8f)
+                    }
+                    card.remove()
+                    done()
+                },
+            ),
+        )
+    }
+
+    /**
+     * E-F1, запрет наложен: красный заряд-печать на карте F, замок поднимается из неё и с разгона бьёт в угол карты — блок L2:
+     * холодная вспышка, иней, кольцо, толчок стола.
+     */
+    private fun forbidStrike(event: GameEvent.ForbidSet, done: () -> Unit) {
+        val caster = event.by
+        val victim = caster.other
+        val f = table.spaceSlot(caster, Letter.F)
+        val (fx0, fy0) = centre(f)
+        // Намерение — красный заряд-печать на самой карте F; замок вылетает из неё.
+        strike.glint(fx0, fy0, f.width, AIM_RED)
+        painter.space.toWorld(fx0, fy0, scratch).let { tableFx.ring(it.x, it.y, f.width * 1.8f, AIM_RED, d(0.5f)) }
+        val lock = lockToken(victim, event.letter)
+        val (lx, ly) = lock.centreX to lock.centreY
+        lock.placeAt(fx0, fy0)
+        lock.color.a = 0f
+        fxGroup.addActor(lock)
+        lock.addAction(
+            Actions.sequence(
+                Actions.delay(d(0.2f)),
+                Actions.parallel(Actions.fadeIn(d(0.12f)), LiftTo(TOKEN_DROP * 1.3f, d(0.35f), Interpolation.pow2Out)),
+                Actions.delay(d(0.15f)),
+                // Перелёт к гнезду жертвы по дуге с разгоном 0.4 с (07 E-F1): изгиб пути —
+                // через точку над серединой, жетон опускается к столу к концу.
+                Actions.parallel(
+                    strike.dashVia(
+                        lx - lock.width / 2f, ly - lock.height / 2f,
+                        (fx0 + lx) / 2f - lock.width / 2f + (ly - fy0) * 0.25f,
+                        (fy0 + ly) / 2f - lock.height / 2f - (lx - fx0) * 0.25f,
+                        0.4f, Interpolation.pow2In,
+                    ),
+                    LiftTo(0f, d(0.4f), Interpolation.pow2In),
+                ),
+                Actions.run {
+                    val stop = strike.contact(lx, ly, f.width * 0.8f, Strike.Level.L2, Strike.Outcome.BLOCK, fx0, fy0)
+                    figurines.hit(victim)
+                    painter.space.toWorld(lx, ly, scratch).let {
+                        tableFx.debris(it.x, it.y, TableFx.Debris.ICE, 10, 0f, 1f, 1.4f)
+                    }
+                    after(stop + d(0.35f)) {
+                        lock.remove()
+                        done()
+                    }
+                },
+            ),
+        )
+    }
+
+    /**
+     * E-F3, запрет снят (пробитый блок, L3): холодная вспышка, замок дрожит и
+     * трескается, затем раскалывается — лёд и тёплые искры, толчок с наклоном —
+     * и растворяется; бирка «снят» висит ещё секунду.
+     */
+    private fun breakForbid(victim: Side, done: () -> Unit) {
+        val lock = tokenGroup.findActor<TokenActor>("lock:$victim") ?: return delay(0.3f, done)
+        lock.remove()
+        fxGroup.addActor(lock)
+        val lx = lock.centreX
+        val ly = lock.centreY
+        val w = painter.space.toWorld(lx, ly, com.badlogic.gdx.math.Vector2())
+        val size = lock.width * painter.space.scaleAt(lx, ly)
+        // E-F3 (07) — пробитый блок: замок, который стоял, ломается и исчезает.
+        // Холодная вспышка 80 мс → замок дрожит под нагрузкой и трескается →
+        // стоп-кадр L3 с осколками льда → обломки осыпаются вниз и тают.
+        // На месте остаётся только след: трещина в инее, 1.5 с (R0-01). Никакого
+        // нового медальона на месте замка — он читался как установка запрета.
+        tableFx.flash(w.x, w.y, size * 1.4f, ICE_FLASH)
+        lock.addAction(
+            Actions.sequence(
+                Actions.repeat(3, Actions.sequence(Actions.rotateBy(7f, d(0.025f)), Actions.rotateBy(-7f, d(0.025f)))),
+                Actions.run {
+                    val stop = strike.contact(lx, ly, lock.width * 1.6f, Strike.Level.L3, Strike.Outcome.BREAK, lx, ly + 60f)
+                    // След: трещина и иней держатся на месте замка дольше самого замка.
+                    tableFx.crack(w.x, w.y, size * 1.5f, d(1.6f))
+                    tableFx.debris(w.x, w.y, TableFx.Debris.ICE, 14, 0f, -1f, 2.6f)
+                    lock.addAction(
+                        Actions.sequence(
+                            Actions.delay(stop),
+                            // Обломки падают: замок оседает на стол, кренится и тает.
+                            Actions.parallel(
+                                Actions.fadeOut(d(0.3f), Interpolation.pow2In),
+                                Actions.moveBy(lock.width * 0.15f, -lock.height * 0.35f, d(0.3f), Interpolation.pow2In),
+                                Actions.rotateBy(-35f, d(0.3f), Interpolation.pow2In),
+                            ),
+                            Actions.removeActor(),
+                        ),
+                    )
+                    after(stop + d(0.75f), done)
+                },
+            ),
+        )
+    }
+
+    /**
+     * E-F2, запрет сработал (блок L2): карта летит к столу, упирается в замок —
+     * стоп-кадр, иней, отскок с дрожью, бирка «запрет», — и уходит в лоток.
+     */
+    private fun blockedByForbid(event: GameEvent.CardForbidden, done: () -> Unit) {
+        val victim = event.side
+        val lock = tokenGroup.findActor<TokenActor>("lock:$victim")
+        val source = handCard(victim, event.handIndex)
+        val from = source?.let { Rectangle(it.x, it.y, it.width, it.height) } ?: handTarget(victim)
+        source?.isVisible = false
+        val slot = table.spaceSlot(victim, event.letter)
+        val (gx, gy) = lock?.let { it.centreX to it.centreY } ?: centre(slot)
+        val (fx0, fy0) = centre(from)
+        // Карта останавливается перед замком, не долетая: между ними — край карты.
+        var dx = gx - fx0
+        var dy = gy - fy0
+        val len = kotlin.math.sqrt(dx * dx + dy * dy).coerceAtLeast(1f)
+        dx /= len
+        dy /= len
+        val reach = slot.height * 0.75f
+        val stopX = gx - dx * reach - slot.width / 2f
+        val stopY = gy - dy * reach - slot.height / 2f
+        val card = CardActor(assets, event.letter, faceUp = victim == Side.YOU)
+        card.setBounds(from.x, from.y, from.width, from.height, centerOrigin = true)
+        card.rotation = source?.rotation ?: 0f
+        fxGroup.addActor(card)
+        val fly = d(0.35f)
+        card.addAction(
+            Actions.sequence(
+                Actions.parallel(
+                    strike.dash(stopX, stopY, 0.35f, Interpolation.pow2In),
+                    Actions.sizeTo(slot.width, slot.height, fly, Interpolation.sine),
+                    Actions.rotateTo(0f, fly),
+                    LiftArc(FLY_ARC * 0.6f, fly),
+                    Actions.sequence(Actions.delay(fly * 0.5f), Actions.run { card.faceUp = true }),
+                ),
+                Actions.run {
+                    val stop = strike.contact(gx, gy, slot.width * 0.7f, Strike.Level.L2, Strike.Outcome.BLOCK, fx0, fy0)
+                    figurines.hit(victim)
+                    card.addAction(
+                        Actions.sequence(
+                            Actions.delay(stop),
+                            Actions.moveBy(-dx * 40f, -dy * 40f, d(0.12f), Interpolation.pow2Out),
+                            Actions.repeat(5, Actions.sequence(Actions.rotateBy(5f, d(0.03f)), Actions.rotateBy(-5f, d(0.03f)))),
+                            Actions.run {
+                                painter.space.toWorld(card.x + card.width / 2f, card.y + card.height / 2f, scratch).let {
+                                    tableFx.debris(it.x, it.y, TableFx.Debris.ICE, 10, 0f, 1f, 1.6f)
+                                }
+                                mark(Mark.BLOCKED, card.x + card.width / 2f, card.y + card.height / 2f, 1.5f)
+                            },
+                            Actions.color(Color(0.6f, 0.75f, 0.9f, 1f), d(0.2f)),
+                            Actions.delay(d(0.25f)),
+                            Actions.run {
+                                tossToDiscard(card, victim, 0.4f) {
+                                    liftForbid(victim)
+                                    done()
+                                }
+                            },
+                        ),
+                    )
+                },
+            ),
+        )
+    }
+
+    /**
+     * E-T1, ловушка поставлена: блик на карте T, капкан вылетает из неё и по дуге
+     * падает в гнездо жертвы — посадка с пылью и щелчком.
+     */
+    private fun setTrap(event: GameEvent.TrapSet, done: () -> Unit) {
+        val src = table.spaceSlot(event.on.other, Letter.T)
+        val (sx, sy) = centre(src)
+        val (px, py) = trapPlace(event.on, shownTraps[event.on] ?: 0)
+        val trap = effectToken(Letter.T, sx, sy)
+        trap.color.a = 0f
+        fxGroup.addActor(trap)
+        strike.glint(sx, sy, src.width)
+        val fly = d(0.4f)
+        trap.addAction(
+            Actions.sequence(
+                Actions.delay(strike.glintLead),
+                Actions.parallel(Actions.fadeIn(d(0.1f)), LiftTo(70f, d(0.18f), Interpolation.pow2Out)),
+                Actions.parallel(
+                    strike.dash(px - trap.width / 2f, py - trap.height / 2f, 0.4f, Interpolation.pow2In),
+                    LiftTo(0f, fly, Interpolation.pow2In),
+                ),
+                Actions.run {
+                    landOn(Rectangle(trap.x, trap.y, trap.width, trap.height), 0.6f)
+                    painter.space.toWorld(px, py, scratch).let { tableFx.ring(it.x, it.y, trap.width * 1.6f, Color.WHITE, d(0.3f)) }
+                },
+                Actions.scaleTo(1.06f, 0.94f, d(0.06f)),
+                Actions.scaleTo(1f, 1f, d(0.08f)),
+                Actions.delay(d(0.2f)),
+                Actions.run {
+                    trap.remove()
+                    done()
+                },
+            ),
+        )
+    }
+
+    /**
+     * E-T2, ловушка сработала (крит, L3): пауза-взвод, капкан захлопывается —
+     * двойной стоп-кадр, щепки, сильный толчок с наклоном, лампы; карта подлетает,
+     * показывается, темнеет и уходит в лоток; бирка «потеряно» остаётся у капкана.
+     */
+    private fun trapStrike(event: GameEvent.TrapTriggered, done: () -> Unit) {
+        val victim = event.side
+        val count = shownTraps[victim] ?: 0
+        val trap = tokenGroup.findActor<TokenActor>("trap:$victim:${count - 1}")
+        val (tx, ty) = trap?.let { it.centreX to it.centreY } ?: trapPlace(victim, 0)
+        trap?.let {
+            it.remove()
+            fxGroup.addActor(it)
+        }
+        val source = handCard(victim, event.handIndex)
+        val cardW = table.cardWidth
+        val cardH = table.cardHeight
+        delay(0.25f) {
+            strike.glint(tx, ty, cardW * 0.6f)
+            trap?.addAction(LiftTo(8f, d(0.15f), Interpolation.pow2Out))
+        }
+        delay(0.4f) {
+            game.sound.play(SoundManager.Sfx.TRAP_SNAP)
+            // Смена «открыт → закрыт» — объявленная резкая подмена со сжатием ≤8 % (pipeline-rules §4).
+            trap?.addAction(
+                Actions.sequence(
+                    Actions.parallel(LiftTo(0f, d(0.05f), Interpolation.pow3In), Actions.scaleTo(1.08f, 0.92f, d(0.05f))),
+                    Actions.scaleTo(1f, 1f, d(0.08f)),
+                ),
+            )
+            val stop1 = strike.contact(tx, ty, cardW * 0.9f, Strike.Level.L3, Strike.Outcome.CRIT, tx + 40f, ty + 80f)
+            figurines.hit(victim)
+            // Двойной стоп у самого сильного: короткое «эхо» — вторая вспышка и волна соседей.
+            after(stop1) {
+                painter.space.toWorld(tx, ty, scratch).let { tableFx.flash(it.x, it.y, cardW * 0.8f) }
+                strike.flinch(tx, ty, 8f)
+                after(d(0.12f)) {
+                    val from = source?.let { Rectangle(it.x, it.y, it.width, it.height) }
+                        ?: Rectangle(tx - cardW * 0.25f, ty - cardH * 0.25f, cardW * 0.5f, cardH * 0.5f)
+                    source?.isVisible = false
+                    val card = CardActor(assets, event.letter)
+                    card.setBounds(from.x, from.y, from.width, from.height, centerOrigin = true)
+                    card.rotation = source?.rotation ?: 0f
+                    fxGroup.addActor(card)
+                    // Показ (07 E-T2): капкан выдёргивает карту — она подскакивает на 26 и
+                    // уходит крупно в слот показа у колоды, поднятая над столом. Горит там,
+                    // а не на слоте SPACE, где выглядела сыгранной (судья R1-03).
+                    val show = table.showcase()
+                    card.addAction(
+                        Actions.sequence(
+                            LiftTo(26f, d(0.1f), Interpolation.pow2Out),
+                            Actions.parallel(
+                                Actions.moveTo(show.x, show.y, d(0.3f), Interpolation.pow2Out),
+                                Actions.sizeTo(show.width, show.height, d(0.3f), Interpolation.pow2Out),
+                                LiftTo(SHOW_LIFT, d(0.3f), Interpolation.pow2Out),
+                                Actions.rotateTo(-4f, d(0.3f)),
+                            ),
+                            Actions.delay(d(0.25f)),
+                            burnCard(card, 0.7f),
+                            Actions.run {
+                                tossToDiscard(card, victim, 0.4f, ash = true) {
+                                    trap?.let(::raiseToken)
+                                    done()
+                                }
+                            },
+                        ),
+                    )
+                }
+            }
+        }
+    }
+
+    /**
+     * E-S, кража (попадание, L2): красная прицельная линия от S к цели, рука-жетон
+     * встаёт из карты S, блик, подготовка, рывок со шлейфом, удар — стоп-кадр,
+     * звезда, искры, толчок вдоль пути руки, соседи вздрагивают, цель темнеет —
+     * и улетает в лоток; рука возвращается, звезда-знак держится на пустом месте.
+     */
+    private fun stealStrike(event: GameEvent.CardStolen, done: () -> Unit) {
+        val victim = event.victim
+        val src = table.spaceSlot(victim.other, Letter.S)
+        val (sx, sy) = centre(src)
+        val slot = spaceSlotFor(victim, event.letter)
+        val (tx, ty) = centre(slot)
+        // Такты E-S (07): прицельная стрелка сразу → рука встаёт из S → блик → подготовка
+        // → рывок 0.15 с pow3In со шлейфом → контакт. Контакт ~1 с после начала события.
+        aimLine(sx, sy, tx, ty, 0.75f)
+        // Рука-жетон крупнее обычного жетона (R0-09): рывок и возврат читаются глазом.
+        val hand = TokenActor(assets.table.token(Letter.S) ?: assets.white, assets.table, table.tokenDiameter * 1.7f)
+        hand.placeAt(sx, sy)
+        hand.color.a = 0f
+        fxGroup.addActor(hand)
+        hand.addAction(
+            Actions.sequence(
+                Actions.parallel(Actions.fadeIn(d(0.1f)), LiftTo(24f, d(0.1f))),
+                Actions.delay(d(0.12f)),
+                Actions.run { strike.glint(sx, sy, src.width) },
+                Actions.delay(strike.glintLead),
+                // Подготовка: рука отходит назад-вверх, прочь от цели — замах.
+                Actions.parallel(
+                    LiftTo(64f, d(0.12f), Interpolation.pow2Out),
+                    Actions.moveBy((sx - tx) * 0.06f, (sy - ty) * 0.06f, d(0.12f), Interpolation.pow2Out),
+                ),
+                Actions.parallel(
+                    strike.dash(tx - hand.width / 2f, ty - hand.height / 2f, 0.15f),
+                    LiftTo(10f, d(0.15f), Interpolation.pow3In),
+                ),
+                Actions.run {
+                    // Контакт L2: стоп-кадр, звезда, искры, толчок стола вдоль пути руки
+                    // (направление S → цель), соседи вздрагивают волной, фигурка жертвы — тоже.
+                    val stop = strike.contact(tx, ty, slot.width, Strike.Level.L2, Strike.Outcome.HIT, sx, sy)
+                    figurines.hit(victim)
+                    val target = boardCardAt(slot)
+                    target?.color?.set(0.42f, 0.38f, 0.38f, 1f)
+                    // Знак держится на опустевшем месте 1.5 с — дольше самой карты.
+                    painter.space.toWorld(tx, ty, scratch).let {
+                        tableFx.star(it.x, it.y, slot.width * painter.space.scaleAt(tx, ty) * 0.9f, STEAL_MARK, d(1.5f))
+                    }
+                    hand.addAction(
+                        Actions.sequence(
+                            Actions.delay(stop),
+                            // Возврат медленнее удара: рука отходит к S и там гаснет.
+                            Actions.parallel(
+                                Actions.moveTo(sx - hand.width / 2f, sy - hand.height / 2f, d(0.3f), Interpolation.pow2Out),
+                                LiftTo(30f, d(0.3f)),
+                            ),
+                            Actions.parallel(LiftTo(0f, d(0.2f), Interpolation.pow2In), Actions.fadeOut(d(0.25f))),
+                            Actions.removeActor(),
+                        ),
+                    )
+                    after(stop) {
+                        hideCardAt(slot)
+                        val card = CardActor(assets, event.letter)
+                        card.setBounds(slot.x, slot.y, slot.width, slot.height, centerOrigin = true)
+                        card.color.set(0.42f, 0.38f, 0.38f, 1f)
+                        fxGroup.addActor(card)
+                        // Цель отлетает от удара: короткий отскок вдоль пути руки, потом в лоток.
+                        val kx = (tx - sx)
+                        val ky = (ty - sy)
+                        val kl = kotlin.math.sqrt(kx * kx + ky * ky).coerceAtLeast(1f)
+                        card.addAction(
+                            Actions.sequence(
+                                Actions.parallel(
+                                    Actions.moveBy(kx / kl * 22f, ky / kl * 22f, d(0.12f), Interpolation.pow2Out),
+                                    LiftTo(18f, d(0.12f), Interpolation.pow2Out),
+                                    Actions.rotateBy(if (kx > 0f) -8f else 8f, d(0.12f)),
+                                ),
+                                Actions.run { tossToDiscard(card, victim, 0.45f, done = done) },
+                            ),
+                        )
+                    }
+                },
+            ),
+        )
+    }
+
+    /** Знак результата у руки стороны: у своей — над последней картой, у противника — у его колоды. */
+    private fun resultMark(kind: Mark, side: Side) {
+        val (x, y) = if (side == Side.YOU) centre(handArrivalSlot(side)).let { it.first to it.second + table.cardHeight * 0.75f }
+        // У противника знак лежит на его колоде: рядом с ней — его ряд SPACE (R1-04).
+        else centre(deckRect(side)).let { it.first to it.second + table.cardHeight * 0.15f }
+        mark(kind, x, y, 1.5f)
+    }
+
+    /**
+     * T-06, переполнение руки: лишняя карта поднимается и показывается, темнеет
+     * и уходит в лоток; на лотке бирка «сгорело».
+     */
+    private fun overflow(event: GameEvent.HandOverflow, done: () -> Unit) {
+        val side = event.side
+        val source = handCard(side, event.handIndex)
+        val from = source?.let { Rectangle(it.x, it.y, it.width, it.height) } ?: centre(deckRect(side)).let { (x, y) ->
+            Rectangle(x - table.cardWidth / 2f, y - table.cardHeight / 2f, table.cardWidth, table.cardHeight)
+        }
+        source?.isVisible = false
+        val card = CardActor(assets, event.letter)
+        card.setBounds(from.x, from.y, from.width, from.height, centerOrigin = true)
+        card.rotation = source?.rotation ?: 0f
+        fxGroup.addActor(card)
+        // T-06: лишняя карта показывается крупно в слоте показа — том же, где добор,
+        // и не поверх колоды (судья R0-11). Там горит, потом уходит в лоток; пепел и
+        // подпалина остаются у лотка.
+        val showRect = table.showcase()
+        val show = Actions.parallel(
+            Actions.moveTo(showRect.x, showRect.y, d(0.3f), Interpolation.pow2Out),
+            Actions.sizeTo(showRect.width, showRect.height, d(0.3f), Interpolation.pow2Out),
+            LiftTo(SHOW_LIFT, d(0.3f), Interpolation.pow2Out),
+            Actions.rotateTo(-8f, d(0.3f)),
+        )
+        card.addAction(
+            Actions.sequence(
+                show,
+                Actions.rotateTo(0f, d(0.15f), Interpolation.pow2Out),
+                Actions.delay(d(0.2f)),
+                burnCard(card, 0.7f),
+                Actions.run { tossToDiscard(card, side, 0.4f, ash = true) { done() } },
+            ),
+        )
+    }
+
+    /** Затемнение входа в матч (M-01): держится до первого хода. */
+    private var introShade: Actor? = null
+
+    /**
+     * M-01, вход в матч (судья R1-05): стол гаснет до ×0.45, фигурки выходят по
+     * очереди — засвет над каждой и подскок на подставке, шаг 0.4 с, — затем бросок
+     * кубиков. Затемнение снимается вместе с первым ходом ([liftIntroShade]).
+     */
+    private fun matchIntro(then: () -> Unit) {
+        val shade = com.badlogic.gdx.scenes.scene2d.ui.Image(theme.dim(1f))
+        shade.setBounds(-200f, -200f, layout.worldWidth + 400f, layout.worldHeight + 400f)
+        shade.color.a = 0f
+        shade.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+        boardGroup.addActor(shade)
+        introShade = shade
+        shade.addAction(Actions.alpha(0.5f, d(0.2f), Interpolation.fade))
+        val space = painter.space
+        listOf(Side.AI, Side.YOU).forEachIndexed { i, side ->
+            after(d(0.25f + 0.4f * i)) {
+                val fig = props.figure(side) ?: return@after
+                val c = space.plateToWorld(fig.baseX, fig.y0 + fig.h * 0.5f)
+                val size = fig.h * space.plateUnit * 1.9f
+                val light = GlowActor(assets.glow)
+                light.setBounds(c.x - size / 2f, c.y - size / 2f, size, size)
+                light.color = Color(1f, 0.86f, 0.62f, 0f)
+                light.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+                boardGroup.addActor(light)
+                light.addAction(
+                    Actions.sequence(
+                        Actions.alpha(0.6f, d(0.18f), Interpolation.pow2Out),
+                        Actions.delay(d(0.3f)),
+                        Actions.alpha(0.18f, d(0.5f)),
+                        Actions.delay(d(1.2f)),
+                        Actions.fadeOut(d(0.4f)),
+                        Actions.removeActor(),
+                    ),
+                )
+                figurines.turn(side)
+                props.hop(side)
+            }
+        }
+        after(d(1.1f), then)
+    }
+
+    private fun liftIntroShade() {
+        val shade = introShade ?: return
+        introShade = null
+        shade.addAction(Actions.sequence(Actions.fadeOut(d(0.3f)), Actions.removeActor()))
+    }
+
+    /** Крупное превью карты противника (P-04): одно на стол, уходит, когда показ нужен другому. */
+    private var aiPreview: CardActor? = null
+
+    /**
+     * P-04, розыгрыш противника (07, судья R0-07): его карта крупно встаёт в слот
+     * показа (поп 0.15 с, тёплый ореол) и держится ~2 с — зритель успевает прочесть
+     * букву. Сама карта рубашкой выходит из-за дальнего края коврика, поднимается
+     * высоко над своим слотом, открывается (объявленная подмена со сжатием) и
+     * падает: тень сходится к карте, при посадке тёплый ореол и пыль.
+     */
+    private fun aiPlay(event: GameEvent.CardPlayed, done: () -> Unit) {
+        game.sound.play(SoundManager.Sfx.CARD_PLACE)
+        val slot = spaceSlotFor(Side.AI, event.letter)
+        // Превью стоит правее слота показа: в слоте показа оно накрывало бы правую
+        // колонку ряда (T), то есть цель посадки (04 §… «превью — никогда не на цели»).
+        val show = table.showcase().let { Rectangle(it).also { r -> r.x += TableSpace.WIDTH * 0.08f } }
+        dropAiPreview()
+        val preview = CardActor(assets, event.letter, faceUp = true)
+        preview.setBounds(show.x, show.y, show.width, show.height, centerOrigin = true)
+        preview.lift = SHOW_LIFT
+        preview.setScale(0.6f)
+        preview.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+        fxGroup.addActor(preview)
+        aiPreview = preview
+        painter.space.toWorld(show.x + show.width / 2f, show.y + show.height / 2f, scratch).let {
+            tableFx.ring(it.x, it.y + SHOW_LIFT, show.width * painter.space.scaleAt(show.x, show.y) * 1.5f, WARM_HALO, d(0.45f))
+        }
+        preview.addAction(
+            Actions.sequence(
+                Actions.scaleTo(1.06f, 1.06f, d(0.1f), Interpolation.pow2Out),
+                Actions.scaleTo(1f, 1f, d(0.05f), Interpolation.sine),
+            ),
+        )
+        after(d(1.25f)) { if (aiPreview === preview) dropAiPreview() }
+
+        val from = handTarget(Side.AI)
+        val card = CardActor(assets, event.letter, faceUp = false)
+        card.setBounds(from.x, from.y, from.width, from.height, centerOrigin = true)
+        fxGroup.addActor(card)
+        card.addAction(
+            Actions.sequence(
+                Actions.parallel(
+                    Actions.moveTo(slot.x, slot.y, d(0.3f), Interpolation.pow2Out),
+                    Actions.sizeTo(slot.width, slot.height, d(0.3f), Interpolation.pow2Out),
+                    LiftTo(AI_DROP, d(0.3f), Interpolation.pow2Out),
+                    Actions.rotateTo(0f, d(0.3f)),
+                ),
+                // Переворот — объявленная подмена со сжатием ≤8 % (pipeline §4).
+                Actions.scaleTo(0.93f, 1.05f, d(0.05f)),
+                Actions.run { card.faceUp = true },
+                Actions.scaleTo(1f, 1f, d(0.07f)),
+                Actions.delay(d(0.05f)),
+                // Падение: тень сходится к карте, удар о стол — лёгкий (L1).
+                LiftTo(0f, d(0.3f), Interpolation.pow2In),
+                Actions.run {
+                    impact(slot, event.letter, Side.AI)
+                    card.remove()
+                    done()
+                },
+            ),
+        )
+    }
+
+    /** Превью противника уходит: уменьшается и гаснет за 0.15 с. */
+    private fun dropAiPreview() {
+        val preview = aiPreview ?: return
+        aiPreview = null
+        preview.clearActions()
+        preview.addAction(
+            Actions.sequence(
+                // Превью уходит уменьшением непрозрачным, как бирка хода (судья R1-02:
+                // полупрозрачные кадры превью читались кроссфейдом).
+                Actions.scaleTo(0.02f, 0.02f, d(0.18f), Interpolation.pow2In),
+                Actions.removeActor(),
+            ),
+        )
+    }
+
+    /**
+     * Пустой сброс у R — промах (L0–L1, pipeline-rules §3): контакта нет. Над
+     * сыгранной R появляется крупное перо, планирует, покачиваясь, к пустому лотку,
+     * ложится, сереет и гаснет; поднимается серый дымок «пшик» ~1 с. Без вспышки и
+     * толчка — промах тихий, но виден на раскадровке (судья R1-01).
+     */
+    private fun fizzle(side: Side, done: () -> Unit) {
+        // Жетон-перо у лотка (положен при розыгрыше R) уходит: перо приходит от карты.
+        actionTokens.remove(side)?.let(::raiseToken)
+        val r = table.spaceSlot(side, Letter.R)
+        val (rx, ry) = centre(r)
+        val tray = table.discard(side)
+        val (ex, ey) = centre(tray)
+        val feather = TokenActor(assets.table.token(Letter.R) ?: assets.white, assets.table, table.tokenDiameter * 2.2f)
+        feather.placeAt(rx, ry)
+        feather.lift = FIZZLE_LIFT
+        feather.color.a = 0f
+        fxGroup.addActor(feather)
+        val fall = d(0.7f)
+        val x0 = feather.x
+        val y0 = feather.y
+        val x1 = ex - feather.width / 2f
+        val y1 = ey - feather.height / 2f
+        // Перо планирует: путь к лотку с покачиванием поперёк, поворот туда-сюда,
+        // высота падает ускоряясь — как у лёгкого предмета, а не как у удара.
+        val glide = object : com.badlogic.gdx.scenes.scene2d.actions.TemporalAction(fall) {
+            override fun update(percent: Float) {
+                val sway = MathUtils.sin(percent * MathUtils.PI * 3f) * 22f * (1f - percent)
+                feather.setPosition(
+                    x0 + (x1 - x0) * Interpolation.sine.apply(percent) + sway,
+                    y0 + (y1 - y0) * Interpolation.sine.apply(percent),
+                )
+                feather.rotation = MathUtils.sin(percent * MathUtils.PI * 3f + 0.6f) * 28f * (1f - percent * 0.6f)
+                feather.lift = FIZZLE_LIFT * (1f - Interpolation.pow2In.apply(percent))
+            }
+        }
+        feather.addAction(
+            Actions.sequence(
+                Actions.fadeIn(d(0.12f)),
+                Actions.delay(d(0.1f)),
+                glide,
+                Actions.run {
+                    // «Пшик»: серый дымок над пустым лотком, три клуба один за другим.
+                    painter.space.toWorld(ex, ey, scratch)
+                    val wx = scratch.x
+                    val wy = scratch.y
+                    // Дымок светлый, пепельный: тёмно-серый на тёмном дереве лотка не читался
+                    // (судья R1-01). Пять клубов поднимаются столбиком около секунды.
+                    val size = tray.height * painter.space.scaleAt(ex, ey) * 2.4f
+                    val grey = FIZZLE_SMOKE
+                    tableFx.smokePuff(wx, wy, size, grey, 1.2f)
+                    tableFx.smokeColumn(wx, wy, size * 0.8f, grey)
+                    after(d(0.12f)) { tableFx.smokePuff(wx - size * 0.15f, wy + size * 0.3f, size * 1.15f, grey, 1.2f) }
+                    after(d(0.24f)) { tableFx.smokePuff(wx + size * 0.12f, wy + size * 0.6f, size * 1.3f, grey, 1.3f) }
+                    after(d(0.36f)) { tableFx.smokePuff(wx - size * 0.05f, wy + size * 0.9f, size * 1.4f, grey, 1.3f) }
+                    after(d(0.48f)) { tableFx.smokePuff(wx + size * 0.08f, wy + size * 1.2f, size * 1.5f, grey, 1.2f) }
+                },
+                Actions.parallel(
+                    Actions.color(Color(0.55f, 0.53f, 0.5f, 1f), d(0.3f)),
+                    Actions.rotateBy(-12f, d(0.3f), Interpolation.pow2Out),
+                ),
+                // Перо уходит, рассыпаясь в дым: сжимается непрозрачным, без кроссфейда.
+                Actions.scaleTo(0.02f, 0.02f, d(0.25f), Interpolation.pow2In),
+                Actions.removeActor(),
+            ),
+        )
+        delay(1.45f, done)
     }
 
     /** Запрет снят: замок и выбивка поднимаются со стола. */
@@ -1296,8 +2342,8 @@ class GameScreen(
 
     /** Жетон действия (I, R) ложится на своё место и ждёт исхода. */
     private fun placeActionToken(side: Side, letter: Letter) {
-        val anchor = if (letter == Letter.I) deckRect(side) else discardTarget(side)
-        val (x, y) = table.besideOf(anchor)
+        // Перо R лежит на столе у лотка, а не на стопке (Rail 03.12: жетон наезжал на карту).
+        val (x, y) = if (letter == Letter.I || !club) table.besideOf(if (letter == Letter.I) deckRect(side) else discardTarget(side)) else besideDiscard(side)
         actionTokens.remove(side)?.let(::raiseToken)
         val token = effectToken(letter, x, y)
         fxGroup.addActor(token)
@@ -1415,8 +2461,13 @@ class GameScreen(
         toRotation: Float = 0f,
         flip: Boolean = false,
         vanish: Boolean = false,
+        /** Слот крупного показа по пути (T-03, E-R): карта встаёт туда, держится [showHold] и уходит в руку. */
+        showcase: Rectangle? = null,
+        // 0.7 × темп стола 1.7 ≈ 1.2 с на экране — норма T-03 (судья: показ шёл ~3 с).
+        showHold: Float = 0.7f,
         done: () -> Unit,
     ) {
+        if (showcase != null && club) return showcaseFlight(from, to, letter, sound, showcase, showHold, fromRotation, toRotation, flip, vanish, hideSource, done)
         sound?.let(game.sound::play)
         val duration = director.duration(seconds)
         // Карта на доске, стоящая в точке вылета, прячется: без этого во время
@@ -1463,6 +2514,9 @@ class GameScreen(
                 arc, turn, open, fade,
             ),
             Actions.run {
+                if (letter != null && !vanish) {
+                    lastLanding = HandPose(letter, Rectangle(ghost.x, ghost.y, ghost.width, ghost.height), ghost.rotation)
+                }
                 ghost.remove()
                 done()
             },
@@ -1470,12 +2524,78 @@ class GameScreen(
         ghost.addAction(move)
     }
 
+    /**
+     * Полёт с крупным показом (07 T-03 и E-R): рубашка выходит из колоды или карта из
+     * лотка, переворачивается в полёте и встаёт в слот показа с наклоном −15°,
+     * выпрямляется (0.25 с, `pow2Out`), держится — игрок успевает прочесть, что
+     * пришло, — и уходит в руку (0.25 с). Подъём над столом даёт тень.
+     */
+    private fun showcaseFlight(
+        from: Rectangle, to: Rectangle, letter: Letter?, sound: SoundManager.Sfx?, show: Rectangle, hold: Float,
+        fromRotation: Float, toRotation: Float, flip: Boolean, vanish: Boolean, hideSource: Boolean, done: () -> Unit,
+    ) {
+        sound?.let(game.sound::play)
+        dropAiPreview()
+        if (hideSource) hideCardAt(from)
+        val ghost = CardActor(assets, letter, faceUp = letter != null && !flip)
+        ghost.setBounds(from.x, from.y, from.width, from.height, centerOrigin = true)
+        ghost.rotation = fromRotation
+        fxGroup.addActor(ghost)
+        val rise = d(0.4f)
+        ghost.addAction(
+            Actions.sequence(
+                Actions.parallel(
+                    Actions.moveTo(show.x, show.y, rise, Interpolation.pow2Out),
+                    Actions.sizeTo(show.width, show.height, rise, Interpolation.pow2Out),
+                    LiftTo(SHOW_LIFT, rise, Interpolation.pow2Out),
+                    Actions.rotateTo(-15f, rise, Interpolation.sine),
+                    Actions.sequence(
+                        Actions.delay(rise * 0.45f),
+                        // Переворот — объявленная подмена со сжатием (pipeline §4), в середине пути.
+                        Actions.scaleTo(0.94f, 1.04f, d(0.05f)),
+                        Actions.run { if (letter != null) ghost.faceUp = true },
+                        Actions.scaleTo(1f, 1f, d(0.07f)),
+                    ),
+                ),
+                Actions.rotateTo(0f, d(0.25f), Interpolation.pow2Out),
+                Actions.run {
+                    val c = painter.space.toWorld(show.x + show.width / 2f, show.y + show.height / 2f, scratch)
+                    tableFx.ring(c.x, c.y + SHOW_LIFT, show.width * painter.space.scaleAt(show.x, show.y) * 1.6f, COLD_HALO, 0.5f)
+                },
+                Actions.delay(d(hold)),
+                Actions.parallel(
+                    Actions.moveTo(to.x, to.y, d(0.25f), Interpolation.pow2In),
+                    Actions.sizeTo(to.width, to.height, d(0.25f), Interpolation.pow2In),
+                    LiftTo(0f, d(0.25f), Interpolation.pow2In),
+                    Actions.rotateTo(toRotation, d(0.25f)),
+                    if (vanish) Actions.fadeOut(d(0.25f), Interpolation.pow3In) else Actions.delay(0f),
+                ),
+                Actions.run {
+                    if (letter != null && !vanish) {
+                        lastLanding = HandPose(letter, Rectangle(ghost.x, ghost.y, ghost.width, ghost.height), ghost.rotation)
+                    }
+                    ghost.remove()
+                    done()
+                },
+            ),
+        )
+    }
+
     /** Вспышка, звезда, кольцо и тематический элемент школы на месте приземления карты. */
     private fun impact(target: Rectangle, letter: Letter, side: Side) {
         if (club) {
-            // Приземление — физикой стола, без вспышек (E3, E4). У действий I и R
-            // жетон ложится туда, где действие случится: к колоде или к сбросу.
-            landOn(target)
+            // Посадка — лёгкий удар L1 (pipeline-rules §3): пыль по контуру, короткий
+            // стоп, без толчка стола. Ореол — цвет стороны из словаря 04 §1: голубой
+            // у своей карты, тёплый у карты противника. У действий I и R жетон
+            // ложится туда, где действие случится: к колоде или к сбросу.
+            val cx = target.x + target.width / 2f
+            val cy = target.y + target.height / 2f
+            strike.contact(cx, target.y + target.height * 0.15f, target.width, Strike.Level.L1, Strike.Outcome.LAND)
+            painter.space.toWorld(cx, cy, scratch).let {
+                val w = target.width * painter.space.scaleAt(cx, cy)
+                tableFx.ring(it.x, it.y, w * 2.2f, if (side == Side.YOU) COLD_HALO else WARM_HALO, 0.5f)
+                if (side == Side.YOU) tableFx.debris(it.x, it.y + w * 0.4f, TableFx.Debris.SPARKS_ICE, 10, 0f, 1f, 0.6f)
+            }
             if (letter == Letter.I || letter == Letter.R) placeActionToken(side, letter)
             return
         }
@@ -1805,7 +2925,23 @@ class GameScreen(
      * Стол клуба: карты SPACE в своих слотах, сброс стопкой в конце ряда, жетоны
      * состояний в гнёздах, рука веером. Колоды нарисованы на картине — их не рисуем.
      */
+    /** Пересобрать только стопку сброса стороны — под то, что уже показано. */
+    private fun refreshDiscard(side: Side) {
+        discardActors.remove(side)?.remove()
+        val discard = visualDiscard(side)
+        if (discard.isEmpty()) return
+        val rect = table.discard(side)
+        val top = CardActor(assets, discard.last())
+        top.stackCount = discard.size
+        top.pileSeed = side.ordinal + 1
+        top.setBounds(rect.x, rect.y, rect.width, rect.height, centerOrigin = true)
+        top.rotation = table.discardTilt(side)
+        cardGroup.addActor(top)
+        discardActors[side] = top
+    }
+
     private fun syncTable() {
+        discardActors.clear()
         for (side in Side.entries) {
             val space = visualSpace(side)
             for (letter in Letter.ALL) {
@@ -1824,9 +2960,11 @@ class GameScreen(
                 val rect = table.discard(side)
                 val top = CardActor(assets, discard.last())
                 top.stackCount = discard.size
+                top.pileSeed = side.ordinal + 1
                 top.setBounds(rect.x, rect.y, rect.width, rect.height, centerOrigin = true)
-                top.rotation = if (side == Side.AI) 3f else -3f
+                top.rotation = table.discardTilt(side)
                 cardGroup.addActor(top)
+                discardActors[side] = top
             }
         }
         addHandCards()
@@ -1840,7 +2978,9 @@ class GameScreen(
         // Запрет — один замок на карте F того, кто его наложил (E9 р.1): пока карта
         // на столе, запрет в силе. Дубль-жетон в гнезде жертвы сбивал с толку.
         for ((victim, letter) in shownForbid) {
-            if (visualSpace(victim.other).contains(Letter.F)) tokenGroup.addActor(lockToken(victim, letter))
+            // Замок держится, пока запрет в силе, даже если карту F уже унесли: снятие
+            // запрета — отдельное событие, и замок должен дожить до своего раскола (R0-02).
+            tokenGroup.addActor(lockToken(victim, letter))
         }
         for (side in Side.entries) {
             repeat(shownTraps[side] ?: 0) { i ->
@@ -1952,13 +3092,51 @@ class GameScreen(
         val hand = visualHand()
         val slots = handPlaces(hand.size)
         val playable = state.turn == Side.YOU && state.phase == Phase.AWAITING_PLAY && !state.isOver
+        // Где карты руки стояли до пересборки: по ним рука перестраивается плавно,
+        // а не скачком за кадр (судья, R0-03). Совпадение — по букве, по порядку.
+        val before = handActors.filter { it.isVisible }.map { HandPose(it.letter, Rectangle(it.x, it.y, it.width, it.height), it.rotation) }.toMutableList()
+        val landing = lastLanding
+        lastLanding = null
+        val flip = flipDealt
+        flipDealt = false
         handActors.clear()
         hand.forEachIndexed { index, letter ->
-            val (slot, turn) = slots[index]
+            val (baseSlot, turn) = slots[index]
+            // T-01: в свой ход рука поднимается на 15 и получает обводки «можно».
+            val slot = if (playable && club) Rectangle(baseSlot).also { it.y += HAND_RAISE } else baseSlot
             val card = CardActor(assets, letter)
             card.setBounds(slot.x, slot.y, slot.width, slot.height, centerOrigin = true)
             card.rotation = turn
+            val from = before.firstOrNull { it.letter == letter }?.also { before.remove(it) }
+                ?: landing?.takeIf { it.letter == letter && club }
+            if (from == null && club && slot !== baseSlot) {
+                // Только что пришедшая карта стоит на месте без подъёма и поднимается
+                // вместе с рукой, а не прыгает на 15 за кадр.
+                card.setPosition(baseSlot.x, baseSlot.y)
+                card.addAction(Actions.moveTo(slot.x, slot.y, director.duration(HAND_RELAYOUT), Interpolation.pow2Out))
+            }
+            if (from != null && club && (kotlin.math.abs(from.rect.x - slot.x) > 0.5f || kotlin.math.abs(from.rect.y - slot.y) > 0.5f)) {
+                card.setPosition(from.rect.x, from.rect.y)
+                card.rotation = from.rotation
+                val t = director.duration(HAND_RELAYOUT)
+                card.addAction(Actions.parallel(Actions.moveTo(slot.x, slot.y, t, Interpolation.pow2Out), Actions.rotateTo(turn, t, Interpolation.pow2Out)))
+            }
+            if (flip && club) {
+                // После раздачи рука открывается по одной карте: ребро — и лицо (R0-04).
+                card.faceUp = false
+                val half = director.duration(FLIP_HALF)
+                card.addAction(
+                    Actions.sequence(
+                        Actions.delay(director.duration(FLIP_STEP) * index),
+                        Actions.scaleTo(0f, 1f, half, Interpolation.pow2In),
+                        Actions.run { card.faceUp = true },
+                        Actions.scaleTo(1f, 1f, half, Interpolation.pow2Out),
+                    ),
+                )
+            }
             card.dimmed = !playable
+            // Зелёная обводка «можно» (04 §1, 07 I-01): пульс 0.75↔1 за 1.5 с.
+            card.playable = playable && club
             if (playable) {
                 card.addListener(object : ClickListener() {
                     override fun clicked(event: InputEvent?, x: Float, y: Float) {
@@ -1988,6 +3166,7 @@ class GameScreen(
                     }
                 })
             }
+            card.startIdle(index)
             handActors += card
             cardGroup.addActor(card)
         }
@@ -2090,8 +3269,14 @@ class GameScreen(
     }
 
     /** Пауза на столе клуба — запись в блокноте, а не окно (E8 р.2). */
+    /**
+     * Ширина блокнота паузы и итога. В портрете экран вдвое уже, и блокнот в 62 %
+     * ширины давал почерк мельче 16 px (судья, R0-02): там он почти во всю ширину.
+     */
+    private val notepadSize: Float get() = if (layout.portrait) 0.94f else 0.62f
+
     private fun showPauseNotepad() {
-        val pad = Notepad(assets, theme, layout.worldWidth, layout.worldHeight, size = 0.62f)
+        val pad = Notepad(assets, theme, layout.worldWidth, layout.worldHeight, size = notepadSize)
         pad.leftPage(Strings["pause.title"], Strings["pause.body"])
         val actions = if (online) {
             listOf<Pair<String, () -> Unit>>(
@@ -2265,6 +3450,8 @@ class GameScreen(
     /** Карта, которую можно выбрать: приподнята и покачивается, нажатие — выбор. */
     private fun offerCard(card: CardActor, onPick: () -> Unit) {
         card.clearListeners()
+        // Допустимая цель выбора обведена зелёным — «сюда можно» (судья R0-08).
+        card.playable = true
         card.addAction(
             Actions.forever(
                 Actions.sequence(
@@ -2316,16 +3503,36 @@ class GameScreen(
 
     private fun showResultDialog() {
         resultDialogShown = true
+        DebugTrace.result()
         val outcome = state.outcome ?: return
         val won = outcome.winner == Side.YOU
         if (club) {
             // Итог партии — запись в том же блокноте (E8 р.5), стол под ним не гаснет.
             // Сначала полторы секунды виден финальный стол, потом по центру выезжает
             // блокнот в размер паузы (E9 р.1: маленький внизу терялся).
-            val pad = Notepad(assets, theme, layout.worldWidth, layout.worldHeight, dim = 0.3f, size = 0.62f)
+            // Судья R0-10: блокнот не проявляется альфой, а въезжает снизу, как
+            // подвинутый по столу, непрозрачным; стол под ним притеняется отдельно.
+            val pad = Notepad(assets, theme, layout.worldWidth, layout.worldHeight, dim = 0f, size = notepadSize)
             pad.clearActions()
-            pad.color.a = 0f
-            pad.addAction(Actions.delay(RESULT_DELAY, Actions.fadeIn(0.35f)))
+            pad.color.a = 1f
+            pad.setPosition(0f, -layout.worldHeight)
+            pad.rotation = -4f
+            pad.setOrigin(layout.worldWidth / 2f, layout.worldHeight / 2f)
+            pad.addAction(
+                Actions.delay(
+                    RESULT_DELAY,
+                    Actions.parallel(
+                        Actions.moveTo(0f, 0f, 0.5f, Interpolation.swingOut),
+                        Actions.rotateTo(0f, 0.5f, Interpolation.pow2Out),
+                    ),
+                ),
+            )
+            val padShade = com.badlogic.gdx.scenes.scene2d.ui.Image(theme.dim(0.3f))
+            padShade.setBounds(0f, 0f, layout.worldWidth, layout.worldHeight)
+            padShade.touchable = com.badlogic.gdx.scenes.scene2d.Touchable.disabled
+            padShade.color.a = 0f
+            padShade.addAction(Actions.delay(RESULT_DELAY, Actions.fadeIn(0.4f)))
+            dialogGroup.addActor(padShade)
             pad.leftPage(
                 Strings[if (won) "result.victory" else "result.defeat"],
                 Strings[resultReasonKey(outcome, won)],
@@ -2340,7 +3547,10 @@ class GameScreen(
                 game.showMenu()
             }
             // Рука больше не нужна — уходит со стола, освобождая место блокноту.
-            for (card in handActors) card.addAction(Actions.fadeOut(0.3f))
+            // Рука уезжает вниз за край стола по одной карте, а не тает (R0-10).
+            handActors.forEachIndexed { i, card ->
+                card.addAction(Actions.delay(i * 0.04f, Actions.moveBy(0f, -TableSpace.HEIGHT, 0.4f, Interpolation.pow2In)))
+            }
             dialogGroup.addActor(pad)
             return
         }
@@ -2552,6 +3762,9 @@ class GameScreen(
      *
      * Рука ИИ не разложена по карте на карту, поэтому для неё показывать нечего.
      */
+    private fun handSourceRect(side: Side, index: Int): Rectangle =
+        handCard(side, index)?.let { Rectangle(it.x, it.y, it.width, it.height) } ?: handTarget(side)
+
     private fun handCard(side: Side, index: Int): CardActor? =
         if (side == Side.AI) null else handActors.getOrNull(index)?.takeIf { it.isVisible }
 
@@ -2605,7 +3818,7 @@ class GameScreen(
          * карта ложится ровно в свой контур.
          */
         private fun drawClubTable(batch: Batch) {
-            assets.background("bg_table_landscape")?.let {
+            assets.background(painter.space.plate.texture)?.let {
                 batch.setColor(Color.WHITE)
                 batch.drawCover(it, layout.worldWidth, layout.worldHeight)
             }
@@ -2896,6 +4109,13 @@ class GameScreen(
         const val WORLD_HEIGHT = 720f
         const val AI_THINK_TIME = 0.65f
 
+        /** Сколько баннер хода держит очередь событий после переезда маркера (добор идёт под ним). */
+        const val TURN_BANNER_LEAD = 0.5f
+
+        /** Раздумье над выбором: шаг «взгляда» по целям и цвет кольца (тёплый, не красный: ещё не удар). */
+        const val INTENT_STEP = 0.32f
+        val INTENT = Color(1f, 0.9f, 0.72f, 0.55f)
+
         /** Паузы между событиями, в секундах до умножения на настройку скорости. */
         const val BEAT_SHORT = 0.12f
         const val BEAT_PLAY = 0.22f
@@ -2919,10 +4139,47 @@ class GameScreen(
         /** Во сколько раз медленнее идут анимации на столе клуба. */
         const val CLUB_TEMPO = 1.7f
 
+        /** Цвета языка удара (словарь 04 §1): красный прицел, холод, ореолы сторон, знак кражи. */
+        val AIM_RED = Color(0.93f, 0.2f, 0.16f, 1f)
+        val ICE_FLASH = Color(0.7f, 0.88f, 1f, 1f)
+        val COLD_HALO = Color(0.55f, 0.8f, 1f, 0.85f)
+        val WARM_HALO = Color(1f, 0.62f, 0.45f, 0.85f)
+        val STEAL_MARK = Color(1f, 0.85f, 0.5f, 1f)
+
+        /** Чернила знака «запрещено»: красный словаря 04 §1 — запрет. */
+        /** Горение карты (§7): тёплый накал, потом уголь. */
+        /** Тёплый засвет начала хода игрока. */
+        val TURN_GLOW = Color(1f, 0.93f, 0.75f, 0.55f)
+
+        /** Подъём карты в слоте показа над столом: тень отходит. */
+        const val SHOW_LIFT = 36f
+        const val FIZZLE_LIFT = 90f
+        const val AI_DROP = 130f
+        const val HAND_DIM = 0.66f
+        const val HAND_RAISE = 15f
+        val FIZZLE_SMOKE = Color(0.86f, 0.84f, 0.8f, 0.95f)
+        val BURN_HOT = Color(1f, 0.72f, 0.42f, 1f)
+        val BURN_CHAR = Color(0.3f, 0.22f, 0.18f, 1f)
+
+        /** Амплитуда направленного толчка L2, единицы мира (04 §5: 3–4 px при 720p, у нас мир крупнее). */
+        const val SHOVE_L2 = 6f
+
+        /** Финал L4: пауза-предвкушение, шаг волны букв, высота прыжка, толчок, хвост до блокнота. */
+        const val FINALE_PAUSE = 0.7f
+
+        /** Перестройка руки (R0-03) и переворот розданных карт (R0-04), секунды до темпа. */
+        const val HAND_RELAYOUT = 0.16f
+        const val FLIP_HALF = 0.06f
+        const val FLIP_STEP = 0.06f
+        const val FINALE_STEP = 0.16f
+        const val FINALE_HOP = 60f
+        const val FINALE_SHOVE = 11f
+        const val FINALE_TAIL = 0.5f
+
         val FIXED_STEP = System.getProperty("first.fixedstep") != null
 
         /** Сколько секунд виден финальный стол перед блокнотом итога. */
-        const val RESULT_DELAY = 1.5f
+        const val RESULT_DELAY = 0.9f
 
         /** Насколько приподнимается карта, которую можно выбрать (единицы мира). */
         const val OFFER_LIFT = 20f

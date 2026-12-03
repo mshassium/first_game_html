@@ -95,16 +95,28 @@ class Dragon(
         return Interpolation.sine.apply(if (k < 0.3f) k / 0.3f else 1f - (k - 0.3f) / 0.7f)
     }
 
-    private val mesh = SpriteMesh(PLATE_X, PLATE_Y, PLATE_H, ASPECT)
+    /** Сетка спрайта на текущей картине: на портретной дракончик стоит в другом месте. */
+    private var meshPlate: ClubPlate? = null
+    private var mesh = SpriteMesh(ClubPlate.LANDSCAPE.dragonX, ClubPlate.LANDSCAPE.dragonY, ClubPlate.LANDSCAPE.dragonH, ASPECT)
+
+    private fun meshFor(plate: ClubPlate): SpriteMesh {
+        if (meshPlate !== plate) {
+            mesh = SpriteMesh(plate.dragonX, plate.dragonY, plate.dragonH, ASPECT)
+            meshPlate = plate
+        }
+        return mesh
+    }
     private val deformer: (Float, Float, Vector2) -> Unit = ::deform
 
     override fun draw(batch: Batch, parentAlpha: Float) {
         val space = spaceProvider() ?: return
         val region = body ?: return
+        val plate = space.plate
+        meshFor(plate)
         val alpha = color.a * parentAlpha
 
         // Тень основания на столе: при подскоке светлеет и расплывается.
-        val shadowAt = space.plateToWorld(PLATE_X + mesh.plateW * 0.42f, PLATE_Y - 6f)
+        val shadowAt = space.plateToWorld(plate.dragonX + mesh.plateW * 0.42f, plate.dragonY - 6f)
         val sw = mesh.plateW * 0.95f * space.plateUnit
         tint.set(0f, 0f, 0f, alpha * 0.42f)
         batch.color = tint
@@ -143,10 +155,6 @@ class Dragon(
     }
 
     private companion object {
-        /** Где стоит фигурка на картине M14 (пиксели плиты): левый край и низ основания, размер. */
-        const val PLATE_X = 1398f
-        const val PLATE_Y = 608f
-        const val PLATE_H = 222f
         const val ASPECT = 627f / 760f
 
         /** Опорные точки деформации, доли спрайта. */

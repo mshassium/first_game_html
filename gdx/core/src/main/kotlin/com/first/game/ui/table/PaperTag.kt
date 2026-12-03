@@ -19,6 +19,8 @@ class PaperTag(
     private val text: String,
     private val boardX: Float,
     private val boardY: Float,
+    /** Множитель размера: знаки результата крупнее подписи выбора, их читают на ходу. */
+    private val size: Float = 1f,
 ) : Actor() {
 
     private val glyphs = GlyphLayout()
@@ -47,7 +49,11 @@ class PaperTag(
         val space = painter.space
         space.toWorld(boardX, boardY, point)
 
-        val textHeight = 24f * space.scaleAt(boardX, boardY) / 0.84f
+        // В портрете мир тот же по ширине, но экран уже: без поправки почерк
+        // выходил меньше 16 px на телефоне (судья, R0-02).
+        val portraitBoost = if (space.plate.portrait) 1.3f else 1f
+        // scaleX — поп-перелёт бирки (появление с перелётом, а не проявление альфой).
+        val textHeight = 24f * space.scaleAt(boardX, boardY) / 0.84f * portraitBoost * size * scaleX
         font.data.setScale(textHeight / font.capHeight)
         // Цвет — до разметки: GlyphLayout запоминает его при setText.
         font.color = tint.set(Notepad.INK.r, Notepad.INK.g, Notepad.INK.b, parentAlpha * color.a)

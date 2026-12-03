@@ -18,14 +18,21 @@ import com.badlogic.gdx.math.Vector2
  * Картина рисуется «cover» — по большей стороне экрана с обрезкой краёв, — и
  * пересчёт из пикселей картины в мир повторяет [com.first.game.ui.drawCover].
  */
-class TableSpace(val worldWidth: Float, val worldHeight: Float) {
+class TableSpace(
+    val worldWidth: Float,
+    val worldHeight: Float,
+    /** Какая картина под столом: альбомная или портретная ([ClubPlate]). */
+    val plate: ClubPlate = ClubPlate.LANDSCAPE,
+) {
 
-    private val plateScale = maxOf(worldWidth / PLATE_WIDTH, worldHeight / PLATE_HEIGHT)
-    private val plateX = (worldWidth - PLATE_WIDTH * plateScale) / 2f
-    private val plateY = (worldHeight - PLATE_HEIGHT * plateScale) / 2f
+    private val plateWidth = plate.width
+    private val plateHeight = plate.height
+    private val plateScale = maxOf(worldWidth / plateWidth, worldHeight / plateHeight)
+    private val plateX = (worldWidth - plateWidth * plateScale) / 2f
+    private val plateY = (worldHeight - plateHeight * plateScale) / 2f
 
     /** Гомография «доли коврика (u, v) → пиксели картины», v растёт вниз, как на картине. */
-    private val homography = Homography.unitSquareTo(MAT_QUAD)
+    private val homography = Homography.unitSquareTo(plate.matQuad)
 
     /** Линейное продолжение проекции в точке, где начинается фронтальная рука. */
     private val frontOrigin = Vector2()
@@ -65,7 +72,7 @@ class TableSpace(val worldWidth: Float, val worldHeight: Float) {
      */
     fun toBoard(worldX: Float, worldY: Float, out: Vector2 = Vector2()): Vector2 {
         val px = (worldX - plateX) / plateScale
-        val py = PLATE_HEIGHT - (worldY - plateY) / plateScale
+        val py = plateHeight - (worldY - plateY) / plateScale
         val uv = homography.inverse(px, py)
         var x = uv.x * WIDTH
         var y = (1f - uv.y) * HEIGHT
@@ -100,7 +107,7 @@ class TableSpace(val worldWidth: Float, val worldHeight: Float) {
 
     /** Пиксель картины → мир: для предметов, нарисованных прямо на картине (колоды, лампы, кружка). */
     fun plateToWorld(px: Float, py: Float, out: Vector2 = Vector2()): Vector2 =
-        out.set(plateX + px * plateScale, plateY + (PLATE_HEIGHT - py) * plateScale)
+        out.set(plateX + px * plateScale, plateY + (plateHeight - py) * plateScale)
 
     /** Сколько единиц мира в пикселе картины. */
     val plateUnit: Float get() = plateScale
@@ -118,13 +125,6 @@ class TableSpace(val worldWidth: Float, val worldHeight: Float) {
     }
 
     companion object {
-        /** Размер картины-плиты, по которой измерены углы коврика. */
-        const val PLATE_WIDTH = 1536f
-        const val PLATE_HEIGHT = 864f
-
-        /** Углы коврика на картине M13: левый верхний, правый верхний, правый нижний, левый нижний. */
-        val MAT_QUAD = floatArrayOf(348f, 233f, 1179f, 219f, 1303f, 599f, 297f, 630f)
-
         /**
          * Размер коврика в единицах доски. Высота подобрана так, чтобы слот E8
          * (0.105 × 0.355 доли коврика) имел пропорции нарисованной карты — тогда

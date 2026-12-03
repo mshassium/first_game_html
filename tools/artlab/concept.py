@@ -61,7 +61,7 @@ def parse_prompts(path: pathlib.Path) -> list[dict]:
 
 
 def render(task: dict, model: str, aspect: str, resolution: str, out: pathlib.Path,
-           key: str, index: int) -> dict:
+           key: str, index: int, ref_max: int = 1024) -> dict:
     payload: dict = {
         "model": model,
         "prompt": task["prompt"],
@@ -72,7 +72,7 @@ def render(task: dict, model: str, aspect: str, resolution: str, out: pathlib.Pa
     }
     if task["refs"]:
         payload["input_references"] = [
-            {"type": "image_url", "image_url": {"url": artgen.data_url(artgen.resolve_ref(r), 1024)}}
+            {"type": "image_url", "image_url": {"url": artgen.data_url(artgen.resolve_ref(r), ref_max)}}
             for r in task["refs"]
         ]
     slug = model.split("/")[-1]
@@ -108,6 +108,8 @@ def main() -> None:
     parser.add_argument("--aspect", default="16:9")
     parser.add_argument("--resolution", default="2K")
     parser.add_argument("--n", type=int, default=1, help="сколько вариантов на промпт")
+    parser.add_argument("--ref-max", type=int, default=1024,
+                        help="длинная сторона референса; для правки картины по образцу — 2048 и больше")
     parser.add_argument("--start", type=int, default=1, help="с какого номера нумеровать файлы")
     args = parser.parse_args()
 
@@ -126,7 +128,7 @@ def main() -> None:
     total = 0.0
     for task in tasks:
         for i in range(args.start, args.start + args.n):
-            record = render(task, args.model, args.aspect, args.resolution, out, key, i)
+            record = render(task, args.model, args.aspect, args.resolution, out, key, i, args.ref_max)
             with log.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record, ensure_ascii=False) + "\n")
             if record["ok"]:

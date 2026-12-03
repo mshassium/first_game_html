@@ -42,3 +42,10 @@ server/supabase/.temp/
 server/.env
 server/.env.local
 server/.vercel/
+
+# Кадры эталонного ролика — чужой охраняемый материал, в публичный репозиторий не кладём
+.claude/skills/visual-direction/refs/*.jpg
+
+# Кэш нативных библиотек LWJGL при запуске из gdx/assets
+gdx/assets/.lwjgl/
+__pycache__/

@@ -19,6 +19,8 @@ import com.first.game.net.Sockets
  *   -Dfirst.shots=/tmp/shots     — снять кадры в указанную папку и выйти
  *   -Dfirst.size=1280x720        — размер окна
  *   -Dfirst.frames=90,600        — на каких кадрах снимать
+ *   -Dfirst.frames=auto:240      — записать всю партию в match.mp4 для судьи (ScreenshotRunner)
+ *   -Dfirst.seed=7               — воспроизводимая партия: расклад, ходы ИИ, эффекты
  *   -Dfirst.overlay=rules        — сразу открыть оверлей меню (rules | settings)
  *   -Dfirst.speed=instant        — скорость анимаций: normal | fast | instant
  *   -Dfirst.net=duel             — сетевой прогон: партия через настоящий сервер
@@ -58,10 +60,12 @@ fun main() {
         )
     }
     val listener: ApplicationListener = if (shots != null) {
+        val framesKey = System.getProperty("first.frames")
         ScreenshotRunner(
             delegate = boot,
             outputDir = shots,
-            frames = parseFrames(System.getProperty("first.frames")),
+            frames = if (framesKey?.startsWith("auto") == true) emptyMap() else parseFrames(framesKey),
+            auto = framesKey?.takeIf { it.startsWith("auto") }?.let(::parseAuto),
         )
     } else {
         boot
@@ -82,6 +86,17 @@ private fun parseFrames(value: String?): Map<Int, String> {
     val numbers = value?.split(",")?.mapNotNull { it.trim().toIntOrNull() }
         ?: listOf(90, 260, 430, 600, 900, 1400)
     return numbers.withIndex().associate { (index, frame) -> frame to "%02d".format(index + 1) }
+}
+
+/** "auto" или "auto:240,60000" — сколько кадров писать после итога и предел кадров. */
+private fun parseAuto(value: String): ScreenshotRunner.AutoShots {
+    val n = value.substringAfter(":", "").split(",").map { it.trim().toIntOrNull() }
+    val d = ScreenshotRunner.AutoShots()
+    return ScreenshotRunner.AutoShots(
+        tail = n.getOrNull(0) ?: d.tail,
+        max = n.getOrNull(1) ?: d.max,
+        ffmpeg = System.getProperty("first.ffmpeg") ?: d.ffmpeg,
+    )
 }
 
 private fun parseSize(value: String?): Pair<Int, Int> {

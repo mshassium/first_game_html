@@ -28,8 +28,15 @@ class LiftTo(private val to: Float, duration: Float, interpolation: Interpolatio
  * Идёт параллельно с moveTo — так карта не скользит по столу, а перелетает.
  */
 class LiftArc(private val height: Float, duration: Float) : TemporalAction(duration) {
+    /** Высота на старте: поднятая карта (слот показа) опускается плавно, без скачка за кадр. */
+    private var start = 0f
+
+    override fun begin() {
+        start = (target as Liftable).lift
+    }
+
     override fun update(percent: Float) {
-        (target as Liftable).lift = MathUtils.sin(percent * MathUtils.PI) * height
+        (target as Liftable).lift = start * (1f - percent) + MathUtils.sin(percent * MathUtils.PI) * height
     }
 
     override fun end() {

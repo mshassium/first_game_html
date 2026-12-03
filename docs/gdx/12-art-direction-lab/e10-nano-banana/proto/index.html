@@ -1,0 +1,869 @@
+<title>Клуб F!RST</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=PT+Sans:wght@400;700&display=swap">
+<style>
+/* Одна сцена 1920×1072, вписанная в окно. Мир — игровой клуб; цвет только по словарю скилла visual-direction. */
+:root{
+  --ground:#120d0a; --ink:#2b2140; --paper:#f3e9d4; --paper-edge:#c9a86a;
+  --can:#7be37b; --hold:#9fdcff; --foe:#ff9a86; --aim:#d8402e; --gold:#ffcf5a;
+  --hand:'Caveat','Comic Sans MS',cursive; --ui:'PT Sans','Helvetica Neue',Arial,sans-serif;
+  color-scheme:dark;
+}
+html,body{height:100%;margin:0;background:var(--ground);overflow:hidden}
+#app{position:fixed;inset:0;overflow:hidden;background:var(--ground);touch-action:none;user-select:none;-webkit-user-select:none}
+#stage{position:absolute;left:0;top:0;width:1920px;height:1072px;transform-origin:0 0;overflow:hidden;font-family:var(--ui)}
+.layer{position:absolute;inset:0;pointer-events:none}
+img{max-width:none;-webkit-user-drag:none;user-drag:none}
+#bar[hidden],#table[hidden],#menu[hidden]{display:none}
+/* слои по 03 §2: у каждого свой уровень и свой контекст наложения */
+#world{z-index:1;isolation:isolate} #vign{z-index:2} #dim{z-index:3} #handL{z-index:4;isolation:isolate}
+#aiPreview{z-index:5} #top{z-index:6;isolation:isolate} #arrow{z-index:7} #preview{z-index:8}
+#banner{z-index:9} #picker{z-index:10} #result{z-index:11}
+/* --- меню --- */
+#menu{position:absolute;inset:0;background:#000 url(assets/menu.jpg) center/cover}
+#menu .title{position:absolute;left:470px;top:330px;width:460px;text-align:center;font-family:var(--hand);color:var(--ink);transform:rotate(-2deg)}
+#menu .title b{display:block;font-size:150px;line-height:1;font-weight:700;color:#3a2a6a}
+#menu .title span{display:block;font-size:40px;margin-top:10px;color:#5a4a3a}
+#menu ul{list-style:none;margin:0;padding:0;position:absolute;left:1010px;top:330px;width:460px}
+#menu li{font-family:var(--hand);font-size:66px;line-height:96px;color:var(--ink);cursor:pointer;position:relative;width:max-content;pointer-events:auto;transition:transform .13s ease-out}
+#menu li:hover,#menu li:focus-visible{transform:translateY(-3px);outline:none}
+#menu li svg{position:absolute;left:-6px;bottom:8px;width:calc(100% + 12px);height:18px;overflow:visible}
+#menu li path{fill:none;stroke:#b8432f;stroke-width:4;stroke-linecap:round;stroke-dasharray:420;stroke-dashoffset:420;transition:stroke-dashoffset .18s ease-out}
+#menu li:hover path,#menu li:focus-visible path{stroke-dashoffset:0}
+#menu li.off{color:#8a7f72}
+#menu .note{position:absolute;left:1010px;top:760px;font-family:var(--hand);font-size:34px;color:#9a3b2b;opacity:0;transition:opacity .2s}
+/* --- стол --- */
+#table{position:absolute;inset:0}
+#plate{position:absolute;inset:0;width:1920px;height:1072px}
+#world{position:absolute;inset:0}
+.card{position:absolute;left:0;top:0;transform-origin:50% 50%;will-change:transform}
+.card .in{position:absolute;inset:0;transform-origin:50% 50%}
+.card img{position:absolute;inset:0;width:100%;height:100%;display:block;-webkit-user-drag:none}
+.card .ghost{position:absolute;inset:0;border-radius:8%;opacity:0;background:linear-gradient(160deg,rgba(255,255,255,.97),var(--gc,#9fdcff) 85%);box-shadow:0 0 28px 6px var(--gc,#9fdcff)}
+.card.dim img{filter:brightness(.55) saturate(.6)}
+.shadow{position:absolute;left:0;top:0;border-radius:9%;background:rgba(40,22,8,.75);transform-origin:50% 50%}
+.glow-can{animation:gCan 1.5s ease-in-out infinite}
+@keyframes gCan{0%,100%{filter:drop-shadow(0 0 1.5px #1fc42a) drop-shadow(0 0 6px rgba(40,210,50,1)) drop-shadow(0 0 16px rgba(60,220,60,.75))}50%{filter:drop-shadow(0 0 1.5px #1fc42a) drop-shadow(0 0 4px rgba(40,210,50,.85)) drop-shadow(0 0 10px rgba(60,220,60,.5))}}
+.glow-hold{filter:drop-shadow(0 0 1.5px #3aa8ff) drop-shadow(0 0 7px rgba(70,170,255,1)) drop-shadow(0 0 18px rgba(110,190,255,.75))}
+.glow-aim{filter:drop-shadow(0 0 1.5px #c42a1a) drop-shadow(0 0 7px rgba(216,64,46,1)) drop-shadow(0 0 18px rgba(216,64,46,.75))}
+.token{position:absolute;left:0;top:0;transform-origin:50% 60%}
+.token img{width:100%;display:block}
+.token .lbl{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);font-family:var(--hand);font-weight:700;font-size:66px;color:#fff;text-shadow:0 2px 0 #1d3550,0 0 6px #1d3550}
+.tag{position:absolute;left:0;top:0;width:140px;height:140px;margin:-70px 0 0 -70px;background:url(assets/u_tag.png) center/contain no-repeat;display:grid;place-items:center;font-family:var(--hand);font-weight:700;font-size:80px;line-height:1;filter:drop-shadow(0 4px 6px rgba(30,15,5,.5))}
+.flash{position:absolute;left:0;top:0;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,1) 0,rgba(255,226,140,.95) 22%,rgba(255,170,60,.55) 45%,rgba(255,150,40,0) 70%);pointer-events:none}
+.ring{position:absolute;left:0;top:0;border-radius:50%;border:7px solid #fff;pointer-events:none;box-shadow:0 0 16px currentColor,inset 0 0 12px currentColor}
+.turnRing{position:absolute;width:210px;height:68px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,214,110,.55),rgba(255,200,80,.15) 60%,rgba(255,200,80,0) 72%);box-shadow:0 0 0 4px rgba(255,210,100,.75),0 0 26px 8px rgba(255,200,80,.55);animation:turnP 2.4s ease-in-out infinite}
+@keyframes turnP{50%{box-shadow:0 0 0 4px rgba(255,210,100,.5),0 0 16px 4px rgba(255,200,80,.35)}}
+.slotHint{position:absolute;left:0;top:0;border-radius:9px;border:3px dashed rgba(159,220,255,.9);box-shadow:0 0 18px rgba(159,220,255,.6),inset 0 0 18px rgba(159,220,255,.35);opacity:0;transition:opacity .12s}
+.hint{position:absolute;left:0;top:0;border-radius:50%;border:5px solid #2fcf3a;box-shadow:0 0 14px rgba(40,210,50,.9),inset 0 0 14px rgba(40,210,50,.6);opacity:0;transition:opacity .1s;animation:hintP 1.2s ease-in-out infinite}
+@keyframes hintP{50%{transform:scale(1.08)}}
+#dim{position:absolute;inset:0;background:#050302;opacity:0;pointer-events:none}
+#warm{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 72% -5%,rgba(255,214,150,.22),rgba(255,214,150,0) 55%);mix-blend-mode:screen}
+#vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,rgba(0,0,0,0) 58%,rgba(20,8,0,.38) 100%)}
+#preview{position:absolute;left:0;top:0;width:300px;opacity:0;pointer-events:none;transform-origin:50% 100%;filter:drop-shadow(0 14px 22px rgba(0,0,0,.55))}
+#preview img{width:100%;display:block}
+#aiPreview{position:absolute;left:30px;top:440px;width:236px;opacity:0;transform-origin:50% 50%;filter:drop-shadow(0 12px 20px rgba(0,0,0,.55))}
+#aiPreview img{width:100%;display:block}
+/* баннер хода */
+#banner{position:absolute;left:960px;top:500px;width:0;height:0;opacity:0;pointer-events:none}
+#banner .rays{position:absolute;left:-520px;top:-520px;width:1040px;height:1040px;border-radius:50%;background:repeating-conic-gradient(from 0deg,rgba(255,222,140,.34) 0 6deg,rgba(255,222,140,0) 6deg 18deg);-webkit-mask:radial-gradient(circle,#000 18%,transparent 62%);mask:radial-gradient(circle,#000 18%,transparent 62%);animation:spin 26s linear infinite}
+#banner .bloom{position:absolute;left:-700px;top:-420px;width:1400px;height:840px;border-radius:50%;background:radial-gradient(ellipse,rgba(255,226,150,.85),rgba(255,200,90,.35) 35%,rgba(255,190,80,0) 68%);mix-blend-mode:screen}
+#banner img{position:absolute;left:-420px;top:-157px;width:840px}
+#banner .txt{position:absolute;left:-200px;top:-48px;width:400px;text-align:center;font-family:var(--hand);font-weight:700;font-size:74px;line-height:96px;color:#ffe9a8;text-shadow:0 3px 0 #4a2a10,0 0 10px rgba(80,40,10,.8)}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* выбор буквы (блокнот) */
+#picker{position:absolute;left:560px;top:250px;width:800px;height:470px;opacity:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 46px,rgba(80,120,190,.28) 46px 48px),linear-gradient(#fbf4e3,#f1e4c6);border-radius:10px;box-shadow:0 30px 60px rgba(0,0,0,.55),inset 0 0 0 2px rgba(150,110,60,.35);transform-origin:50% 100%}
+#picker h2{margin:26px 0 0;text-align:center;font-family:var(--hand);font-weight:700;font-size:58px;color:var(--ink)}
+#picker .row{display:flex;justify-content:center;gap:22px;margin-top:34px}
+#picker .row img{width:118px;cursor:pointer;pointer-events:auto;transition:transform .12s ease-out;filter:drop-shadow(0 6px 8px rgba(40,20,5,.45))}
+#picker .row img:hover{transform:translateY(-10px) rotate(-2deg);filter:drop-shadow(0 0 6px rgba(123,227,123,1)) drop-shadow(0 12px 12px rgba(40,20,5,.45))}
+/* итог */
+#result{position:absolute;left:610px;top:230px;width:700px;height:520px;opacity:0;pointer-events:none;background:repeating-linear-gradient(transparent 0 52px,rgba(80,120,190,.28) 52px 54px),linear-gradient(#fbf4e3,#f1e4c6);border-radius:10px;box-shadow:0 30px 60px rgba(0,0,0,.6);text-align:center;font-family:var(--hand);color:var(--ink)}
+#result h2{font-size:120px;margin:50px 0 0;line-height:1}
+#result p{font-size:40px;margin:18px 0 0}
+#result .btns{display:flex;justify-content:center;gap:50px;margin-top:60px}
+#result button,#bar button{font-family:var(--hand);font-weight:700;cursor:pointer;pointer-events:auto}
+#result button{font-size:54px;background:none;border:none;color:#3a2a6a;border-bottom:4px solid #b8432f;padding:0 6px}
+#result button:focus-visible,#bar button:focus-visible{outline:3px solid var(--gold);outline-offset:4px}
+/* стрелка прицела */
+.seg{position:absolute;left:0;top:0;width:26px;height:15px;margin:-7px 0 0 -13px;border-radius:3px;background:var(--aim);box-shadow:0 0 6px rgba(216,64,46,.8),inset 0 -3px 0 rgba(0,0,0,.25)}
+#reticle{position:absolute;left:0;top:0;width:110px;height:110px;margin:-55px 0 0 -55px;border-radius:50%;border:6px solid var(--aim);box-shadow:0 0 14px rgba(216,64,46,.8);opacity:0;animation:spin 4s linear infinite;background:conic-gradient(from 0deg,transparent 0 40deg,rgba(216,64,46,.0) 40deg)}
+#reticle::before,#reticle::after{content:"";position:absolute;left:50%;top:-16px;width:8px;height:22px;margin-left:-4px;background:var(--aim);border-radius:2px;box-shadow:0 120px 0 var(--aim)}
+#reticle::after{transform:rotate(90deg);transform-origin:4px 71px}
+/* панель */
+#bar{position:absolute;right:max(16px,env(safe-area-inset-right,0px));top:max(12px,env(safe-area-inset-top,0px));display:flex;gap:10px;z-index:5}
+#bar button{font-size:24px;padding:6px 16px;border-radius:6px;border:1px solid rgba(201,168,106,.7);background:rgba(243,233,212,.92);color:var(--ink);box-shadow:0 3px 8px rgba(0,0,0,.35)}
+#bar button[aria-pressed="true"]{background:#ffe08a}
+#fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){#banner .rays,#reticle,.hint{animation:none}}
+</style>
+
+<div id="app">
+ <div id="stage">
+  <div id="menu">
+   <div class="title"><b>F!RST</b><span>Собери пять букв раньше соперника</span></div>
+   <ul>
+    <li id="m-play" tabindex="0">Играть<svg viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M2 12 C 60 4, 120 16, 180 8 S 270 6, 298 11"/></svg></li>
+    <li class="off" tabindex="0" data-off>Играть по сети<svg viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M2 12 C 60 4, 120 16, 180 8 S 270 6, 298 11"/></svg></li>
+    <li class="off" tabindex="0" data-off>Правила<svg viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M2 12 C 60 4, 120 16, 180 8 S 270 6, 298 11"/></svg></li>
+    <li class="off" tabindex="0" data-off>Настройки<svg viewBox="0 0 300 18" preserveAspectRatio="none"><path d="M2 12 C 60 4, 120 16, 180 8 S 270 6, 298 11"/></svg></li>
+   </ul>
+   <div class="note" id="m-note">в прототипе — только «Играть»</div>
+  </div>
+  <div id="table" hidden>
+   <div id="world">
+    <img id="plate" src="assets/plate.jpg" alt="">
+    <div id="warm"></div>
+    <div class="layer" id="shadows"></div>
+    <div class="layer" id="hints"></div>
+    <div class="layer" id="cards"></div>
+    <canvas id="fx" width="1920" height="1072" class="layer"></canvas>
+    <div class="layer" id="tags"></div>
+   </div>
+   <div id="vign"></div>
+   <div id="dim"></div>
+   <div class="layer" id="handL"></div>
+   <div id="aiPreview"><img alt=""></div>
+   <div class="layer" id="top"></div>
+   <div class="layer" id="arrow"><div id="reticle"></div></div>
+   <div id="preview"><img alt=""></div>
+   <div id="banner"><div class="bloom"></div><div class="rays"></div><img src="assets/u_banner.png" alt=""><div class="txt">Ваш ход</div></div>
+   <div id="picker"><h2></h2><div class="row"></div></div>
+   <div id="result"><h2></h2><p></p><div class="btns"><button id="r-again">Ещё партия</button><button id="r-menu">В меню</button></div></div>
+  </div>
+  <div id="fade"></div>
+ </div>
+ <div id="bar" hidden>
+  <button id="b-speed" aria-pressed="false" title="Быстрая скорость анимаций (×0.6)">Быстрее</button>
+  <button id="b-skip" title="Доиграть текущие анимации сразу (пробел)">Пропустить</button>
+  <button id="b-menu">Меню</button>
+ </div>
+</div>
+
+<script>
+'use strict';
+const W = 1920, H = 1072;
+const $ = s => document.querySelector(s);
+const stage = $('#stage'), world = $('#world'), handL = $('#handL'), cardsL = $('#cards'), shadowsL = $('#shadows'),
+      topL = $('#top'), tagsL = $('#tags'), hintsL = $('#hints'), arrowL = $('#arrow');
+const fxc = $('#fx'), ctx = fxc.getContext('2d');
+const LETTERS = ['F', 'I', 'R', 'S', 'T'];
+const IMG = { F: 'assets/c_f.png', I: 'assets/c_i.png', R: 'assets/c_r.png', S: 'assets/c_s.png', T: 'assets/c_t.png', BACK: 'assets/c_back.png' };
+const INK = { F: '#2f7fc4', I: '#2b7d4a', R: '#b8701a', S: '#b02a2a', T: '#5b3497' };
+const RATIO = 1.535;
+
+/* ---------- геометрия стола (снята с плиты) ---------- */
+const P = {
+  deck: { ai: [1642, 452], you: [1678, 676] },
+  tray: { ai: [1758, 294], you: [1832, 650] },
+  forbid: { ai: [742, 268], you: [740, 905] },
+  trap: { ai: [1186, 268], you: [1196, 905] },
+  marker: { ai: [1330, 250], you: [1335, 900] },
+  base: { ai: [964, 246], you: [966, 948] },
+  rowY: { ai: 438, you: 636 },
+  show: [1450, 560],
+  aiHand: [560, -8],
+};
+const depth = y => 0.855 + 0.145 * Math.max(0, Math.min(1, (y - 306) / 496)); // коврик-трапеция
+const TABLE_W = 122;
+
+/* ---------- время ---------- */
+let SPEED = 1, skipping = false;
+const E = {
+  lin: t => t, p2: t => t < .5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t), p2i: t => t * t, p2o: t => 1 - (1 - t) * (1 - t),
+  p3i: t => t * t * t, sine: t => .5 - .5 * Math.cos(Math.PI * t), sineO: t => Math.sin(t * Math.PI / 2),
+  swing: t => { const s = 2; t -= 1; return t * t * ((s + 1) * t + s) + 1; },
+};
+function tween(dur, fn, ease = E.p2) {
+  const d = dur * SPEED;
+  return new Promise(res => {
+    if (skipping || d <= 0) { fn(ease(1), 1); res(); return; }
+    const t0 = performance.now();
+    const step = now => {
+      let t = Math.min(1, (now - t0) / (d * 1000));
+      if (skipping) t = 1;
+      fn(ease(t), t);
+      if (t < 1) requestAnimationFrame(step); else res();
+    };
+    requestAnimationFrame(step);
+  });
+}
+const wait = s => tween(s, () => {});
+const all = (...p) => Promise.all(p);
+const rand = a => a[Math.floor(Math.random() * a.length)];
+const lerp = (a, b, t) => a + (b - a) * t;
+
+/* ---------- вписывание сцены ---------- */
+let SCALE = 1;
+function fit() {
+  SCALE = Math.min(innerWidth / W, innerHeight / H);
+  stage.style.transform = `translate(${(innerWidth - W * SCALE) / 2}px,${(innerHeight - H * SCALE) / 2}px) scale(${SCALE})`;
+}
+addEventListener('resize', fit); fit();
+function toStage(e) { const r = stage.getBoundingClientRect(); return [(e.clientX - r.left) / SCALE, (e.clientY - r.top) / SCALE]; }
+
+/* ---------- сущности ---------- */
+class Card {
+  constructor(L, { back = false, layer = cardsL, w = TABLE_W, x = 0, y = 0 } = {}) {
+    Object.assign(this, { L, x, y, w, rot: 0, s: 1, sx: 1, sy: 1, h: 0, flip: back ? 180 : 0, shadow: true });
+    this.el = document.createElement('div'); this.el.className = 'card';
+    this.el.innerHTML = `<div class="in"><img class="f" src="${IMG[L] || IMG.BACK}" alt="${L || ''}"><img class="b" src="${IMG.BACK}" alt=""><div class="ghost"></div></div>`;
+    this.inner = this.el.firstChild; this.face = this.inner.children[0]; this.backImg = this.inner.children[1]; this.gh = this.inner.children[2];
+    this.sh = document.createElement('div'); this.sh.className = 'shadow'; shadowsL.appendChild(this.sh);
+    layer.appendChild(this.el); this.render();
+  }
+  to(layer) { layer.appendChild(this.el); }
+  render() {
+    const w = this.w, h = w * RATIO, s = this.s;
+    const e = this.el.style; e.width = w + 'px'; e.height = h + 'px';
+    e.transform = `translate(${this.x - w / 2}px,${this.y - h / 2}px) rotate(${this.rot}deg) scale(${s * this.sx},${s * this.sy})`;
+    const a = ((this.flip % 360) + 360) % 360, c = Math.abs(Math.cos(a * Math.PI / 180));
+    const showBack = a > 90 && a < 270;
+    this.face.style.visibility = showBack ? 'hidden' : 'visible'; this.backImg.style.visibility = showBack ? 'visible' : 'hidden';
+    this.inner.style.transform = `scaleX(${Math.max(.02, c)})`;
+    const sh = this.sh.style;
+    if (!this.shadow || this.el.parentNode !== cardsL && this.el.parentNode !== topL) { sh.opacity = 0; return; }
+    const hh = this.h, sw = w * s, shh = h * s;
+    sh.width = sw + 'px'; sh.height = shh + 'px';
+    sh.transform = `translate(${this.x - sw / 2 - 5 - hh * .38}px,${this.y - shh / 2 + 8 + hh * .55}px) rotate(${this.rot}deg) scale(${1 + hh * .0012})`;
+    sh.filter = `blur(${2.5 + hh * .13}px)`; sh.opacity = Math.max(.14, .62 - hh * .0022);
+  }
+  ghost(a, col) { if (col) this.gh.style.setProperty('--gc', col); this.gh.style.opacity = a; }
+  glow(kind) { this.el.classList.remove('glow-can', 'glow-hold', 'glow-aim'); if (kind) this.el.classList.add('glow-' + kind); }
+  remove() { this.el.remove(); this.sh.remove(); }
+}
+class Token {
+  constructor(src, w, x, y, layer = cardsL) {
+    Object.assign(this, { x, y, w, h: 0, s: 1, sx: 1, sy: 1, a: 1, rot: 0 });
+    this.el = document.createElement('div'); this.el.className = 'token';
+    this.el.innerHTML = `<img src="assets/${src}.png" alt="">`; this.img = this.el.firstChild;
+    this.sh = document.createElement('div'); this.sh.className = 'shadow'; this.sh.style.borderRadius = '50%'; shadowsL.appendChild(this.sh);
+    layer.appendChild(this.el); this.render();
+  }
+  set(src) { this.img.src = `assets/${src}.png`; }
+  label(t) { let l = this.el.querySelector('.lbl'); if (!l) { l = document.createElement('div'); l.className = 'lbl'; this.el.appendChild(l); } l.textContent = t; }
+  render() {
+    const e = this.el.style; e.width = this.w + 'px'; e.opacity = this.a;
+    e.transform = `translate(${this.x - this.w / 2}px,${this.y - this.w * .6 - this.h}px) rotate(${this.rot}deg) scale(${this.s * this.sx},${this.s * this.sy})`;
+    const sh = this.sh.style, sw = this.w * .8;
+    sh.width = sw + 'px'; sh.height = sw * .42 + 'px';
+    sh.transform = `translate(${this.x - sw / 2 - 4 - this.h * .3}px,${this.y - sw * .1 + this.h * .25}px)`;
+    sh.filter = `blur(${4 + this.h * .1}px)`; sh.opacity = this.a * Math.max(.15, .55 - this.h * .002);
+  }
+  remove() { this.el.remove(); this.sh.remove(); }
+}
+
+/* ---------- частицы ---------- */
+const parts = [];
+function sparks(x, y, n, col, { spread = 1, up = 1, speed = 1 } = {}) {
+  for (let i = 0; i < n; i++) parts.push({ k: 'spark', x, y, vx: (Math.random() - .5) * 320 * spread * speed, vy: -(60 + Math.random() * 300) * up * speed, g: 520, t: 0, life: .35 + Math.random() * .3, r: 2 + Math.random() * 2.6, col });
+}
+function dust(x, y, w, h, n, col = '150,112,70') {
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * Math.PI * 2, px = x + Math.cos(a) * w / 2, py = y + Math.sin(a) * h / 2;
+    parts.push({ k: 'dust', x: px, y: py, vx: Math.cos(a) * (30 + Math.random() * 50), vy: Math.sin(a) * (20 + Math.random() * 30) - 10, g: -18, t: 0, life: .45 + Math.random() * .25, r: 7 + Math.random() * 9, col });
+  }
+}
+function confetti(n) {
+  const cols = ['#e84b4b', '#4ba3e8', '#f2c14e', '#5cc46a', '#9b6ae0', '#f6efe0'];
+  for (let i = 0; i < n; i++) parts.push({ k: 'conf', x: 400 + Math.random() * 1120, y: -30 - Math.random() * 200, vx: (Math.random() - .5) * 120, vy: 120 + Math.random() * 160, g: 60, t: 0, life: 2.6 + Math.random(), r: 7 + Math.random() * 6, rot: Math.random() * 6, vr: (Math.random() - .5) * 10, col: rand(cols) });
+}
+const motes = Array.from({ length: 40 }, () => ({ x: 1000 + Math.random() * 900, y: Math.random() * 700, r: 1 + Math.random() * 2.2, p: Math.random() * 6, v: 6 + Math.random() * 10 }));
+
+/* ---------- тряска ---------- */
+let shk = null;
+function shake(A, dur = .15, tilt = 0, dir = [0, 1]) { if (SPEED === 0 || skipping) return; shk = { A, dur: dur * SPEED, tilt, dir, t0: performance.now() }; }
+
+let last = performance.now();
+function frame(now) {
+  const dt = Math.min(.05, (now - last) / 1000); last = now;
+  ctx.clearRect(0, 0, W, H);
+  // пылинки в солнечном свете
+  for (const m of motes) {
+    m.y -= m.v * dt; m.p += dt * .7; if (m.y < -10) { m.y = 720; m.x = 1000 + Math.random() * 900; }
+    ctx.globalAlpha = .25 + .2 * Math.sin(m.p); ctx.fillStyle = '#fff3d6';
+    ctx.beginPath(); ctx.arc(m.x + Math.sin(m.p) * 8, m.y, m.r, 0, 7); ctx.fill();
+  }
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]; p.t += dt; if (p.t >= p.life) { parts.splice(i, 1); continue; }
+    p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; const k = 1 - p.t / p.life;
+    if (p.k === 'spark') {
+      // искра читается и на светлом коврике: цветной ореол + белое ядро, обычное смешение
+      ctx.globalAlpha = k;
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r * 3.2);
+      g.addColorStop(0, '#fff'); g.addColorStop(.3, p.col); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.2, 0, 7); ctx.fill();
+    } else if (p.k === 'dust') {
+      ctx.globalAlpha = .42 * k; ctx.fillStyle = `rgb(${p.col})`; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * (1.6 - k * .6), 0, 7); ctx.fill();
+    } else {
+      p.rot += p.vr * dt; ctx.globalAlpha = Math.min(1, k * 3); ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+      ctx.scale(1, Math.abs(Math.cos(p.rot * 1.3))); ctx.fillStyle = p.col; ctx.fillRect(-p.r / 2, -p.r * .35, p.r, p.r * .7); ctx.restore();
+    }
+  }
+  ctx.globalAlpha = 1;
+  // тепло ламп «дышит»
+  $('#warm').style.opacity = .85 + .15 * Math.sin(now / 1400);
+  // тряска: направленный толчок с затуханием, не шум
+  let ox = 0, oy = 0, rz = 0;
+  if (shk) {
+    const t = (now - shk.t0) / 1000;
+    if (t > shk.dur * 2.2) shk = null; else {
+      const env = Math.exp(-t / (shk.dur * .45)), osc = Math.cos(2 * Math.PI * 18 * t);
+      ox = shk.dir[0] * shk.A * env * osc; oy = shk.dir[1] * shk.A * env * osc; rz = shk.tilt * env * osc;
+    }
+  }
+  world.style.transform = ox || oy || rz ? `translate(${ox}px,${oy}px) rotate(${rz}deg)` : '';
+  handL.style.transform = ox || oy ? `translate(${ox * .3}px,${oy * .3}px)` : '';
+  updateArrow(now);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* ---------- мелкие эффекты ---------- */
+function flash(x, y, size, dur = .3, layer = tagsL) {
+  const f = document.createElement('div'); f.className = 'flash'; layer.appendChild(f);
+  return tween(dur, (e) => {
+    const s = size * (.5 + e * 1.1); f.style.width = f.style.height = s + 'px';
+    f.style.transform = `translate(${x - s / 2}px,${y - s / 2}px)`; f.style.opacity = 1 - e;
+  }, E.p2o).then(() => f.remove());
+}
+function ring(x, y, size, col = '#fff', dur = .35) {
+  const r = document.createElement('div'); r.className = 'ring'; r.style.borderColor = col; r.style.color = col; tagsL.appendChild(r);
+  return tween(dur, e => { const s = size * (.4 + e); r.style.width = r.style.height = s + 'px'; r.style.transform = `translate(${x - s / 2}px,${y - s / 2}px)`; r.style.opacity = 1 - e; }, E.p2o).then(() => r.remove());
+}
+/* знак результата: поп, держится, переживает объект; не блокирует очередь */
+function tag(x, y, text, col, hold = 1.6) {
+  const t = document.createElement('div'); t.className = 'tag'; t.textContent = text; t.style.color = col; tagsL.appendChild(t);
+  const put = (s, a) => { t.style.transform = `translate(${x}px,${y}px) scale(${s})`; t.style.opacity = a; };
+  put(.3, 0);
+  const p = tween(.12, e => put(.3 + e * .7, 1), E.swing);
+  p.then(() => wait(hold)).then(() => tween(.4, e => put(1 - e * .15, 1 - e), E.p2i)).then(() => t.remove());
+  return p;
+}
+function moveTo(o, x, y, dur, ease = E.p2, opt = {}) {
+  const st = { x: o.x, y: o.y, rot: o.rot, s: o.s, h: o.h, w: o.w, flip: o.flip };
+  return tween(dur, (e, t) => {
+    o.x = lerp(st.x, x, e); o.y = lerp(st.y, y, e) - (opt.arc || 0) * Math.sin(Math.PI * e);
+    for (const k of ['rot', 's', 'h', 'w', 'flip']) if (opt[k] != null) o[k] = lerp(st[k], opt[k], opt.flipEase && k === 'flip' ? opt.flipEase(t) : e);
+    if (opt.arc && opt.h == null) o.h = st.h + opt.arc * .7 * Math.sin(Math.PI * e);
+    o.render();
+  }, ease);
+}
+function squash(o, k = .06, dur = .1) { return tween(dur, (e, t) => { const q = Math.sin(Math.PI * t) * k; o.sx = 1 + q; o.sy = 1 - q; o.render(); }, E.lin); }
+
+/* ---------- состояние партии ---------- */
+let G, inputOn = false, dragging = null, hoverCard = null, aimResolve = null, aimFrom = null, aimTargets = [];
+const other = s => s === 'you' ? 'ai' : 'you';
+function newDeck() { const d = []; for (const L of LETTERS) for (let i = 0; i < 10; i++) d.push(L); for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; } return d; }
+function resetTable() {
+  for (const el of [cardsL, shadowsL, handL, topL, tagsL, hintsL]) el.innerHTML = '';
+  parts.length = 0;
+  G = {
+    you: { deck: newDeck(), hand: [], space: [], discard: [] }, ai: { deck: newDeck(), hand: [], space: [], discard: [] },
+    forbid: { you: null, ai: null }, lock: { you: null, ai: null }, trap: { you: 0, ai: 0 }, trapTok: { you: null, ai: null },
+    marker: null, firstTurn: true, over: false,
+  };
+  // колоды — стопки рубашек на плите уже нарисованы; добавим верхние карты для «сжатия»
+  G.deckTop = { ai: mkDeckTop('ai'), you: mkDeckTop('you') };
+  G.marker = new Token('t_marker', 118, P.marker.you[0], P.marker.you[1]);
+  G.turnRing = mkTurnRing();
+}
+function mkTurnRing() {
+  const r = document.createElement('div'); r.className = 'turnRing'; shadowsL.appendChild(r); r.style.opacity = 0; return r;
+}
+function placeTurnRing(side) {
+  const r = G.turnRing, [x, y] = P.base[side];
+  r.style.left = (x - 105) + 'px'; r.style.top = (y - 34) + 'px';
+  return tween(.35, e => r.style.opacity = e, E.sine);
+}
+function mkDeckTop(side) { const c = new Card('BACK', { back: true, w: 92, x: P.deck[side][0], y: P.deck[side][1] - 6 }); c.shadow = false; c.render(); c.el.style.opacity = 0; return c; }
+async function deckSquash(side, k = .96) { const c = G.deckTop[side]; c.el.style.opacity = 1; await tween(.15, (e, t) => { c.s = 1 - (1 - k) * Math.sin(Math.PI * t); c.render(); }); c.el.style.opacity = 0; }
+
+/* раскладки */
+function rowPos(side, i, n) {
+  const gap = Math.min(142, 1120 / Math.max(1, n)); const y = P.rowY[side];
+  return [960 + (i - (n - 1) / 2) * gap * depth(y), y];
+}
+function layoutRow(side, dur = .3, n = null) {
+  const sp = G[side].space, N = n ?? sp.length;
+  return all(...sp.map((c, i) => { const [x, y] = rowPos(side, i, N); return moveTo(c, x, y, dur, E.p2o, { w: TABLE_W * depth(y), rot: 0 }); }));
+}
+const HAND_W = 132;
+function handPos(i, n, hi = -1) {
+  const gap = Math.min(112, 640 / Math.max(1, n)); let x = 960 + (i - (n - 1) / 2) * gap;
+  if (hi >= 0 && i !== hi) x += (i < hi ? -1 : 1) * 26;
+  const o = i - (n - 1) / 2; return [x, 1016 + o * o * 3 - (inputOn ? 18 : 0), o * 3];
+}
+function layoutHand(dur = .25, hi = -1) {
+  const hd = G.you.hand;
+  return all(...hd.map((c, i) => { if (c === dragging) return null; const [x, y, r] = handPos(i, hd.length, hi); c.el.style.zIndex = 10 + i; return moveTo(c, x, y, dur, E.p2o, { rot: r, w: HAND_W, s: 1, h: 0 }); }));
+}
+function aiHandPos(i, n) { const o = i - (n - 1) / 2; return [P.aiHand[0] + o * 46, P.aiHand[1] + o * o * 2, 180 - o * 4]; }
+function layoutAI(dur = .25) { const hd = G.ai.hand; return all(...hd.map((c, i) => { const [x, y, r] = aiHandPos(i, hd.length); return moveTo(c, x, y, dur, E.p2o, { rot: r, w: 82 }); })); }
+function trayPos(side, k) { const [x, y] = P.tray[side]; return [x + (k % 3 - 1) * 6, y - Math.min(k, 8) * 2.5]; }
+
+/* ---------- добор ---------- */
+async function drawYou(show = true) {
+  const pl = G.you; if (!pl.deck.length) return null;
+  const L = pl.deck.pop(); const [dx, dy] = P.deck.you;
+  const c = new Card(L, { back: true, layer: topL, w: 92, x: dx, y: dy - 6 }); c.rot = -6; c.render();
+  deckSquash('you');
+  if (show) {
+    await moveTo(c, P.show[0], P.show[1] + 14, .3, E.p2o, { arc: 50, w: 230, rot: -15, flip: 0, flipEase: t => Math.min(1, Math.max(0, (t - .2) / .5)) });
+    await moveTo(c, P.show[0], P.show[1], .25, E.p2o, { rot: 0 });
+    sparks(P.show[0], P.show[1] - 150, 6, '#ffe7a0', { spread: .6, up: .5 });
+    await wait(1.2);
+  } else {
+    await moveTo(c, c.x - 120, c.y + 80, .2, E.p2o, { flip: 0, w: 160 });
+  }
+  c.to(handL); pl.hand.push(c); c.shadow = false; c.render();
+  await layoutHand(.22);
+  await burnOverflow('you');
+  return c;
+}
+async function drawAI() {
+  const pl = G.ai; if (!pl.deck.length) return null;
+  const L = pl.deck.pop(); const [dx, dy] = P.deck.ai;
+  const c = new Card(L, { back: true, layer: topL, w: 92, x: dx, y: dy - 6 }); c.shadow = false; c.render();
+  deckSquash('ai');
+  pl.hand.push(c);
+  const [x, y, r] = aiHandPos(pl.hand.length - 1, pl.hand.length);
+  await all(moveTo(c, x, y, .9, E.p2, { arc: 70, rot: r, w: 82 }), layoutAI(.5));
+  await burnOverflow('ai');
+  return c;
+}
+async function burnOverflow(side) {
+  const hd = G[side].hand; if (hd.length <= 7) return;
+  const c = hd.pop(); c.to(topL);
+  if (side === 'you') { await moveTo(c, P.show[0], P.show[1], .3, E.p2o, { w: 230, rot: 0 }); }
+  else { await moveTo(c, P.show[0], 330, .3, E.p2o, { w: 200, rot: 0, flip: 0 }); }
+  await wait(.6); c.el.classList.add('dim');
+  await toTray(side, c);
+  tag(P.tray[side][0] - 60, P.tray[side][1] - 40, '✗', '#7a2a1a');
+  side === 'you' ? await layoutHand() : await layoutAI();
+}
+async function toTray(side, c) {
+  c.to(cardsL); c.shadow = true;
+  const k = G[side].discard.length, [x, y] = trayPos(side, k);
+  await moveTo(c, x, y, .4, E.p2i, { arc: 40, w: 66, rot: (Math.random() - .5) * 24, flip: 0, h: 0, s: 1 });
+  dust(x, y + 20, 60, 30, 5); G[side].discard.push(c); c.el.style.zIndex = 1 + k;
+}
+
+/* ---------- ход ---------- */
+async function setTurnMarker(side) {
+  const m = G.marker, [x, y] = P.marker[side];
+  if (G.turnSide !== side) { G.turnSide = side; await tween(.2, e => G.turnRing.style.opacity = 1 - e); placeTurnRing(side); const [bx, by] = P.base[side]; flash(bx, by - 10, 260, .3); }
+  if (Math.hypot(m.x - x, m.y - y) < 5) return;
+  await moveTo(m, x, y, .5, E.sineO, { arc: 60 });
+  dust(x, y, 70, 30, 8); shake(1.5, .12);
+}
+async function banner() {
+  const b = $('#banner'), img = b.querySelector('img'), txt = b.querySelector('.txt'), bloom = b.querySelector('.bloom'), rays = b.querySelector('.rays');
+  const put = (s, a, ga) => { img.style.transform = txt.style.transform = `scale(${s})`; b.style.opacity = a; bloom.style.opacity = ga; rays.style.opacity = ga; };
+  put(.4, 0, 0);
+  sparks(960, 470, 22, '#ffd36a', { spread: 2.4, up: 1.2 });
+  await all(tween(.22, e => put(.4 + .6 * e, Math.min(1, e * 3), e), E.swing));
+  await wait(1.3);
+  await tween(.12, e => put(1 - .5 * e, 1 - e, 1 - e), E.p2i);
+  b.style.opacity = 0;
+  await wait(.3);
+}
+function setInput(on) {
+  inputOn = on; if (on) skipping = false; else if (+$('#aiPreview').style.opacity > 0 && !G.aiPreviewOn) $('#aiPreview').style.opacity = 0;
+  for (const c of G.you.hand) c.glow(on ? 'can' : null);
+  layoutHand(.2);
+}
+async function youTurn() {
+  if (G.over) return;
+  await setTurnMarker('you');
+  if (G.introDim) { G.introDim = false; tween(.35, e => $('#dim').style.opacity = .55 * (1 - e)); }
+  await banner();
+  if (!G.firstTurn) await drawYou(true); else G.firstTurn = false;
+  if (G.trap.you) await trapFires('you');
+  if (!G.you.hand.length) { await wait(.6); return aiTurn(); }
+  setInput(true);
+}
+async function aiTurn() {
+  if (G.over) return;
+  setInput(false); await setTurnMarker('ai');
+  await wait(.8);
+  await drawAI();
+  if (G.trap.ai) await trapFires('ai');
+  await wait(.6);
+  if (!G.ai.hand.length) return youTurn();
+  // ИИ: S, если есть что красть; иначе случайно
+  let c = (G.you.space.length && G.ai.hand.find(k => k.L === 'S')) || rand(G.ai.hand);
+  await playAI(c);
+  await wait(.6);
+  if (await checkWin('ai')) return;
+  return youTurn();
+}
+
+/* ---------- розыгрыш ---------- */
+async function landOnTable(side, c, col) {
+  // «призрак» → превращение → посадка (07 P-03 / P-04)
+  await tween(.1, e => { c.ghost(.9 * e, col); c.s = 1 + .3 * e; c.render(); });
+  await tween(.7, (e, t) => { c.ghost(.9 - .15 * Math.sin(Math.PI * t * 2), col); c.render(); }, E.lin);
+  flash(c.x, c.y, 300, .3);
+  ring(c.x, c.y, 220, col, .35);
+  await tween(.25, e => { c.ghost(.9 * (1 - e)); c.s = 1.3 - .3 * e; c.h = c.h * (1 - e); c.render(); }, E.p2i);
+  c.h = 0; c.render();
+  sparks(c.x, c.y - 30, 12, col, { spread: .9, up: 1 });
+  dust(c.x, c.y + 10, c.w * 1.2, c.w * 1.6, 10);
+  await squash(c, .06, .1);
+}
+async function playYou(c) {
+  G.you.hand.splice(G.you.hand.indexOf(c), 1);
+  setInput(false); hidePreview();
+  const sp = G.you.space, n = sp.length + 1, [x, y] = rowPos('you', sp.length, n);
+  c.to(cardsL); c.el.style.zIndex = ''; c.shadow = true; c.glow(null);
+  layoutRow('you', .2, n); layoutHand(.25);
+  await moveTo(c, x, y, .15, E.p2o, { w: TABLE_W * depth(y), rot: 0, h: 70 });
+  if (G.forbid.you && G.forbid.you.L === c.L) { await forbidFires('you', c); }
+  else {
+    await landOnTable('you', c, '#9fdcff');
+    sp.push(c); bindTableHover(c);
+    await effect('you', c);
+  }
+  if (await checkWin('you')) return;
+  await wait(.6);
+  return aiTurn();
+}
+async function playAI(c) {
+  const sp = G.ai.space, n = sp.length + 1, [x, y] = rowPos('ai', sp.length, n);
+  G.ai.hand.splice(G.ai.hand.indexOf(c), 1); layoutAI(.3);
+  showAiPreview(c.L);
+  await wait(.35);
+  c.to(cardsL); c.shadow = true; layoutRow('ai', .3, n);
+  await moveTo(c, x, y - 40, .4, E.p2, { arc: 40, rot: 0, w: TABLE_W * depth(y), h: 140, s: 1.25 });
+  // разворот лицом в «призраке» (тёплый — противник)
+  await tween(.3, e => { c.flip = 180 * (1 - e); c.ghost(.85 * Math.sin(Math.PI * e), '#ff9a86'); c.render(); });
+  if (G.forbid.ai && G.forbid.ai.L === c.L) { await forbidFires('ai', c); hideAiPreview(); return; }
+  // падение с высоты: тень сходится
+  await moveTo(c, x, y, .6, E.p2i, { h: 0, s: 1 });
+  flash(x, y, 220, .25); sparks(x, y - 20, 12, '#ff9a86'); dust(x, y + 10, c.w * 1.3, c.w * 1.6, 12);
+  await squash(c, .07, .1);
+  sp.push(c); bindTableHover(c);
+  await wait(.3);
+  await effect('ai', c);
+  hideAiPreview();
+}
+function showAiPreview(L) {
+  G.aiPreviewOn = true; const p = $('#aiPreview'); p.querySelector('img').src = IMG[L];
+  tween(.15, e => { p.style.opacity = e; p.style.transform = `scale(${.6 + .4 * e})`; }, E.swing);
+}
+function hideAiPreview() { G.aiPreviewOn = false; const p = $('#aiPreview'); tween(.15, e => { p.style.opacity = 1 - e; }, E.p2i); }
+
+/* ---------- эффекты букв ---------- */
+async function charge(c, col, dur = .5) {
+  const r = document.createElement('div'); r.className = 'ring'; r.style.borderColor = col; r.style.borderWidth = '6px'; tagsL.appendChild(r);
+  await tween(dur, (e, t) => { const s = 60 + 90 * e; r.style.width = r.style.height = s + 'px'; r.style.transform = `translate(${c.x - s / 2}px,${c.y - s / 2}px)`; r.style.opacity = .3 + .7 * Math.sin(Math.PI * t); if (Math.random() < .3) sparks(c.x, c.y, 1, col, { spread: .5, up: .4 }); }, E.lin);
+  r.remove();
+}
+async function dropToken(tok, x, y, { fromH = 140 } = {}) {
+  tok.x = x; tok.y = y; tok.h = fromH; tok.s = 1.25; tok.a = 0; tok.render();
+  await tween(.38, e => { tok.h = fromH * (1 - e); tok.s = 1.25 - .25 * e; tok.a = Math.min(1, e * 4); tok.render(); }, E.p2i);
+  dust(x, y, tok.w * 1.1, tok.w * .45, 10); shake(3, .15);
+  await squash(tok, .08, .18);
+}
+async function liftToken(tok) { await tween(.3, e => { tok.h = 120 * e; tok.rot = 15 * e; tok.a = 1 - e; tok.render(); }, E.p2o); tok.remove(); }
+async function flyToken(tok, x, y, dur = .4) {
+  await moveTo(tok, x, y, dur, E.p2i, { arc: 90 });
+  tok.h = 0; tok.render();
+}
+
+async function effect(side, c) {
+  const O = other(side);
+  if (c.L === 'F') return effF(side, c);
+  if (c.L === 'I') return effI(side, c);
+  if (c.L === 'R') return effR(side, c);
+  if (c.L === 'S') return effS(side, c);
+  if (c.L === 'T') return effT(side, c);
+}
+async function effF(side, c) {
+  const O = other(side);
+  const L = side === 'you' ? await pick('Какую букву запретить сопернику?', LETTERS) : rand(LETTERS);
+  await charge(c, '#d8402e', .5);
+  if (G.lock[O]) { liftToken(G.lock[O]); }
+  const t = new Token('t_lock', 108, c.x, c.y); t.h = 30; t.render();
+  const [x, y] = P.forbid[O];
+  await flyToken(t, x, y, .45);
+  flash(x, y - 30, 200, .2); ring(x, y - 30, 160, '#bfe6ff'); sparks(x, y - 30, 10, '#bfe6ff', { spread: 1.2 }); shake(3, .15);
+  await squash(t, .08, .15);
+  t.label(side === 'you' ? L : '?');
+  G.lock[O] = t; G.forbid[O] = { L, by: side };
+}
+async function forbidFires(side, c) {
+  // карта останавливается перед замком (стоп-кадр), замок вспыхивает, карта уходит в лоток
+  const lock = G.lock[side], [lx, ly] = P.forbid[side];
+  await moveTo(c, lx + (side === 'you' ? 0 : 0), ly + (side === 'you' ? -150 : 150), .45, E.p2o, { h: 40, s: 1, flip: 0, rot: 0 });
+  await wait(.25);
+  flash(lx, ly - 30, 240, .25); ring(lx, ly - 30, 200, '#bfe6ff'); shake(4, .15, 0, [1, 0]);
+  await all(tween(.3, (e, t) => { lock.s = 1 + .15 * Math.sin(Math.PI * t); lock.render(); }),
+            tween(.3, (e, t) => { c.rot = 5 * Math.sin(t * Math.PI * 10) * (1 - t); c.render(); }, E.lin));
+  sparks(c.x, c.y, 14, '#bfe6ff', { spread: 1.3 });
+  c.el.classList.add('dim');
+  tag(c.x + 60, c.y - 60, '✗', '#2f7fc4');
+  await wait(.3);
+  if (side === 'ai') hideAiPreview();
+  await toTray(side, c);
+  await liftToken(lock); G.lock[side] = null; G.forbid[side] = null;
+}
+async function effI(side, c) {
+  const [x, y] = P.deck[side];
+  const t = new Token('t_sprout', 100, x, y);
+  await dropToken(t, x - 10, y + 40);
+  await deckSquash(side, .94);
+  if (side === 'you') { const d = await drawYou(true); if (d) tag(d.x, d.y - 120, '+1', INK.I); }
+  else { await drawAI(); tag(P.aiHand[0], 120, '+1', INK.I); }
+  await liftToken(t);
+}
+async function effR(side, c) {
+  const [x, y] = P.tray[side];
+  const t = new Token('t_feather', 104, x, y);
+  await dropToken(t, x - 50, y + 30);
+  const dis = G[side].discard;
+  if (!dis.length) { dust(x - 50, y + 30, 90, 40, 12, '200,200,200'); tag(x - 50, y - 50, '∅', '#7a6a5a', 1); await wait(.4); return liftToken(t); }
+  let L;
+  if (side === 'you') { const uniq = [...new Set(dis.map(k => k.L))]; L = uniq.length === 1 ? uniq[0] : await pick('Какую карту вернуть из сброса?', uniq); }
+  else L = dis[dis.length - 1].L;
+  let idx = -1; for (let i = dis.length - 1; i >= 0; i--) if (dis[i].L === L) { idx = i; break; }
+  const k = dis.splice(idx, 1)[0]; k.el.classList.remove('dim'); k.to(topL); k.shadow = false;
+  if (side === 'you') {
+    await moveTo(k, P.show[0], P.show[1], .3, E.p2o, { w: 230, rot: 0, arc: 30 });
+    await wait(.8);
+    k.to(handL); G.you.hand.push(k); await layoutHand(.3);
+    tag(k.x, k.y - 120, '↩', INK.R);
+    await burnOverflow('you');
+  } else {
+    await moveTo(k, P.show[0], 300, .3, E.p2o, { w: 200, rot: 0, arc: 30 }); await wait(.6);
+    G.ai.hand.push(k); await all(moveTo(k, ...aiHandPos(G.ai.hand.length - 1, G.ai.hand.length).slice(0, 2), .3, E.p2, { flip: 180, w: 82, rot: 180 }), layoutAI(.3));
+    await burnOverflow('ai');
+  }
+  await liftToken(t);
+}
+async function effS(side, c) {
+  const O = other(side), sp = G[O].space;
+  const t = new Token('t_hand', 88, c.x, c.y + 30); t.a = 0; t.render();
+  await tween(.15, e => { t.a = e; t.s = .6 + .4 * e; t.render(); }, E.swing);
+  if (!sp.length) { dust(t.x, t.y, 70, 30, 10, '200,200,200'); tag(t.x + 60, t.y - 80, '∅', '#7a6a5a', 1); await wait(.4); return liftToken(t); }
+  let target;
+  if (side === 'you') target = await aim(c, sp);
+  else { target = sp[sp.length - 1]; await aimAuto(c, target); }
+  // подготовка → рывок → удар → след
+  await tween(.15, e => { t.h = 50 * e; t.render(); }, E.p2o);
+  await moveTo(t, target.x, target.y + 30, .15, E.p3i, { h: 50 });
+  flash(target.x, target.y, 260, .2); ring(target.x, target.y, 200, '#ff8a70'); shake(4, .15, 0, [0, side === 'you' ? -1 : 1]);
+  sparks(target.x, target.y, 14, '#ffb08a', { spread: 1.4 });
+  tag(target.x, target.y - 20, '✗', INK.S);
+  target.el.classList.add('dim');
+  await wait(.15);
+  sp.splice(sp.indexOf(target), 1);
+  const back = moveTo(t, c.x, c.y + 30, .25, E.p2o, { h: 0 });
+  await toTray(O, target);
+  await back; liftToken(t);
+  await layoutRow(O, .3);
+  // кража последней F снимает запрет, наложенный этой стороной
+  if (target.L === 'F' && !sp.some(k => k.L === 'F') && G.forbid[side] && G.forbid[side].by === O) await breakLock(side);
+}
+async function breakLock(side) {
+  const lock = G.lock[side]; if (!lock) return;
+  flash(lock.x, lock.y - 30, 180, .15); sparks(lock.x, lock.y - 30, 8, '#c9a46a', { spread: 1.5 });
+  tag(lock.x + 50, lock.y - 90, '✗', '#7a6a5a', 1);
+  await liftToken(lock); G.lock[side] = null; G.forbid[side] = null;
+}
+async function effT(side, c) {
+  const O = other(side), [x, y] = P.trap[O];
+  const t = G.trapTok[O] || new Token('t_trap_open', 116, c.x, c.y);
+  if (!G.trapTok[O]) { t.h = 30; t.render(); await flyToken(t, x, y, .45); dust(x, y, 100, 40, 10); await squash(t, .1, .15); }
+  else { await squash(t, .1, .15); }
+  G.trapTok[O] = t; G.trap[O]++; if (G.trap[O] > 1) t.label('×' + G.trap[O]);
+}
+async function trapFires(side) {
+  const t = G.trapTok[side]; const hd = G[side].hand;
+  await wait(.4);
+  t.set('t_trap_shut'); flash(t.x, t.y - 30, 230, .2); ring(t.x, t.y - 30, 190, '#c9a0ff'); shake(5, .15);
+  await tween(.3, (e, k) => { t.s = 1 + .2 * Math.sin(Math.PI * k); t.render(); });
+  if (hd.length) {
+    const c = side === 'you' ? rand(hd) : rand(hd); hd.splice(hd.indexOf(c), 1);
+    c.to(topL); c.glow(null);
+    await moveTo(c, c.x, c.y - 26 * (side === 'you' ? 1 : -1), .12, E.p2o);
+    if (side === 'you') await moveTo(c, P.show[0], P.show[1], .3, E.p2o, { w: 230, rot: 0 });
+    else await moveTo(c, P.show[0], 300, .3, E.p2o, { w: 200, rot: 0, flip: 0 });
+    await wait(.6); c.el.classList.add('dim');
+    tag(c.x, c.y - 120, '✗', INK.T);
+    await toTray(side, c);
+    side === 'you' ? layoutHand() : layoutAI();
+  }
+  await liftToken(t); G.trapTok[side] = null; G.trap[side] = 0;
+}
+
+/* ---------- прицел (S) ---------- */
+let arrowSegs = [], arrowOn = false, arrowFrom = [0, 0], arrowTo = [0, 0], arrowFixed = null;
+function updateArrow(now) {
+  const ret = $('#reticle');
+  if (!arrowOn) { for (const s of arrowSegs) s.style.opacity = 0; ret.style.opacity = 0; return; }
+  const [x0, y0] = arrowFrom, [x1, y1] = arrowFixed || arrowTo, dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), ang = Math.atan2(dy, dx);
+  const step = 34, off = (now / 1000 * 90) % step, n = Math.max(0, Math.floor((L - 40) / step));
+  while (arrowSegs.length < n) { const s = document.createElement('div'); s.className = 'seg'; arrowL.appendChild(s); arrowSegs.push(s); }
+  arrowSegs.forEach((s, i) => {
+    if (i >= n) { s.style.opacity = 0; return; }
+    const d = 20 + i * step + off; const t = d / L;
+    s.style.opacity = Math.min(1, (L - d) / 40, d / 40); s.style.transform = `translate(${x0 + dx * t}px,${y0 + dy * t}px) rotate(${ang}rad)`;
+  });
+  ret.style.opacity = arrowFixed ? 1 : .55; ret.style.left = x1 + 'px'; ret.style.top = y1 + 'px';
+}
+function aim(src, targets) {
+  $('#aiPreview').style.opacity = 0;
+  arrowFrom = [src.x, src.y]; arrowTo = [src.x, src.y - 100]; arrowOn = true; arrowFixed = null;
+  aimTargets = targets; for (const t of targets) t.glow('can');
+  return new Promise(res => { aimResolve = t => { arrowOn = false; for (const k of targets) k.glow(null); aimTargets = []; aimResolve = null; res(t); }; });
+}
+async function aimAuto(src, target) {
+  arrowFrom = [src.x, src.y]; arrowOn = true; arrowFixed = null;
+  await tween(.5, e => { arrowTo = [lerp(src.x, target.x, e), lerp(src.y, target.y, e)]; }, E.p2);
+  arrowFixed = [target.x, target.y]; target.glow('aim'); await wait(.35); target.glow(null); arrowOn = false; arrowFixed = null;
+}
+function hitTable(x, y, list) { return list.find(c => Math.abs(x - c.x) < c.w * .55 && Math.abs(y - c.y) < c.w * RATIO * .55); }
+
+/* ---------- выбор буквы (блокнот) ---------- */
+function pick(title, letters) {
+  const pk = $('#picker'); pk.querySelector('h2').textContent = title;
+  const row = pk.querySelector('.row'); row.innerHTML = '';
+  pk.style.pointerEvents = 'auto';
+  tween(.25, e => $('#dim').style.opacity = .35 * e);
+  tween(.55, e => { pk.style.opacity = Math.min(1, e * 2); pk.style.transform = `translateY(${(1 - e) * 500}px) rotate(${-12 * (1 - e)}deg)`; }, E.swing);
+  return new Promise(res => {
+    for (const L of letters) {
+      const im = document.createElement('img'); im.src = IMG[L]; im.alt = L; im.tabIndex = 0; row.appendChild(im);
+      const go = async () => {
+        pk.style.pointerEvents = 'none';
+        tween(.25, e => $('#dim').style.opacity = .35 * (1 - e));
+        await tween(.35, e => { pk.style.opacity = 1 - e; pk.style.transform = `translateY(${e * 400}px) rotate(${8 * e}deg)`; }, E.p2i);
+        res(L);
+      };
+      im.addEventListener('click', go); im.addEventListener('keydown', ev => { if (ev.key === 'Enter') go(); });
+    }
+  });
+}
+
+/* ---------- победа ---------- */
+function winner(side) { const ls = G[side].space.map(c => c.L); const set = new Set(ls); if (set.size === 5) return 'first'; for (const L of LETTERS) if (ls.filter(x => x === L).length >= 5) return 'five'; return null; }
+async function checkWin(side) {
+  const w = winner(side); if (!w) return false;
+  G.over = true; setInput(false);
+  const row = G[side].space; const winSet = w === 'first' ? LETTERS.map(L => row.find(c => c.L === L)) : row.filter(c => c.L === row[row.length - 1].L).slice(0, 5);
+  await wait(1.2);
+  for (const c of winSet) { tween(.36, (e, t) => { c.h = 28 * Math.sin(Math.PI * t); c.render(); }); sparks(c.x, c.y - 40, 10, '#ffd36a'); await wait(.25); }
+  await wait(.3);
+  flash(960, P.rowY[side], 900, .4); shake(10, .35, 1.2); confetti(side === 'you' ? 110 : 30);
+  tween(.8, e => $('#dim').style.opacity = .45 * e);
+  await wait(1.5);
+  const r = $('#result'); r.querySelector('h2').textContent = side === 'you' ? 'Победа!' : 'Поражение';
+  r.querySelector('p').textContent = w === 'first' ? 'собрано слово F·I·R·S·T' : 'пять одинаковых букв';
+  r.style.pointerEvents = 'auto';
+  await tween(.55, e => { r.style.opacity = Math.min(1, e * 2); r.style.transform = `translateY(${(1 - e) * 500}px) rotate(${-12 * (1 - e)}deg)`; }, E.swing);
+  return true;
+}
+
+/* ---------- ввод ---------- */
+let lastPX = 0, vx = 0;
+function showPreview(c) {
+  const p = $('#preview'); p.querySelector('img').src = IMG[c.L];
+  const x = Math.max(170, Math.min(1750, c.x)); p.style.transform = `translate(${x - 150}px,${H - 300 * RATIO - 4}px)`;
+  p.style.transition = 'opacity .08s'; p.style.opacity = 1;
+  showHint(c.L);
+}
+function hidePreview() { $('#preview').style.opacity = 0; showHint(null); }
+function showHint(L) {
+  hintsL.innerHTML = ''; for (const c of G?.ai.space || []) if (!aimTargets.includes(c)) c.glow(null);
+  if (!L) return;
+  const ring = (x, y, s) => { const d = document.createElement('div'); d.className = 'hint'; d.style.width = d.style.height = s + 'px'; d.style.left = (x - s / 2) + 'px'; d.style.top = (y - s / 2) + 'px'; hintsL.appendChild(d); requestAnimationFrame(() => d.style.opacity = 1); };
+  if (L === 'F') ring(P.forbid.ai[0], P.forbid.ai[1] - 20, 120);
+  if (L === 'I') ring(P.deck.you[0], P.deck.you[1], 170);
+  if (L === 'R') ring(P.tray.you[0] - 20, P.tray.you[1], 170);
+  if (L === 'T') ring(P.trap.ai[0], P.trap.ai[1] - 20, 120);
+  if (L === 'S') for (const c of G.ai.space) c.glow('can');
+}
+function bindTableHover(c) {
+  c.el.style.pointerEvents = 'auto';
+  c.el.addEventListener('pointerenter', () => { if (!inputOn || dragging || aimResolve || +$('#aiPreview').style.opacity > .1) return; const p = $('#aiPreview'); p.querySelector('img').src = IMG[c.L]; p.style.transform = 'scale(1)'; p.style.opacity = 1; });
+  c.el.addEventListener('pointerleave', () => { if (!aimResolve) $('#aiPreview').style.opacity = 0; });
+}
+stage.addEventListener('pointermove', e => {
+  const [x, y] = toStage(e);
+  if (aimResolve) { const t = hitTable(x, y, aimTargets); arrowFixed = t ? [t.x, t.y] : null; arrowTo = [x, y]; return; }
+  if (dragging) {
+    const c = dragging; vx = vx * .7 + (x - lastPX) * .3; lastPX = x;
+    c.x = x; c.y = y; c.rot = Math.max(-10, Math.min(10, vx * .5)); c.render();
+    const over = y < 860; const sh = $('#slotHint');
+    if (over !== G.dragOver) { G.dragOver = over; layoutRow('you', .2, over ? G.you.space.length + 1 : null); }
+    if (sh) { const [sx, sy] = rowPos('you', G.you.space.length, G.you.space.length + 1); const w = TABLE_W * depth(sy); sh.style.width = w + 'px'; sh.style.height = w * RATIO + 'px'; sh.style.transform = `translate(${sx - w / 2}px,${sy - w * RATIO / 2}px)`; sh.style.opacity = over ? 1 : 0; }
+    return;
+  }
+  if (!inputOn) return;
+  const hd = G.you.hand; let hit = null;
+  for (let i = hd.length - 1; i >= 0; i--) { const c = hd[i]; if (Math.abs(x - c.x) < c.w * .5 && y > c.y - c.w * RATIO * .5 && y < H) { hit = c; break; } }
+  if (hit !== hoverCard) { hoverCard = hit; if (hit) { showPreview(hit); layoutHand(.12, hd.indexOf(hit)); } else { hidePreview(); layoutHand(.12); } }
+});
+stage.addEventListener('dragstart', e => e.preventDefault());
+stage.addEventListener('pointerdown', e => {
+  if (e.target.closest('#picker,#result,#menu')) return;
+  e.preventDefault();
+  const [x, y] = toStage(e);
+  if (aimResolve) { const t = hitTable(x, y, aimTargets); if (t) aimResolve(t); return; }
+  if (!inputOn || !hoverCard) return;
+  dragging = hoverCard; hoverCard = null; hidePreview(); lastPX = x; vx = 0;
+  const c = dragging; c.to(topL); c.shadow = true; c.glow('hold');
+  moveTo(c, x, y, .12, E.p2o, { w: 140, h: 90, rot: 0 });
+  let sh = $('#slotHint'); if (!sh) { sh = document.createElement('div'); sh.className = 'slotHint'; sh.id = 'slotHint'; hintsL.appendChild(sh); }
+  G.dragOver = false; layoutHand(.2);
+  stage.setPointerCapture?.(e.pointerId);
+});
+function cancelDrag() { const c = dragging; if (!c) return; dragging = null; $('#slotHint')?.remove(); c.to(handL); c.shadow = false; c.glow('can'); G.dragOver = false; layoutRow('you', .2); layoutHand(.2); }
+stage.addEventListener('pointercancel', cancelDrag);
+stage.addEventListener('pointerup', e => {
+  if (!dragging) return;
+  const [, y] = toStage(e); const c = dragging; dragging = null;
+  $('#slotHint')?.remove();
+  if (y < 860) { playYou(c); }
+  else { c.to(handL); c.shadow = false; c.glow('can'); G.dragOver = false; layoutRow('you', .2); layoutHand(.2); }
+});
+addEventListener('keydown', e => { if (e.code === 'Space' && !$('#table').hidden) { e.preventDefault(); if (!inputOn) skipping = true; } });
+$('#b-skip').addEventListener('click', () => { if (!inputOn) skipping = true; });
+$('#b-speed').addEventListener('click', ev => { SPEED = SPEED === 1 ? .6 : 1; ev.currentTarget.setAttribute('aria-pressed', SPEED !== 1); });
+
+/* ---------- меню и вход в матч ---------- */
+function fadeTo(a, dur) { const f = $('#fade'); const a0 = +f.style.opacity || 0; return tween(dur, e => f.style.opacity = lerp(a0, a, e), E.sine); }
+document.querySelectorAll('#menu li[data-off]').forEach(li => li.addEventListener('click', () => { const n = $('#m-note'); n.style.opacity = 1; setTimeout(() => n.style.opacity = 0, 1600); }));
+async function startMatch() {
+  skipping = false;
+  await fadeTo(1, .4);
+  $('#menu').hidden = true; $('#table').hidden = false; $('#bar').hidden = false;
+  $('#result').style.opacity = 0; $('#result').style.pointerEvents = 'none';
+  resetTable();
+  $('#dim').style.opacity = .55; G.introDim = true;
+  await fadeTo(0, .6);
+  // поэтапный ввод: фигурки → колоды → раздача
+  for (const [x, y, col] of [[964, 160, '#9fd0ff'], [966, 840, '#9fe3a8']]) { flash(x, y, 360, .5); sparks(x, y, 10, col, { spread: 1.2, up: .8 }); await wait(.4); }
+  ring(...P.deck.ai, 200, '#ffe7a0'); await wait(.15); ring(...P.deck.you, 200, '#ffe7a0'); await wait(.3);
+  // раздача: по карте поочерёдно
+  for (let i = 0; i < 5; i++) {
+    const a = G.ai.deck.pop(), y = G.you.deck.pop();
+    const ca = new Card(a, { back: true, layer: topL, w: 92, x: P.deck.ai[0], y: P.deck.ai[1] }); ca.shadow = false; G.ai.hand.push(ca);
+    moveTo(ca, ...aiHandPos(G.ai.hand.length - 1, 5).slice(0, 2), .45, E.p2, { arc: 50, w: 82, rot: 180 }).then(() => ca.render());
+    await wait(.2);
+    const cy = new Card(y, { back: true, layer: handL, w: 92, x: P.deck.you[0], y: P.deck.you[1] }); cy.shadow = false; G.you.hand.push(cy);
+    moveTo(cy, ...handPos(G.you.hand.length - 1, 5).slice(0, 2), .45, E.p2, { arc: 60, w: HAND_W, flip: 0, rot: handPos(G.you.hand.length - 1, 5)[2] });
+    await wait(.2);
+  }
+  await wait(.4); await layoutAI(.2); await layoutHand(.2);
+  youTurn();
+}
+$('#m-play').addEventListener('click', startMatch);
+$('#m-play').addEventListener('keydown', e => { if (e.key === 'Enter') startMatch(); });
+$('#r-again').addEventListener('click', startMatch);
+async function toMenu() { skipping = true; await wait(0); skipping = false; await fadeTo(1, .4); $('#table').hidden = true; $('#bar').hidden = true; $('#menu').hidden = false; G && (G.over = true); await fadeTo(0, .6); }
+$('#r-menu').addEventListener('click', toMenu);
+$('#b-menu').addEventListener('click', toMenu);
+</script>
