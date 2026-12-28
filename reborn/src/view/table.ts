@@ -127,24 +127,26 @@ export class Table {
       const i = await this.ask('pick'); for (const c of this.half.me.hand) c.focus.t = 0;
       play('choose'); return i;
     }
-    if (kind === 'RECOVER_LETTER') {
-      const [bx, by] = L.bowl.me; this.stage.props.bowl_me.scale.v = 1.2; play('water', wx(bx)); this.stage.flash(wx(bx), wy(by), COLOR.R, 1500);
+    if (kind === 'RECOVER_LETTER' || kind === 'FORBID_LETTER') {
+      // выбирают букву, а не карту на столе: все варианты встают веером и светятся одинаково
+      const ban = kind === 'FORBID_LETTER', [bx, by] = L.bowl.me, cy = ban ? 1015 : 1080, color = ban ? COLOR.F : COLOR.R;
+      if (ban) { play('whoosh'); this.stage.flash(0, wy(cy), COLOR.F, 1500); } else { this.stage.props.bowl_me.scale.v = 1.2; play('water', wx(bx)); this.stage.flash(wx(bx), wy(by), COLOR.R, 1500); }
       const fan = options.map((o, i) => {
-        const c = this.make(o.letter, bx, by, 80, true), u = i - (options.length - 1) / 2; c.focus.t = 1; c.order = ACTIVE + i; c.glow.t = 1;
-        c.x.t = u * 200; c.y.t = wy(1080 + u * u * 12); c.z.t = 160; c.size.t = 290; c.roll.t = -u * 4 * DEG; return c;
+        const c = ban ? this.make(o.letter, L.slotX(i), L.row.foe, 200, true) : this.make(o.letter, bx, by, 80, true), u = i - (options.length - 1) / 2; c.focus.t = 1; c.order = ACTIVE + i; c.glow.t = 1;
+        c.x.t = u * 200; c.y.t = wy(cy + u * u * 12); c.z.t = 160; c.size.t = 290; c.roll.t = -u * 4 * DEG; return c;
       });
       await wait(420);
-      fan.forEach((c, i) => { mark(i, c.x.t, c.y.t, c.size.t * 1.07, COLOR.R, FX_UNDER, c.roll.t); this.targets.push({ index: i, x: c.x.t, y: c.y.t, w: 210, h: 330 }); });
+      fan.forEach((c, i) => { mark(i, c.x.t, c.y.t, c.size.t * 1.07, color, FX_UNDER, c.roll.t); this.targets.push({ index: i, x: c.x.t, y: c.y.t, w: 210, h: 330 }); });
       const i = await this.ask('pick'); play('choose', fan[i].x.v);
-      this.picked = fan[i]; for (const c of fan) if (c !== this.picked) void this.sink(c, 'me', true);
+      this.picked = fan[i]; for (const c of fan) if (c !== this.picked) { if (ban) { c.fade.t = 0; c.y.t = wy(L.row.foe); c.size.t = 200; void wait(450).then(() => this.drop(c)); } else void this.sink(c, 'me', true); }
       return i;
     }
-    // F и S: столбцы соперника. Одинаковые карты равноценны, берём верхнюю.
-    const foe = this.half.foe.space, color = kind === 'STEAL_TARGET' ? COLOR.S : COLOR.F;
+    // S: столбцы соперника. Одинаковые карты равноценны, берём верхнюю.
+    const foe = this.half.foe.space;
     LETTERS.forEach((l, i) => {
       const mine = options.filter((o) => o.letter === l); if (!mine.length) return;
       const n = Math.max(0, foe.filter((c) => c.letter === l).length - 1), x = wx(L.slotX(i)), y = wy(L.row.foe - n * L.step);
-      mark(i, x, y, L.cardH * 1.02, color, 79); this.targets.push({ index: options.lastIndexOf(mine[mine.length - 1]), x, y: y - (n * L.step) / 2, w: 204, h: 300 + n * L.step });
+      mark(i, x, y, L.cardH * 1.02, COLOR.S, 79); this.targets.push({ index: options.lastIndexOf(mine[mine.length - 1]), x, y: y - (n * L.step) / 2, w: 204, h: 300 + n * L.step });
       for (const c of foe) if (c.letter === l) c.focus.t = 0.8;
     });
     const i = await this.ask('pick'); for (const c of foe) c.focus.t = 0;
@@ -247,7 +249,7 @@ export class Table {
       // сначала крупно показать пленную карту, потом заковать и положить под печать
       const mine = by === 'me', cx = 0, cy = wy(mine ? 640 : 900), from = mine ? [L.slotX(LETTERS.indexOf(letter)), L.row.foe] : L.altar.foe;
       this.focusActor(); this.dropCaptive(on);
-      const c = this.captive[on] = this.make(mine ? letter : 'F', from[0], from[1], L.cardH, mine);
+      const c = this.captive[on] = this.picked ?? this.make(mine ? letter : 'F', from[0], from[1], L.cardH, mine); this.picked = null;
       c.focus.set(1); c.order = ACTIVE; c.x.t = cx; c.y.t = cy; c.z.t = 230; c.size.t = 430; c.glow.t = GLOW.wake; play('whoosh', c.x.v, 0.7);
       await wait(mine ? 620 : 460); this.stage.flash(cx, cy, COLOR.F, 3200);
       const ring = new Glow(this.stage.scene, 'ring', cx, cy, 900, FX_OVER).play(180, 700, 380, (m, k) => { m.rotation.z = -(1 - (1 - k) ** 3) * 1.6; m.scale.setScalar(980 - 400 * Math.min(1, k * 5)); });
