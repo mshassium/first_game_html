@@ -1,0 +1,232 @@
+{
+  "title": "F!RST Reborn: пять миров",
+  "subtitle": "Нарисованные экраны партии и раскадровка анимаций",
+  "question": "Какой мир ближе? А или Б: персонаж отдельно или буква-персонаж?",
+  "mode": "multi",
+  "options": [
+    {
+      "id": "w1-forest",
+      "title": "Лесная шайка",
+      "text": "Пень на поляне, золотой час. Соперник — барсук-вожак. Медведь, заяц, олень, лис и енот.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Тёплый и яркий",
+        "Звери понятны без объяснений"
+      ],
+      "cons": [
+        "Пять карт одного зелёного цвета, их надо развести"
+      ],
+      "media": [
+        {
+          "src": "../../refs/w1-forest/gen-47fae909.jpg",
+          "caption": "Стол партии, буква на гербе рамы",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-forest/gen-e2094349.jpg",
+          "caption": "Тот же стол, буква сама живая",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "w1-toybox",
+      "title": "Заводной ларец",
+      "text": "Волшебный механизм из латуни и камней. Соперник — заводная сова.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Богатые объёмные материалы",
+        "Сова легко анимируется деталями"
+      ],
+      "cons": [
+        "Герои пока разнородны: рыцарь, робот, птица"
+      ],
+      "media": [
+        {
+          "src": "../../refs/w1-toybox/gen-66c72855.jpg",
+          "caption": "Стол партии, буква на гербе рамы",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-toybox/gen-8c84b0b5.jpg",
+          "caption": "Тот же стол, буква сама живая",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "w1-neon",
+      "title": "Ночной карнавал",
+      "text": "Гипнотический автомат с текучим столом. Соперник — кот-шут.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Ближе всего к Balatro",
+        "Самые разные по цвету карты"
+      ],
+      "cons": [
+        "Пёстрый стол спорит с картами, его надо успокоить"
+      ],
+      "media": [
+        {
+          "src": "../../refs/w1-neon/gen-acc2c9dc.jpg",
+          "caption": "Стол партии, буква на гербе рамы",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-neon/gen-557c42a2.jpg",
+          "caption": "Тот же стол, буква сама живая",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "w1-sky",
+      "title": "Небесные пираты",
+      "text": "Палуба летящего корабля. Соперник — грифон-капитан.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Ближе всего к MTG и Hearthstone",
+        "Динамичные позы"
+      ],
+      "cons": [
+        "Мелкие детали хуже читаются на телефоне"
+      ],
+      "media": [
+        {
+          "src": "../../refs/w1-sky/gen-ffc9c508.jpg",
+          "caption": "Стол партии, буква на гербе рамы",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-sky/gen-1eac2cf5.jpg",
+          "caption": "Тот же стол, буква сама живая",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "w1-reef",
+      "title": "Коралловый двор",
+      "text": "Подводная арена. Соперник — осьминог-королева.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Свежий необычный мир",
+        "Светлый, спокойный стол"
+      ],
+      "cons": [
+        "Карты и стол близки по цвету"
+      ],
+      "media": [
+        {
+          "src": "../../refs/w1-reef/gen-459cc255.jpg",
+          "caption": "Стол партии, буква на гербе рамы",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-reef/gen-bd26e731.jpg",
+          "caption": "Тот же стол, буква сама живая",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "w1-story",
+      "title": "Раскадровка анимаций",
+      "text": "Кража и срастание. Показано на лесном мире, приём годится любому. Это не отдельный стиль.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Эффект разыгрывает сам персонаж",
+        "Число карт видно по гербам"
+      ],
+      "cons": [
+        "Позы для других персонажей ещё не нарисованы"
+      ],
+      "media": [
+        {
+          "src": "../../refs/w1-story/gen-8b178324.jpg",
+          "caption": "Карта вышла → лис прыгнул → тянет чужую карту → убегает с ней, барсук в ярости",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-story/gen-864ee07d.jpg",
+          "caption": "Раскадровка на лесном мире",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-story/gen-acd3b1f6.jpg",
+          "caption": "Раскадровка на лесном мире",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-story/gen-edd6b7c3.jpg",
+          "caption": "Раскадровка на лесном мире",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-story/gen-a469bef3.jpg",
+          "caption": "Раскадровка на лесном мире",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/w1-story/gen-d624f236.jpg",
+          "caption": "Раскадровка на лесном мире",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    }
+  ]
+}

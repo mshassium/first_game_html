@@ -1,0 +1,45 @@
+{
+  "title": "Ночной карнавал",
+  "text": "Гипнотический автомат с текучим столом. Соперник — кот-шут.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-acc2c9dc.jpg",
+      "url": "",
+      "page": "",
+      "title": "А: персонаж и буква отдельно",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Стол партии, буква на гербе рамы",
+      "w": 914,
+      "h": 1600,
+      "sha1": "acc2c9dc1594f033a609c6283670cc09000147bc"
+    },
+    {
+      "file": "gen-557c42a2.jpg",
+      "url": "",
+      "page": "",
+      "title": "Б: буква и есть персонаж",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Тот же стол, буква сама живая",
+      "w": 914,
+      "h": 1600,
+      "sha1": "557c42a22e0d0368a709ff3d87072d4444384f9b"
+    }
+  ],
+  "pros": [
+    "Ближе всего к Balatro",
+    "Самые разные по цвету карты"
+  ],
+  "cons": [
+    "Пёстрый стол спорит с картами, его надо успокоить"
+  ]
+}

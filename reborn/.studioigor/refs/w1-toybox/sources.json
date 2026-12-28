@@ -1,0 +1,45 @@
+{
+  "title": "Заводной ларец",
+  "text": "Волшебный механизм из латуни и камней. Соперник — заводная сова.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-66c72855.jpg",
+      "url": "",
+      "page": "",
+      "title": "А: персонаж и буква отдельно",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Стол партии, буква на гербе рамы",
+      "w": 914,
+      "h": 1600,
+      "sha1": "66c72855d817ee38d7d9953fdd227c40ae95e57d"
+    },
+    {
+      "file": "gen-8c84b0b5.jpg",
+      "url": "",
+      "page": "",
+      "title": "Б: буква и есть персонаж",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Тот же стол, буква сама живая",
+      "w": 914,
+      "h": 1600,
+      "sha1": "8c84b0b5ca5a3c0f7f11d881d2d3071a82a1f332"
+    }
+  ],
+  "pros": [
+    "Богатые объёмные материалы",
+    "Сова легко анимируется деталями"
+  ],
+  "cons": [
+    "Герои пока разнородны: рыцарь, робот, птица"
+  ]
+}

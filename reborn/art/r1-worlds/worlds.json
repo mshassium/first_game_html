@@ -1,0 +1,57 @@
+{
+ "forest": {
+  "opp": "a huge smug badger chieftain in a feathered cloak",
+  "board": "the smooth sawn top of a giant tree stump in a mossy forest clearing at golden hour, mushrooms, lanterns and roots at the edges",
+  "frame": "carved bark, moss and copper",
+  "F": "a stern bear gatekeeper with a big iron key",
+  "I": "a cheerful hare inventor with a sprouting seed",
+  "R": "a gentle deer healer lifting a glowing leaf",
+  "S": "a sly masked fox thief with a sack",
+  "T": "a grinning raccoon trapper with a snapping jaw trap",
+  "style": "Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "toybox": {
+  "opp": "a giant wind-up mechanical owl with glowing lens eyes",
+  "board": "the felt-free polished wooden inside of an opened magical clockwork chest, brass gears, glowing gems and tiny mechanisms around the borders",
+  "frame": "polished brass, enamel and gemstones",
+  "F": "an armoured lock knight with a shield",
+  "I": "a bright inventor sprite with a light bulb",
+  "R": "a kind repair robot with a wrench",
+  "S": "a nimble magpie automaton thief stealing a gem",
+  "T": "a mischievous jack-in-the-box with a spring trap",
+  "style": "High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "neon": {
+  "opp": "a towering grinning trickster cat jester with glowing eyes",
+  "board": "a hypnotic arcade table with a swirling liquid marbled surface of crimson, teal and gold, glowing tubes along the borders",
+  "frame": "black lacquer, gold foil and holographic glass",
+  "F": "a bouncer rhino in a sharp suit",
+  "I": "a dazzling firefly showgirl moth in a feathered full-length gown",
+  "R": "a phoenix magician reviving a card in flame",
+  "S": "a slinky gecko pickpocket in sunglasses",
+  "T": "a spider croupier weaving a web trap",
+  "style": "Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "sky": {
+  "opp": "a flamboyant griffin sky-pirate captain with a tricorne hat",
+  "board": "the polished plank deck of a flying ship above sunlit clouds, ropes, brass compass inlay, floating islands beyond the rails",
+  "frame": "weathered gold, rope and blue crystal",
+  "F": "a stone golem guardian blocking the way",
+  "I": "a young owl wind sorcerer conjuring a crystal",
+  "R": "a fluffy cloud spirit pulling a lost treasure from the mist",
+  "S": "a daring monkey pirate swinging on a rope with loot",
+  "T": "a crafty parrot gunner with a net cannon",
+  "style": "Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "reef": {
+  "opp": "an enormous cheeky octopus queen with a coral crown",
+  "board": "turquoise sand floor of a sunken royal arena, living coral, pearls and shells at the edges, light caustics",
+  "frame": "pearl shell, coral and gold",
+  "F": "a hermit crab guard with a portcullis shell",
+  "I": "a glowing jellyfish wizard",
+  "R": "a wise sea turtle doctor",
+  "S": "a grinning moray eel thief snatching a pearl",
+  "T": "an anglerfish hunter with a glowing lure",
+  "style": "Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ }
+}

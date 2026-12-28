@@ -1,0 +1,45 @@
+{
+  "title": "Небесные пираты",
+  "text": "Палуба летящего корабля. Соперник — грифон-капитан.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-ffc9c508.jpg",
+      "url": "",
+      "page": "",
+      "title": "А: персонаж и буква отдельно",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Стол партии, буква на гербе рамы",
+      "w": 914,
+      "h": 1600,
+      "sha1": "ffc9c508fe20cb5951622616cbb097331d809c3f"
+    },
+    {
+      "file": "gen-1eac2cf5.jpg",
+      "url": "",
+      "page": "",
+      "title": "Б: буква и есть персонаж",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Тот же стол, буква сама живая",
+      "w": 914,
+      "h": 1600,
+      "sha1": "1eac2cf5992e4dc3b3d8ffa1c05a83408dc41c0d"
+    }
+  ],
+  "pros": [
+    "Ближе всего к MTG и Hearthstone",
+    "Динамичные позы"
+  ],
+  "cons": [
+    "Мелкие детали хуже читаются на телефоне"
+  ]
+}

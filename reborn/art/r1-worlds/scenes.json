@@ -1,0 +1,277 @@
+{
+ "forest_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, a huge smug badger chieftain in a feathered cloak, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: the smooth sawn top of a giant tree stump in a mossy forest clearing at golden hour, mushrooms, lanterns and roots at the edges. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays. Rich detail, layered depth, focal lighting."
+ },
+ "forest_p_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame a dynamic detailed character illustration: a stern bear gatekeeper with a big iron key, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"F\". No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_l_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame one giant bold three-dimensional capital letter \"F\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a stern bear gatekeeper with a big iron key. There is only the living letter, alone. The shape \"F\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_p_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame a dynamic detailed character illustration: a cheerful hare inventor with a sprouting seed, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"I\". No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame one giant bold three-dimensional capital letter \"I\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a cheerful hare inventor with a sprouting seed. There is only the living letter, alone. The shape \"I\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_p_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame a dynamic detailed character illustration: a gentle deer healer lifting a glowing leaf, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"R\". No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_l_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame one giant bold three-dimensional capital letter \"R\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a gentle deer healer lifting a glowing leaf. There is only the living letter, alone. The shape \"R\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_p_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame a dynamic detailed character illustration: a sly masked fox thief with a sack, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"S\". No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame one giant bold three-dimensional capital letter \"S\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a sly masked fox thief with a sack. There is only the living letter, alone. The shape \"S\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_p_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame a dynamic detailed character illustration: a grinning raccoon trapper with a snapping jaw trap, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"T\". No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "forest_l_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame one giant bold three-dimensional capital letter \"T\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a grinning raccoon trapper with a snapping jaw trap. There is only the living letter, alone. The shape \"T\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "toybox_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, a giant wind-up mechanical owl with glowing lens eyes, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: the felt-free polished wooden inside of an opened magical clockwork chest, brass gears, glowing gems and tiny mechanisms around the borders. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination. Rich detail, layered depth, focal lighting."
+ },
+ "toybox_p_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame a dynamic detailed character illustration: an armoured lock knight with a shield, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"F\". No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_l_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame one giant bold three-dimensional capital letter \"F\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of an armoured lock knight with a shield. There is only the living letter, alone. The shape \"F\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_p_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame a dynamic detailed character illustration: a bright inventor sprite with a light bulb, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"I\". No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame one giant bold three-dimensional capital letter \"I\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a bright inventor sprite with a light bulb. There is only the living letter, alone. The shape \"I\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_p_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame a dynamic detailed character illustration: a kind repair robot with a wrench, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"R\". No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_l_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame one giant bold three-dimensional capital letter \"R\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a kind repair robot with a wrench. There is only the living letter, alone. The shape \"R\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_p_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame a dynamic detailed character illustration: a nimble magpie automaton thief stealing a gem, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"S\". No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame one giant bold three-dimensional capital letter \"S\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a nimble magpie automaton thief stealing a gem. There is only the living letter, alone. The shape \"S\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_p_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame a dynamic detailed character illustration: a mischievous jack-in-the-box with a spring trap, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"T\". No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "toybox_l_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame one giant bold three-dimensional capital letter \"T\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a mischievous jack-in-the-box with a spring trap. There is only the living letter, alone. The shape \"T\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "neon_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, a towering grinning trickster cat jester with glowing eyes, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: a hypnotic arcade table with a swirling liquid marbled surface of crimson, teal and gold, glowing tubes along the borders. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny. Rich detail, layered depth, focal lighting."
+ },
+ "neon_p_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame a dynamic detailed character illustration: a bouncer rhino in a sharp suit, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"F\". No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame one giant bold three-dimensional capital letter \"F\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a bouncer rhino in a sharp suit. There is only the living letter, alone. The shape \"F\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_p_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame a dynamic detailed character illustration: a dazzling firefly showgirl moth in a feathered full-length gown, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"I\". No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame one giant bold three-dimensional capital letter \"I\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a dazzling firefly showgirl moth in a feathered full-length gown. There is only the living letter, alone. The shape \"I\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_p_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame a dynamic detailed character illustration: a phoenix magician reviving a card in flame, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"R\". No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame one giant bold three-dimensional capital letter \"R\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a phoenix magician reviving a card in flame. There is only the living letter, alone. The shape \"R\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_p_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame a dynamic detailed character illustration: a slinky gecko pickpocket in sunglasses, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"S\". No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame one giant bold three-dimensional capital letter \"S\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a slinky gecko pickpocket in sunglasses. There is only the living letter, alone. The shape \"S\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_p_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame a dynamic detailed character illustration: a spider croupier weaving a web trap, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"T\". No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame one giant bold three-dimensional capital letter \"T\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a spider croupier weaving a web trap. There is only the living letter, alone. The shape \"T\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "sky_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, a flamboyant griffin sky-pirate captain with a tricorne hat, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: the polished plank deck of a flying ship above sunlit clouds, ropes, brass compass inlay, floating islands beyond the rails. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering. Rich detail, layered depth, focal lighting."
+ },
+ "sky_p_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame a dynamic detailed character illustration: a stone golem guardian blocking the way, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"F\". No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_l_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame one giant bold three-dimensional capital letter \"F\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a stone golem guardian blocking the way. There is only the living letter, alone. The shape \"F\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_p_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame a dynamic detailed character illustration: a young owl wind sorcerer conjuring a crystal, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"I\". No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame one giant bold three-dimensional capital letter \"I\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a young owl wind sorcerer conjuring a crystal. There is only the living letter, alone. The shape \"I\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_p_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame a dynamic detailed character illustration: a fluffy cloud spirit pulling a lost treasure from the mist, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"R\". No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_l_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame one giant bold three-dimensional capital letter \"R\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a fluffy cloud spirit pulling a lost treasure from the mist. There is only the living letter, alone. The shape \"R\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_p_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame a dynamic detailed character illustration: a daring monkey pirate swinging on a rope with loot, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"S\". No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame one giant bold three-dimensional capital letter \"S\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a daring monkey pirate swinging on a rope with loot. There is only the living letter, alone. The shape \"S\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_p_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame a dynamic detailed character illustration: a crafty parrot gunner with a net cannon, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"T\". No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_l_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame one giant bold three-dimensional capital letter \"T\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a crafty parrot gunner with a net cannon. There is only the living letter, alone. The shape \"T\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "reef_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, an enormous cheeky octopus queen with a coral crown, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: turquoise sand floor of a sunken royal arena, living coral, pearls and shells at the edges, light caustics. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful. Rich detail, layered depth, focal lighting."
+ },
+ "reef_p_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame a dynamic detailed character illustration: a hermit crab guard with a portcullis shell, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"F\". No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_l_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame one giant bold three-dimensional capital letter \"F\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a hermit crab guard with a portcullis shell. There is only the living letter, alone. The shape \"F\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_p_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame a dynamic detailed character illustration: a glowing jellyfish wizard, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"I\". No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame one giant bold three-dimensional capital letter \"I\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a glowing jellyfish wizard. There is only the living letter, alone. The shape \"I\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_p_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame a dynamic detailed character illustration: a wise sea turtle doctor, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"R\". No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_l_R": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame one giant bold three-dimensional capital letter \"R\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a wise sea turtle doctor. There is only the living letter, alone. The shape \"R\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_p_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame a dynamic detailed character illustration: a grinning moray eel thief snatching a pearl, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"S\". No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame one giant bold three-dimensional capital letter \"S\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of a grinning moray eel thief snatching a pearl. There is only the living letter, alone. The shape \"S\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_p_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame a dynamic detailed character illustration: an anglerfish hunter with a glowing lure, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"T\". No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ },
+ "reef_l_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from pearl shell, coral and gold. Inside the frame one giant bold three-dimensional capital letter \"T\" brought to life as a living creature. The letter IS the body: two big expressive eyes and a mouth sit directly on the surface of the letter itself, small arms and legs grow out of the letter's sides, and the letter wears the skin, colours, costume and props of an anglerfish hunter with a glowing lure. There is only the living letter, alone. The shape \"T\" is thick, unmistakable and fills the card. Simple blurred scenery behind it. No other text anywhere. Lush animated feature film look, stylised 3D creatures, iridescent materials, luminous turquoise, coral pink and gold, volumetric light, playful."
+ }
+}

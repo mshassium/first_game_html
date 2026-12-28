@@ -1,0 +1,45 @@
+{
+  "title": "Коралловый двор",
+  "text": "Подводная арена. Соперник — осьминог-королева.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-459cc255.jpg",
+      "url": "",
+      "page": "",
+      "title": "А: персонаж и буква отдельно",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Стол партии, буква на гербе рамы",
+      "w": 914,
+      "h": 1600,
+      "sha1": "459cc2551954e6e1749372d75cf3c41c06f62988"
+    },
+    {
+      "file": "gen-bd26e731.jpg",
+      "url": "",
+      "page": "",
+      "title": "Б: буква и есть персонаж",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Тот же стол, буква сама живая",
+      "w": 914,
+      "h": 1600,
+      "sha1": "bd26e73119fa69294f4772be6ac9877254a7e8a5"
+    }
+  ],
+  "pros": [
+    "Свежий необычный мир",
+    "Светлый, спокойный стол"
+  ],
+  "cons": [
+    "Карты и стол близки по цвету"
+  ]
+}

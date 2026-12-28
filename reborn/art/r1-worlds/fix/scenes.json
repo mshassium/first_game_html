@@ -1,0 +1,70 @@
+{
+ "forest_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from carved bark, moss and copper. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"I\" with wide horizontal serif bars at the top and bottom filling the card, like a cartoon alphabet mascot. The surface of the letter is covered in brown bark and soft hare fur, two long hare ears on top, a green sprout, tiny paws. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "toybox_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from polished brass, enamel and gemstones. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"S\" filling the card, like a cartoon alphabet mascot. The surface of the letter is made of glossy black, white and blue enamel feathers with brass rivets, a small beak, holding a pink gem. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination."
+ },
+ "neon_l_F": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"F\" filling the card, like a cartoon alphabet mascot. The surface of the letter is made of grey rhino hide with one horn on its face, wearing a small navy tie. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"I\" with wide horizontal serif bars at the top and bottom filling the card, like a cartoon alphabet mascot. The surface of the letter is covered in fluffy violet and gold moth fuzz, two feathery antennae on top, wide moth wings, glowing. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "neon_l_T": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"T\" filling the card, like a cartoon alphabet mascot. The surface of the letter is made of glossy black and purple spider shell, eight thin spider legs, a silver web stretched under its top bar. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "sky_l_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"I\" with wide horizontal serif bars at the top and bottom filling the card, like a cartoon alphabet mascot. The surface of the letter is covered in brown owl feathers, small wings at its sides, ear tufts on top, holding a blue crystal. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "sky_l_S": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from weathered gold, rope and blue crystal. Inside the frame there is only one object: a thick chunky three-dimensional block capital letter \"S\" filling the card, like a cartoon alphabet mascot. The surface of the letter is covered in brown monkey fur, with a pirate bandana, a long curly tail, holding a gold coin bag. Two big eyes and a grinning mouth are placed directly on the letter. Simple blurred scenery behind. No other text. Epic fantasy trading card game illustration, dynamic poses, detailed costumes, bright azure and gold palette, dramatic sunlight, crisp rendering."
+ },
+ "neon_p_I": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Thick ornate rounded rectangular frame sculpted from black lacquer, gold foil and holographic glass. Inside the frame a dynamic detailed character illustration: a fluffy round glowing moth creature with huge patterned wings, feathery antennae, a top hat and a sparkling cane, an animal, not a human, full of personality, large, slightly breaking out of the frame. At the bottom center of the frame a big ornate emblem with exactly one bold capital letter \"I\". No other text anywhere. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny."
+ },
+ "toybox_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, a giant clockwork robot owl built entirely of polished brass plates, copper feathers, rivets, visible gears in its chest and round glowing glass lens eyes, clearly a machine, not a real bird, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: the felt-free polished wooden inside of an opened magical clockwork chest, brass gears, glowing gems and tiny mechanisms around the borders. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. High-end stylised 3D game render, chunky hand-sculpted forms, bevelled edges, glossy enamel and warm brass, bright playful colours, soft global illumination. Rich detail, layered depth, focal lighting."
+ },
+ "neon_board": {
+  "w": 768,
+  "h": 1344,
+  "prompt": "Empty game board background for a vertical mobile card game, professional AAA collectible card game art, high three-quarter top-down camera. In the top quarter the opponent, a towering grinning trickster cat with purple fur wearing a jester hat with golden bells and a ruffled collar, seen from the chest up, leans over the far edge of the board and looks at the viewer. One single continuous flat playing surface, seen almost from directly above, stretches without steps or gaps from below the opponent all the way down to the bottom edge of the image and fills the whole width: a hypnotic arcade table with a swirling liquid marbled surface of crimson, teal and gold, glowing tubes along the borders. It is calm, evenly lit and slightly darker than the opponent. Decorations stay only along the thin left and right borders. The surface is completely empty: no cards, no text, no letters, no frames. Bold graphic comic game illustration, thick confident ink lines, vivid flat colour plus airbrushed light, foil shine, electric night-carnival mood, energetic and funny. Rich detail, layered depth, focal lighting."
+ },
+ "fox_a_leap": {
+  "w": 640,
+  "h": 640,
+  "ref": "../out/forest_p_S_s7.png",
+  "prompt": "The same sly fox thief character as in the reference picture: same face, black mask, brown jacket, blue shorts, sack. Full body, isolated on a plain flat pure white background, no card, no frame, no text, no shadow. He leaps up and forward through the air to the upper right, arms stretched out, sly grin. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "fox_b_pull": {
+  "w": 640,
+  "h": 640,
+  "ref": "../out/forest_p_S_s7.png",
+  "prompt": "The same sly fox thief character as in the reference picture: same face, black mask, brown jacket, blue shorts, sack. Full body, isolated on a plain flat pure white background, no card, no frame, no text, no shadow. He leans back with all his weight and pulls hard with both hands on something at the right, teeth clenched, feet braced. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ },
+ "fox_c_run": {
+  "w": 640,
+  "h": 640,
+  "ref": "../out/forest_p_S_s7.png",
+  "prompt": "The same sly fox thief character as in the reference picture: same face, black mask, brown jacket, blue shorts, sack. Full body, isolated on a plain flat pure white background, no card, no frame, no text, no shadow. He runs away to the right on tiptoes, looking back over his shoulder and laughing, a full sack on his back. Vivid stylised storybook game illustration, chunky exaggerated shapes, soft painted shading, saturated greens, orange and teal, warm sun rays."
+ }
+}

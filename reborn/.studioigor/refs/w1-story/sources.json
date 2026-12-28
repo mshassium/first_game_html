@@ -1,0 +1,105 @@
+{
+  "title": "Раскадровка анимаций",
+  "text": "Кража и срастание. Показано на лесном мире, приём годится любому. Это не отдельный стиль.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-8b178324.jpg",
+      "url": "",
+      "page": "",
+      "title": "Кража, все шаги",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Карта вышла → лис прыгнул → тянет чужую карту → убегает с ней, барсук в ярости",
+      "w": 1600,
+      "h": 690,
+      "sha1": "8b178324aaa0cbda01fc445af898534b8c7c107b"
+    },
+    {
+      "file": "gen-864ee07d.jpg",
+      "url": "",
+      "page": "",
+      "title": "1. Розыгрыш",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Раскадровка на лесном мире",
+      "w": 914,
+      "h": 1600,
+      "sha1": "864ee07d114b2e2f243ce48694d245751a272685"
+    },
+    {
+      "file": "gen-acd3b1f6.jpg",
+      "url": "",
+      "page": "",
+      "title": "2. Лис выпрыгнул, карта пуста",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Раскадровка на лесном мире",
+      "w": 914,
+      "h": 1600,
+      "sha1": "acd3b1f61e0ec0c200ed32afa8dd50181171ef44"
+    },
+    {
+      "file": "gen-edd6b7c3.jpg",
+      "url": "",
+      "page": "",
+      "title": "3. Тянет чужую карту",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Раскадровка на лесном мире",
+      "w": 914,
+      "h": 1600,
+      "sha1": "edd6b7c358d3ceb8971aa2e8603bf08498a36c69"
+    },
+    {
+      "file": "gen-a469bef3.jpg",
+      "url": "",
+      "page": "",
+      "title": "4. Уносит в сброс",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Раскадровка на лесном мире",
+      "w": 914,
+      "h": 1600,
+      "sha1": "a469bef302eb2e24d2ca0accffa10218f5dc82bd"
+    },
+    {
+      "file": "gen-d624f236.jpg",
+      "url": "",
+      "page": "",
+      "title": "Срастание: три S, три герба",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "Раскадровка на лесном мире",
+      "w": 914,
+      "h": 1600,
+      "sha1": "d624f2362abbd531b49558825fbeb0de496dbe69"
+    }
+  ],
+  "pros": [
+    "Эффект разыгрывает сам персонаж",
+    "Число карт видно по гербам"
+  ],
+  "cons": [
+    "Позы для других персонажей ещё не нарисованы"
+  ]
+}

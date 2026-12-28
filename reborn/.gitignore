@@ -22,3 +22,8 @@
 .studioigor/autopilot/runner.log
 .studioigor/autopilot/LOG.md
 # <<< studioigor:base
+
+art/**/*.png
+art/**/*.jpg
+art/**/__pycache__/
+__pycache__/
