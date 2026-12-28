@@ -1,0 +1,33 @@
+/* Меню: камень и бронза. Размеры от высоты «телефона», чтобы на широком экране меню не расползалось. */
+#ui { --u: min(1vh, 1.78vw); position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; pointer-events: none; font: 400 calc(var(--u) * 3) Forum, serif; color: #e9dcc0; opacity: 1; transition: background .3s; }
+#ui > * { pointer-events: auto; }
+#ui.settings, #ui.pause { justify-content: center; background: #0c0b09b8; }
+#ui button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+#ui button:focus-visible, #ui input:focus-visible, #gear:focus-visible { outline: 2px solid #ffd070; outline-offset: 3px; }
+
+.logo { width: calc(var(--u) * 50); margin-top: calc(var(--u) * 7); mix-blend-mode: normal; animation: rise .9s cubic-bezier(.2, .8, .2, 1) both; pointer-events: none !important; }
+nav { margin-top: auto; margin-bottom: calc(var(--u) * 9 + env(safe-area-inset-bottom)); display: flex; flex-direction: column; gap: calc(var(--u) * 1.6); align-items: center; animation: rise .9s .15s cubic-bezier(.2, .8, .2, 1) both; }
+#ui .slab { width: calc(var(--u) * 42); height: calc(var(--u) * 9); background: url(/art/slab.webp) center / 100% 100% no-repeat; letter-spacing: .04em; text-shadow: 0 2px 3px #000c; transition: filter .15s, transform .12s; filter: brightness(.92); }
+#ui .slab.main { width: calc(var(--u) * 49); height: calc(var(--u) * 10.5); font-size: calc(var(--u) * 4.2); color: #ffe2a0; filter: brightness(1.12); }
+@media (hover: hover) { #ui .slab:hover { filter: brightness(1.28); } #gear:hover { filter: brightness(1.25); } }
+#ui .slab:active { transform: translateY(2px); filter: brightness(.85); }
+
+.tablet { box-sizing: border-box; width: calc(var(--u) * 50); height: calc(var(--u) * 80); padding: calc(var(--u) * 10.5) calc(var(--u) * 8) calc(var(--u) * 6); background: url(/art/panel.webp) center / 100% 100% no-repeat; display: flex; flex-direction: column; gap: calc(var(--u) * 3); animation: rise .35s cubic-bezier(.2, .8, .2, 1) both; }
+.tablet h1 { margin: 0; font-size: calc(var(--u) * 5); font-weight: 400; text-align: center; color: #ffe2a0; letter-spacing: .03em; text-shadow: 0 2px 4px #000; }
+.row { display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); }
+.row > span { color: #c9b993; font-size: calc(var(--u) * 2.6); }
+.levels { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #8f7a4d; border-radius: 6px; overflow: hidden; background: #0006; }
+#ui .levels button { height: calc(var(--u) * 6); font-size: calc(var(--u) * 2.7); color: #cdbf9f; }
+#ui .levels button + button { border-left: 1px solid #8f7a4d66; }
+#ui .levels button[aria-checked=true] { background: linear-gradient(#a5843f, #6d5426); color: #fff3d2; text-shadow: 0 1px 2px #000a; }
+.row input { appearance: none; -webkit-appearance: none; width: 100%; height: calc(var(--u) * 4.4); margin: 0; background: none; cursor: pointer; touch-action: none; }
+.row input::-webkit-slider-runnable-track { height: calc(var(--u) * 1); border-radius: 9px; border: 1px solid #8f7a4d; background: linear-gradient(90deg, #3ce6dc, #1f9d96) 0 / var(--v) 100% no-repeat, #0008; }
+.row input::-moz-range-track { height: calc(var(--u) * 1); border-radius: 9px; border: 1px solid #8f7a4d; background: linear-gradient(90deg, #3ce6dc, #1f9d96) 0 / var(--v) 100% no-repeat, #0008; }
+.row input::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); margin-top: calc(var(--u) * -1.4); border-radius: 50%; border: 1px solid #3a2c14; background: radial-gradient(circle at 38% 30%, #fbe3a4, #b28a3c 55%, #6b4f20); box-shadow: 0 2px 4px #000a; }
+.row input::-moz-range-thumb { width: calc(var(--u) * 3.4); height: calc(var(--u) * 3.4); border-radius: 50%; border: 1px solid #3a2c14; background: radial-gradient(circle at 38% 30%, #fbe3a4, #b28a3c 55%, #6b4f20); }
+.tablet footer { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: calc(var(--u) * .8); }
+#ui .tablet .slab { width: calc(var(--u) * 34); height: calc(var(--u) * 7.8); font-size: calc(var(--u) * 3); }
+
+#gear { position: fixed; transform: translate(-50%, -50%); border: 0; padding: 0; background: url(/art/medal.webp) center / contain no-repeat; cursor: pointer; transition: filter .15s; -webkit-tap-highlight-color: transparent; }
+@keyframes rise { from { opacity: 0; transform: translateY(calc(var(--u) * 2.4)); } }
+@media (prefers-reduced-motion: reduce) { .logo, nav, .tablet { animation: none; } }

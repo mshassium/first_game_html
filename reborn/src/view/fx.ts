@@ -9,6 +9,9 @@ const quad = new THREE.PlaneGeometry(1, 1);
 
 /** Живописная вспышка: проявляется от центра (или вдоль разреза), дышит жаром и гаснет. */
 export class Glow {
+  private static live = new Set<Glow>();
+  static clear() { for (const g of Glow.live) g.end(); }
+  private end() { this.mesh.removeFromParent(); this.mesh.material.dispose(); Glow.live.delete(this); }
   mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial>;
   constructor(scene: THREE.Scene, name: string, x: number, y: number, size: number, order: number, slash = false, heat = 0) {
     this.mesh = new THREE.Mesh(quad, new THREE.ShaderMaterial({
@@ -24,7 +27,7 @@ export class Glow {
         }`,
       blending: THREE.AdditiveBlending, transparent: true, depthTest: false,
     }));
-    this.mesh.position.set(x, y, 240); this.mesh.scale.setScalar(size); this.mesh.renderOrder = order; scene.add(this.mesh);
+    this.mesh.position.set(x, y, 240); this.mesh.scale.setScalar(size); this.mesh.renderOrder = order; scene.add(this.mesh); Glow.live.add(this);
   }
   /** Появиться за `inMs`, держаться, погаснуть. `move` — своё движение эффекта, k от 0 до 1 за всё время. */
   async play(inMs: number, hold: number, out: number, move?: (m: THREE.Mesh, k: number) => void) {
@@ -34,7 +37,7 @@ export class Glow {
       u.a.value = ms < inMs + hold ? 1 : (1 - (ms - inMs - hold) / out) ** 2;
       move?.(this.mesh, k);
     });
-    this.mesh.removeFromParent(); this.mesh.material.dispose();
+    this.end();
   }
 }
 
@@ -66,6 +69,7 @@ export class Sparks {
     }
   }
   step(dt: number, t: number) {
+    if (dt === 0) return;
     this.ambientIn -= dt;
     if (this.ambientIn < 0) {
       this.ambientIn = 0.13;

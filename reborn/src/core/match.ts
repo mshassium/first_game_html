@@ -49,6 +49,11 @@ export const simulate = (raw: string, command: Command) => rules.apply(raw, 'A',
 export class Match {
   private raw: string; private version = 0;
   events: GameEvent[];
+  /** Строка для сохранения; продолжение даёт тот же расклад. */
+  save() { return JSON.stringify([this.seed, this.raw, this.version]); }
+  static load(saved: string | null): Match | null {
+    try { const [seed, raw, version] = JSON.parse(saved!); const m = new Match(seed); if (decode(raw).winner || !rules.viewFor(raw, 'A')) return null; m.raw = raw; m.version = version; return m; } catch { return null; }
+  }
   constructor(private seed: string) { const r = rules.newMatch(seed); this.raw = r.state; this.events = parseEvents(r.events); }
   get state() { return decode(this.raw); }
   get acting(): Side { const s = this.state; return s.pending?.side ?? s.turn; }

@@ -15,3 +15,6 @@ export function advance(ms: number) {
   }
   for (let i = waits.length - 1; i >= 0; i--) if (now >= waits[i].at) waits.splice(i, 1)[0].done();
 }
+
+/** Забыть всё начатое: партия, которая этого ждала, просто не продолжится. */
+export function resetClock() { waits.length = 0; tweens.length = 0; }

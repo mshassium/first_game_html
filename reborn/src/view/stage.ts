@@ -31,6 +31,21 @@ export class Stage {
   power = new Spring(0, 120, 22);
   private ambient = new THREE.AmbientLight(0xffffff, Math.PI);
   private time = { value: 0 };
+  /** Меню — картина поверх стола, под искрами: солнце дышит, вода и лава движутся. */
+  menu = new Spring(1, 60, 16);
+  private veil = new THREE.Mesh(new THREE.PlaneGeometry(9000, 4000), new THREE.MeshBasicMaterial({ color: 0x0b0a08, transparent: true, depthTest: false }));
+  private gate = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+    uniforms: { map: { value: tex('menu') }, t: this.time, a: { value: 1 } }, transparent: true, depthTest: false,
+    vertexShader: 'varying vec2 v; void main(){ v=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform sampler2D map; uniform float t,a; varying vec2 v;
+      void main(){ vec3 b=texture2D(map,v).rgb; float water=smoothstep(.03,.12,b.b-b.r)*(1.-smoothstep(.5,.62,v.y)), warm=smoothstep(.2,.5,b.r-b.b);
+        vec2 p=v*vec2(50.,90.); b=texture2D(map,v+vec2(sin(p.y+t*1.8),cos(p.x+t*1.3))*.0018*water).rgb;
+        float sun=smoothstep(.42,0.,length((v-vec2(.5,.56))*vec2(1.,1.77)));
+        b*=1.+water*.18*sin(p.x+p.y*1.4+t*2.)+warm*.16*sin(t*1.3+p.x*.2)+sun*(.1+.1*sin(t*.9));
+        gl_FragColor=vec4(b,a);
+        #include <colorspace_fragment>
+      }`,
+  }));
   private venoms: [Prop, THREE.MeshBasicMaterial][] = [];
   /** Свет у солнечных часов: чья половина горит, того и ход. */
   turnGlow = new THREE.Mesh(new THREE.PlaneGeometry(760, 420), new THREE.MeshBasicMaterial({ map: tex('pool'), blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
@@ -42,6 +57,7 @@ export class Stage {
     far.renderOrder = -10;
     const board = new THREE.Mesh(new THREE.PlaneGeometry(w, boardH), this.boardMaterial());
     board.renderOrder = -5;
+    this.gate.renderOrder = 3500; this.veil.renderOrder = 3499; this.scene.add(this.veil, this.gate);
     this.light.position.set(0, 0, 160);
     this.scene.add(far, board, this.ambient, this.light);
     for (const [name, x, y, size] of PROPS) this.addProp(name, name, x, y, size);
@@ -82,6 +98,9 @@ export class Stage {
     this.camera.aspect = aspect;
     this.camera.position.z = visible / 2 / Math.tan((this.camera.fov * Math.PI) / 360);
     this.camera.updateProjectionMatrix();
+    // картина закрывает экран целиком, на широком — по центру с тёмными полями из размытого двора
+    const img = tex('menu').image as HTMLImageElement, r = img.width / img.height, tall = Math.max(visible, Math.min(visible * aspect, visible * 0.6) / r) * 1.03;
+    this.gate.scale.set(tall * r, tall, 1);
   }
 
   flash(x: number, y: number, color: number, power: number) {
@@ -92,6 +111,7 @@ export class Stage {
 
   step(dt: number, t: number) {
     this.time.value = t;
+    this.menu.step(dt); this.gate.material.uniforms.a.value = Math.min(1, this.menu.v); this.veil.material.opacity = Math.max(0, Math.min(1, this.menu.v)); this.gate.visible = this.veil.visible = this.menu.v > 0.01;
     this.dim.step(dt); this.power.step(dt); this.shake.step(dt);
     for (const p of Object.values(this.props)) p.step(dt);
     for (const [p, m] of this.venoms) m.color.setScalar(Math.max(0, Math.min(1, p.show.v)) * (0.75 + 0.25 * Math.sin(t * 2.6)));

@@ -28,6 +28,14 @@ test('соперник не видит скрытого: рука, колоды 
   }
 });
 
+test('сохранённая партия продолжается точно так же', () => {
+  const a = new Match('save'), rnd = () => 0.3, step = (m: Match) => m.apply(decide('normal', m.viewOf(m.acting), rnd));
+  for (let i = 0; i < 9; i++) step(a);
+  const b = Match.load(a.save())!;
+  for (let i = 0; i < 12 && !a.state.winner; i++) expect(step(b)).toEqual(step(a));
+  expect(Match.load(null)).toBeNull(); expect(Match.load('мусор')).toBeNull();
+});
+
 test('уровни отличаются по силе', () => {
   const ne = run('normal', 'easy', 300), hn = run('hard', 'normal', 200), all = [...ne.g, ...hn.g];
   const why = Object.fromEntries([...new Set(all.map((x) => x.reason))].map((r) => [r, all.filter((x) => x.reason === r).length]));

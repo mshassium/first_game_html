@@ -22,7 +22,8 @@ const halves = [half(true), half(false)];
 export class CardView {
   group = new THREE.Group();
   x: Spring; y: Spring; z = new Spring(0, 200, 24); size: Spring; roll = new Spring(0); flip = new Spring(1, 90, 15);
-  tiltX = new Spring(0, 200, 16); tiltY = new Spring(0, 200, 16);
+  /** В руке карта жёсткая: ни наклона, ни отдачи пружин (решение Rail). Наклон остаётся только в полёте. */
+  calm = false;
   glow = new Spring(GLOW.rest, 110, 18); focus = new Spring(0, 110, 20); fade = new Spring(1, 120, 22);
   /** Порядок в слое; активная карта всегда выше стола. */
   order = 10;
@@ -49,10 +50,11 @@ export class CardView {
   remove() { this.shadowMesh.removeFromParent(); this.group.removeFromParent(); for (const m of [this.front, this.back, this.edge, this.shadow]) m.dispose(); }
 
   step(dt: number, dim: number) {
-    for (const s of [this.x, this.y, this.z, this.size, this.roll, this.flip, this.tiltX, this.tiltY, this.glow, this.focus, this.fade]) s.step(dt);
+    for (const s of [this.x, this.y, this.z, this.size, this.roll, this.flip, this.glow, this.focus, this.fade]) s.step(dt);
+    const lean = this.calm ? 0 : 1; for (const s of [this.x, this.y, this.z, this.size, this.roll]) s.c = this.calm ? 2.1 * Math.sqrt(s.k) : s.soft;
     const h = this.size.v, lift = Math.max(0, this.z.v), a = Math.max(0, Math.min(1, this.fade.v));
     // карта в полёте клонится против движения
-    const ry = Math.max(-0.7, Math.min(0.7, this.x.d * 0.00032)) + this.tiltY.v, rx = Math.max(-0.7, Math.min(0.7, -this.y.d * 0.0003)) + this.tiltX.v;
+    const ry = Math.max(-0.7, Math.min(0.7, this.x.d * 0.00032)) * lean, rx = Math.max(-0.7, Math.min(0.7, -this.y.d * 0.0003)) * lean;
     const turn = ((1 - Math.max(-1.15, Math.min(1.15, this.flip.v))) * Math.PI) / 2;
     this.group.position.set(this.x.v, this.y.v, lift); this.group.scale.setScalar(h); this.group.rotation.set(rx, ry + turn, this.roll.v);
     const up = Math.cos(ry + turn) > 0;

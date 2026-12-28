@@ -10,7 +10,7 @@ export const LAYOUT = {
   midY: 752, cardH: 266, step: 46, handGap: 186,
   row: { me: 1005, foe: 505 }, bowl: { me: [128, 1325], foe: [128, 205] }, altar: { me: [950, 1312], foe: [945, 193] }, deckH: { me: 165, foe: 158 },
   /** Угрозы лежат под рядом того, кому они грозят. */
-  threat: { me: 1372, foe: 752 }, sealX: 330, trapX: 750, trapStep: 38, threatH: 134,
+  threat: { me: 1372, foe: 752 }, sealX: 330, trapX: 750, trapStep: 38, threatH: 134, sealH: 92, captiveH: 178,
   hand: { me: { y: 1662 }, foe: { y: 78, h: 240 } },
 };
 

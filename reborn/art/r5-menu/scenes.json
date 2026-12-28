@@ -1,0 +1,27 @@
+{
+ "gate": {
+  "w": 832,
+  "h": 1472,
+  "prompt": "Vertical title screen background for a premium fantasy card game. An ancient ruined temple courtyard at dusk seen from eye level, symmetrical composition: a wide weathered stone stairway leads to a huge round stone sun gate in the centre of the picture, its carved bronze sun disc glowing with soft warm golden light. Left side of the scene is alive: moss, ivy, ferns, small white flowers, clear turquoise water running down the steps. Right side is scorched: black volcanic rock, thin glowing lava cracks, charred roots, embers in the air. Broken columns frame both sides. The upper third is calm hazy dusk sky with soft clouds, uncluttered. The lower third is calm dark stone steps, uncluttered and in soft shadow. Fireflies on the left, embers on the right. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
+ },
+ "logo": {
+  "w": 1024,
+  "h": 512,
+  "prompt": "Game logo, the word \"F!RST\" in one straight row: five gigantic bold three-dimensional characters F, exclamation mark, R, S, T carved from weathered warm grey stone with chipped edges and thin bronze edging, slab serif, front view. Glowing cracks in the stone: ice blue in the F, golden in the exclamation mark, fiery orange in the R, violet in the S, green in the T with a little ivy. Isolated on a plain flat pure black background, no other objects, no other text. Hand-painted AAA fantasy collectible card game logo, mature and premium, rich painterly texture."
+ },
+ "slab": {
+  "w": 1024,
+  "h": 320,
+  "prompt": "A single wide horizontal game menu button, front view, perfectly straight, isolated and centered on a plain flat pure white background, no shadow. A long slab of dark weathered stone with a calm smooth empty middle, framed by a slim aged bronze border with fine relief ornament and one small silver stud at the left end and one at the right end. A little moss on the corners. The middle is empty and even, darker than the frame. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
+ },
+ "panel": {
+  "w": 768,
+  "h": 1024,
+  "prompt": "A single vertical stone tablet for a game settings window, front view, perfectly straight, isolated and centered on a plain flat pure white background, no shadow. Dark weathered stone with a large calm smooth empty middle, slim aged bronze frame with fine relief ornament, small silver studs in the corners, a small bronze sun ornament at the top centre, a little moss on the lower corners. The middle is empty, even and dark. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
+ },
+ "medal": {
+  "w": 512,
+  "h": 512,
+  "prompt": "A single small round bronze game button, front view, isolated and centered on a plain flat pure white background, no shadow. Aged bronze ring with fine relief, dark stone inside, and three short thick horizontal bronze bars stacked one above another in the middle, menu icon. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
+ }
+}
