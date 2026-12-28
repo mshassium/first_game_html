@@ -1,0 +1,223 @@
+{
+  "title": "Оживший плакат из трёх фигур",
+  "text": "Правило: персонаж собран из простых фигур, эмоцию дают глаза, ноги и наклон. Настроение: звонкое, быстрое, нахальное. Форма: крупная плоская геометрия, буква и есть тело. Цвет: чистые плашки с зерном печати. Движение: резкие превращения одной фигуры в другую.",
+  "palette": [],
+  "tags": [
+    "2D",
+    "вектор",
+    "ризограф"
+  ],
+  "items": [
+    {
+      "file": "steam-39c0f15d.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/572890/ss_debaf976a994b833851ec930c52a369322f781ca.1920x1080.jpg?t=1781274905",
+      "page": "https://store.steampowered.com/app/572890/",
+      "title": "Pikuniku — screenshot 1",
+      "credit": "Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub",
+      "license": "© Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub — moodboard only",
+      "api": "steam",
+      "query": "Pikuniku",
+      "generated": false,
+      "note": "одинаковые стоят башней, их легко сосчитать",
+      "w": 1600,
+      "h": 1000,
+      "sha1": "39c0f15d0ce1ce66a29279359f811ed84e92e35d"
+    },
+    {
+      "file": "steam-48f08ef8.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/572890/ss_ab661c07bd8b30ee0823207a7d3d59bc39007984.1920x1080.jpg?t=1781274905",
+      "page": "https://store.steampowered.com/app/572890/",
+      "title": "Pikuniku — screenshot 2",
+      "credit": "Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub",
+      "license": "© Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub — moodboard only",
+      "api": "steam",
+      "query": "Pikuniku",
+      "generated": false,
+      "note": "минимум деталей, внимание на герое",
+      "w": 1600,
+      "h": 1000,
+      "sha1": "48f08ef81b1ee27eb2f2556ebe90aa33664e9c4d"
+    },
+    {
+      "file": "steam-c3d724fa.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1210550/ss_bae527688db4fc2cea67d8693994edae720d99cc.1920x1080.jpg?t=1729100094",
+      "page": "https://store.steampowered.com/app/1210550/",
+      "title": "Hohokum — screenshot 1",
+      "credit": "Honeyslug, Richard Hogg",
+      "license": "© Honeyslug, Richard Hogg — moodboard only",
+      "api": "steam",
+      "query": "Hohokum",
+      "generated": false,
+      "note": "ограниченная палитра, ясные силуэты",
+      "w": 1600,
+      "h": 900,
+      "sha1": "c3d724faed05610fed372279c794afd1ca0e94f4"
+    },
+    {
+      "file": "steam-5ad669dc.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1210550/ss_8a4b04f7b903c208081ba9353e21bbd9e09882f5.1920x1080.jpg?t=1729100094",
+      "page": "https://store.steampowered.com/app/1210550/",
+      "title": "Hohokum — screenshot 2",
+      "credit": "Honeyslug, Richard Hogg",
+      "license": "© Honeyslug, Richard Hogg — moodboard only",
+      "api": "steam",
+      "query": "Hohokum",
+      "generated": false,
+      "note": "богатый мир из плоских плашек",
+      "w": 1600,
+      "h": 900,
+      "sha1": "5ad669dc0735211d653522f78ae92d421a38434e"
+    },
+    {
+      "file": "steam-3c89c0d2.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/861540/ss_34c9e63f73c668bcde5dd4671e944c09e1c169b5.1920x1080.jpg?t=1761845135",
+      "page": "https://store.steampowered.com/app/861540/",
+      "title": "Dicey Dungeons — screenshot 1",
+      "credit": "Terry Cavanagh",
+      "license": "© Terry Cavanagh — moodboard only",
+      "api": "steam",
+      "query": "Dicey Dungeons",
+      "generated": false,
+      "note": "карточки и персонажи в одном плоском стиле",
+      "w": 1600,
+      "h": 900,
+      "sha1": "3c89c0d2bc763bcb7ac9aca15631d771fb3b548d"
+    },
+    {
+      "file": "steam-7641e866.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/861540/ss_b61fb9b76ab03bdea062e7415001a9fd61e64f3f.1920x1080.jpg?t=1761845135",
+      "page": "https://store.steampowered.com/app/861540/",
+      "title": "Dicey Dungeons — screenshot 2",
+      "credit": "Terry Cavanagh",
+      "license": "© Terry Cavanagh — moodboard only",
+      "api": "steam",
+      "query": "Dicey Dungeons",
+      "generated": false,
+      "note": "кубик с характером на сцене, прожектор",
+      "w": 1600,
+      "h": 900,
+      "sha1": "7641e86625cf2862ac57307b46fd7731f3477a83"
+    },
+    {
+      "file": "arena-92b86713.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIyOTc3MTAwMS9vcmlnaW5hbF8wMTQ3OGU0YWIyZmQ5YTBhM2M1MDlkNTYwOTkxMjE1MC5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sInN0cmlwRXhpZiI6dHJ1ZSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19?bc=0",
+      "page": "https://www.are.na/block/29771001",
+      "title": "gsfrjoyauaewyjf?format=jpg-name=medium",
+      "credit": "Sam Dal Monte · Are.na",
+      "license": "unknown (repost) — moodboard only",
+      "api": "arena",
+      "query": "geometric character illustration",
+      "generated": false,
+      "note": "движение из нескольких простых фигур",
+      "w": 1080,
+      "h": 1080,
+      "sha1": "92b86713ae6b744549b155ed8373a5fda279a608"
+    },
+    {
+      "file": "arena-ac854756.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIxMDQ5Mjg0L29yaWdpbmFsXzc2MDVjOGQ1MzlhMDA5ODFiYWMyYTI1MTE5NWMxNGI3LmpwZyIsImVkaXRzIjp7InJlc2l6ZSI6eyJ3aWR0aCI6MTgwMCwiaGVpZ2h0IjoxODAwLCJmaXQiOiJpbnNpZGUiLCJ3aXRob3V0RW5sYXJnZW1lbnQiOnRydWV9LCJ3ZWJwIjp7InF1YWxpdHkiOjc1fSwic3RyaXBFeGlmIjp0cnVlLCJqcGVnIjp7InF1YWxpdHkiOjc1fSwicm90YXRlIjpudWxsfX0=?bc=1",
+      "page": "https://www.are.na/block/1049284",
+      "title": "Poster by Ostengruppe",
+      "credit": "fidacura ꩜ · Are.na",
+      "license": "unknown (repost) — moodboard only",
+      "api": "arena",
+      "query": "geometric character illustration",
+      "generated": false,
+      "note": "любая фигура с лицом становится персонажем",
+      "w": 364,
+      "h": 524,
+      "sha1": "ac854756af329e676578b2e35e4e57850e83b5fc"
+    },
+    {
+      "file": "steam-e1d318e6.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/702680/ss_906fb4ceb336890d6cb2f8649dda376b6b1de928.1920x1080.jpg?t=1729099524",
+      "page": "https://store.steampowered.com/app/702680/",
+      "title": "Wattam — screenshot 1",
+      "credit": "Funomena",
+      "license": "© Funomena — moodboard only",
+      "api": "steam",
+      "query": "Wattam",
+      "generated": false,
+      "note": "праздник победы, конфетти, общий восторг",
+      "w": 1600,
+      "h": 862,
+      "sha1": "e1d318e6dea89549d8860a0f5523c1ee61fda130"
+    },
+    {
+      "file": "steam-cc0242f8.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/702680/ss_a57347b8e2d1984d0845af5db02f46b4aea089df.1920x1080.jpg?t=1729099524",
+      "page": "https://store.steampowered.com/app/702680/",
+      "title": "Wattam — screenshot 2",
+      "credit": "Funomena",
+      "license": "© Funomena — moodboard only",
+      "api": "steam",
+      "query": "Wattam",
+      "generated": false,
+      "note": "обычный предмет с ножками уже смешной",
+      "w": 1600,
+      "h": 900,
+      "sha1": "cc0242f8835cfce3f3c51fb10a8d5f8af17ae060"
+    }
+  ],
+  "pros": [
+    "лучше всего читается на телефоне",
+    "анимация кодом надёжна",
+    "быстрая загрузка"
+  ],
+  "cons": [
+    "меньше фактуры и глубины",
+    "без хороших глаз и поз выглядит как приложение"
+  ],
+  "dropped": [
+    {
+      "file": "steam-18a9e507.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220780/ss_73e40e9d0fb3e79c4c83384f84615b86a14b0dc5.1920x1080.jpg?t=1758896562",
+      "sha1": "18a9e507c709fc4b740756908097c8c9699bd949"
+    },
+    {
+      "file": "steam-8ad9f5ba.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/220780/ss_60eb235e73b8030607392244f036f8922cb42913.1920x1080.jpg?t=1758896562",
+      "sha1": "8ad9f5bafad5e05c3cb48230912b2758e2aafe59"
+    },
+    {
+      "file": "steam-1cd9a990.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3807690/0793aaf386d9ad56bcef201fb10b97dfb4eebcbb/ss_0793aaf386d9ad56bcef201fb10b97dfb4eebcbb.1920x1080.jpg?t=1796977149",
+      "sha1": "1cd9a990eb81af2772e747f2d38cb475f9a58f6a"
+    },
+    {
+      "file": "steam-4eb17881.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3807690/c57c47ccc45cb9960f10dd39ea9d788485f0e333/ss_c57c47ccc45cb9960f10dd39ea9d788485f0e333.1920x1080.jpg?t=1796977149",
+      "sha1": "4eb178815793910f0665bae3c582bab4e07c2056"
+    },
+    {
+      "file": "steam-7ae342a9.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1503530/ss_27ea2fd8df763383569b9cceb5a94c9cbc989cf2.1920x1080.jpg?t=1747943445",
+      "sha1": "7ae342a9e64a5cb3971a1cd38c42b85e9356348d"
+    },
+    {
+      "file": "steam-cf08c2c2.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1503530/ss_dd6919a98033a82614791a6d4591f5e1637a608d.1920x1080.jpg?t=1747943445",
+      "sha1": "cf08c2c21b8832ba5a1403a7d0d6d2002b5d68b7"
+    },
+    {
+      "file": "arena-3802afb3.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIzMzE3MzMvb3JpZ2luYWxfODY4OTRmZGIwODMxYzJkZjJlMjUwZTRhMDI4MGNlMmMuanBnIiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxODAwLCJoZWlnaHQiOjE4MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJzdHJpcEV4aWYiOnRydWUsImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==?bc=1",
+      "sha1": "3802afb3cba51094a8cf816fdff8361312c52383"
+    },
+    {
+      "file": "artstation-cb6cb5ba.jpg",
+      "url": "https://cdnb.artstation.com/p/assets/images/images/094/058/493/original/nikoleta-alexandraki-hummingbird-priestess.webp?1764327524",
+      "sha1": "cb6cb5bad2a321273a8d5d952c78bb08ca49e808"
+    },
+    {
+      "file": "artstation-8cb6362a.jpg",
+      "url": "https://cdnb.artstation.com/p/assets/images/images/060/294/037/original/designgeo-bf04ad90075443-614e246d6cf1f.jpg?1678244138",
+      "sha1": "8cb6362a0af1b9acfeea4115f4ff26f4c01daed5"
+    },
+    {
+      "file": "artstation-2bf8fc34.webp",
+      "url": "https://cdna.artstation.com/p/assets/images/images/101/491/226/original/midnight-arts-img-20260811-wa0010.webp?1786402413",
+      "sha1": "2bf8fc34a900fc2806889d0f412d88b0b87a81b4"
+    }
+  ]
+}

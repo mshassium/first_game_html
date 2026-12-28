@@ -1,0 +1,414 @@
+{
+  "title": "Стиль, раунд 1",
+  "subtitle": "F!RST Reborn: 4 направления для живых букв",
+  "question": "Какое направление ближе? Отметь картинки и напиши, что из них взять",
+  "mode": "single",
+  "options": [
+    {
+      "id": "plasticine",
+      "title": "Пластилиновый мультик на столе у режиссёра",
+      "text": "Правило: всё вылеплено руками, видны отпечатки пальцев. Настроение: тёплый смешной кукольный мультфильм под мягкой лампой. Форма: пухлые кривоватые буквы с глазами. Цвет: сочный пластилин на спокойном фоне. Движение рывками по 12 кадров, при ударе тело сминается.",
+      "palette": [],
+      "tags": [
+        "3D или 3D-рендер в 2D",
+        "тактильно",
+        "12 кадров"
+      ],
+      "pros": [
+        "кража и ловушка смешные сами по себе",
+        "срастание очень наглядно: комки слепляются"
+      ],
+      "cons": [
+        "нужны хорошие модели и много поз",
+        "легко сделать дёшево"
+      ],
+      "media": [
+        {
+          "src": "../../refs/plasticine/steam-17d0fc80.jpg",
+          "caption": "сцена как освещённая коробка",
+          "source": "https://store.steampowered.com/app/924750/",
+          "credit": "Slow Bros.",
+          "license": "© Slow Bros. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-3e99b601.jpg",
+          "caption": "следы лепки, глаза навыкате, буква на теле",
+          "source": "https://store.steampowered.com/app/334120/",
+          "credit": "Pencil Test Studios",
+          "license": "© Pencil Test Studios — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-5adb5439.jpg",
+          "caption": "цветной свет меняет настроение сцены",
+          "source": "https://store.steampowered.com/app/334120/",
+          "credit": "Pencil Test Studios",
+          "license": "© Pencil Test Studios — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-333f8d44.jpg",
+          "caption": "тёплый свет на рукодельных предметах",
+          "source": "https://store.steampowered.com/app/757300/",
+          "credit": "btf",
+          "license": "© btf — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-cd57e1fd.jpg",
+          "caption": "мир как настоящий макет",
+          "source": "https://store.steampowered.com/app/757300/",
+          "credit": "btf",
+          "license": "© btf — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/arena-b7b5dd07.jpg",
+          "caption": "мягкое тело и нелепая поза дают юмор",
+          "source": "https://www.are.na/block/54755966",
+          "credit": "Ricardo Matos · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/arena-f4881031.jpg",
+          "caption": "простая голова-форма, характер в глазах",
+          "source": "https://www.are.na/block/16452352",
+          "credit": "Nacho D · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/artstation-4fd04def.jpg",
+          "caption": "блок с руками и ногами: так может ожить буква",
+          "source": "https://www.artstation.com/artwork/QeRQL",
+          "credit": "Joseph MacDonald",
+          "license": "© the author — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-2eeea926.jpg",
+          "caption": "кукольная фактура, дымка, контраст размеров",
+          "source": "https://store.steampowered.com/app/2863640/",
+          "credit": "MoonHood",
+          "license": "© MoonHood — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-085c5362.jpg",
+          "caption": "огонёк как цель взгляда в кукольном мире",
+          "source": "https://store.steampowered.com/app/2863640/",
+          "credit": "MoonHood",
+          "license": "© MoonHood — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/plasticine/steam-eec3fbaf.jpg",
+          "caption": "фактура самодельной декорации",
+          "source": "https://store.steampowered.com/app/330260/",
+          "credit": "Cockroach Inc.",
+          "license": "© Cockroach Inc. — moodboard only",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "ink30s",
+      "title": "Чернильный мультик 1930-х, где цветные только буквы",
+      "text": "Правило: мир чёрно-белый, цвет есть только у букв. Настроение: джаз, хулиганство, погоня. Форма: резиновые руки и ноги, глаза-пирожки, толстый контур. Цвет: сливочная бумага, чернила и пять цветов букв. Движение пружинит в такт музыке.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "контур",
+        "в такт музыке"
+      ],
+      "pros": [
+        "буквы видны мгновенно",
+        "выразительная анимация",
+        "характер соперника"
+      ],
+      "cons": [
+        "много рисованных поз",
+        "сравнят с Cuphead"
+      ],
+      "media": [
+        {
+          "src": "../../refs/ink30s/steam-415de3db.jpg",
+          "caption": "чистая поза на ровном фоне, хорошо для телефона",
+          "source": "https://store.steampowered.com/app/268910/",
+          "credit": "Studio MDHR Entertainment Inc.",
+          "license": "© Studio MDHR Entertainment Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/steam-125ae3b5.jpg",
+          "caption": "соперник нависает над полем и кривляется",
+          "source": "https://store.steampowered.com/app/268910/",
+          "credit": "Studio MDHR Entertainment Inc.",
+          "license": "© Studio MDHR Entertainment Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/steam-2635aee2.jpg",
+          "caption": "чернила и один тёплый тон",
+          "source": "https://store.steampowered.com/app/622650/",
+          "credit": "Joey Drew Studios",
+          "license": "© Joey Drew Studios — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/steam-7ed97adb.jpg",
+          "caption": "злость соперника читается сразу",
+          "source": "https://store.steampowered.com/app/2416450/",
+          "credit": "Fumi Games",
+          "license": "© Fumi Games — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/steam-0aa8976d.jpg",
+          "caption": "чёрно-белый мир: на нём засветятся цветные буквы",
+          "source": "https://store.steampowered.com/app/2416450/",
+          "credit": "Fumi Games",
+          "license": "© Fumi Games — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/steam-27e76e8b.jpg",
+          "caption": "крупный соперник сзади, поле впереди",
+          "source": "https://store.steampowered.com/app/2444350/",
+          "credit": "Xixo Games Studio",
+          "license": "© Xixo Games Studio — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/steam-b828e14a.jpg",
+          "caption": "много действия, фигуры отделены контуром",
+          "source": "https://store.steampowered.com/app/2444350/",
+          "credit": "Xixo Games Studio",
+          "license": "© Xixo Games Studio — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/arena-f7d970a4.jpg",
+          "caption": "команда разных силуэтов в одном стиле",
+          "source": "https://www.are.na/block/26585828",
+          "credit": "Val Pieŭnioŭ · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/arena-9b71eae2.jpg",
+          "caption": "один персонаж и много выразительных поз",
+          "source": "https://www.are.na/block/51962608",
+          "credit": "eliana ​ · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/ink30s/artstation-c190bd08.jpg",
+          "caption": "предмет вместо головы, перчатки и ботинки",
+          "source": "https://www.artstation.com/artwork/gnbzm",
+          "credit": "Ar Batzman",
+          "license": "© the author — moodboard only",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "poster",
+      "title": "Оживший плакат из трёх фигур",
+      "text": "Правило: персонаж собран из простых фигур, эмоцию дают глаза, ноги и наклон. Настроение: звонкое, быстрое, нахальное. Форма: крупная плоская геометрия, буква и есть тело. Цвет: чистые плашки с зерном печати. Движение: резкие превращения одной фигуры в другую.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "вектор",
+        "ризограф"
+      ],
+      "pros": [
+        "лучше всего читается на телефоне",
+        "анимация кодом надёжна",
+        "быстрая загрузка"
+      ],
+      "cons": [
+        "меньше фактуры и глубины",
+        "без хороших глаз и поз выглядит как приложение"
+      ],
+      "media": [
+        {
+          "src": "../../refs/poster/steam-39c0f15d.jpg",
+          "caption": "одинаковые стоят башней, их легко сосчитать",
+          "source": "https://store.steampowered.com/app/572890/",
+          "credit": "Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub",
+          "license": "© Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-48f08ef8.jpg",
+          "caption": "минимум деталей, внимание на герое",
+          "source": "https://store.steampowered.com/app/572890/",
+          "credit": "Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub",
+          "license": "© Arnaud De Bock, Rémi Forcadell, Alan Zucconi, Calum Bowen, Sectordub — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-c3d724fa.jpg",
+          "caption": "ограниченная палитра, ясные силуэты",
+          "source": "https://store.steampowered.com/app/1210550/",
+          "credit": "Honeyslug, Richard Hogg",
+          "license": "© Honeyslug, Richard Hogg — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-5ad669dc.jpg",
+          "caption": "богатый мир из плоских плашек",
+          "source": "https://store.steampowered.com/app/1210550/",
+          "credit": "Honeyslug, Richard Hogg",
+          "license": "© Honeyslug, Richard Hogg — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-3c89c0d2.jpg",
+          "caption": "карточки и персонажи в одном плоском стиле",
+          "source": "https://store.steampowered.com/app/861540/",
+          "credit": "Terry Cavanagh",
+          "license": "© Terry Cavanagh — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-7641e866.jpg",
+          "caption": "кубик с характером на сцене, прожектор",
+          "source": "https://store.steampowered.com/app/861540/",
+          "credit": "Terry Cavanagh",
+          "license": "© Terry Cavanagh — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/arena-92b86713.jpg",
+          "caption": "движение из нескольких простых фигур",
+          "source": "https://www.are.na/block/29771001",
+          "credit": "Sam Dal Monte · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/arena-ac854756.jpg",
+          "caption": "любая фигура с лицом становится персонажем",
+          "source": "https://www.are.na/block/1049284",
+          "credit": "fidacura ꩜ · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-e1d318e6.jpg",
+          "caption": "праздник победы, конфетти, общий восторг",
+          "source": "https://store.steampowered.com/app/702680/",
+          "credit": "Funomena",
+          "license": "© Funomena — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/poster/steam-cc0242f8.jpg",
+          "caption": "обычный предмет с ножками уже смешной",
+          "source": "https://store.steampowered.com/app/702680/",
+          "credit": "Funomena",
+          "license": "© Funomena — moodboard only",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "nightspirits",
+      "title": "Ночные духи: силуэты с горящими глазами",
+      "text": "Правило: светится только живое. Настроение: проказы в лесу после полуночи. Форма: чёрные силуэты букв с огромными глазами. Цвет: глубокая ночь, у каждой буквы свой свет. Перед победой пятеро зажигают всю поляну.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "свет",
+        "силуэты"
+      ],
+      "pros": [
+        "самый эффектный финал",
+        "мало деталей, много эмоции в глазах"
+      ],
+      "cons": [
+        "тёмная картинка на улице",
+        "силуэты букв можно спутать"
+      ],
+      "media": [
+        {
+          "src": "../../refs/nightspirits/steam-41af48dd.jpg",
+          "caption": "силуэты с одним глазом, яркий плоский фон",
+          "source": "https://store.steampowered.com/app/2383200/",
+          "credit": "SAS CO.,LTD.",
+          "license": "© SAS CO.,LTD. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-ae90e463.jpg",
+          "caption": "толпа одинаковых силуэтов как отряд",
+          "source": "https://store.steampowered.com/app/2383200/",
+          "credit": "SAS CO.,LTD.",
+          "license": "© SAS CO.,LTD. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-b77997de.jpg",
+          "caption": "угроза понятна по одному силуэту",
+          "source": "https://store.steampowered.com/app/48000/",
+          "credit": "Playdead",
+          "license": "© Playdead — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-6431ccbe.jpg",
+          "caption": "туман разделяет планы",
+          "source": "https://store.steampowered.com/app/48000/",
+          "credit": "Playdead",
+          "license": "© Playdead — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-ec5fbc34.jpg",
+          "caption": "маленький источник света собирает взгляд",
+          "source": "https://store.steampowered.com/app/1057090/",
+          "credit": "Moon Studios GmbH",
+          "license": "© Moon Studios GmbH — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-3d59cd22.jpg",
+          "caption": "светящиеся существа видны в темноте",
+          "source": "https://store.steampowered.com/app/201420/",
+          "credit": "Two Tribes",
+          "license": "© Two Tribes — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/arena-ccd5cab8.jpg",
+          "caption": "свет из одной точки в ночном лесу",
+          "source": "https://www.are.na/block/51454759",
+          "credit": "Kim Plowright · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-28982f77.jpg",
+          "caption": "чёрный передний план, сияющая глубина",
+          "source": "https://store.steampowered.com/app/269670/",
+          "credit": "Frogmind",
+          "license": "© Frogmind — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/nightspirits/steam-4b20f221.jpg",
+          "caption": "чёрная форма на огненном фоне",
+          "source": "https://store.steampowered.com/app/269670/",
+          "credit": "Frogmind",
+          "license": "© Frogmind — moodboard only",
+          "generated": false
+        }
+      ]
+    }
+  ]
+}
