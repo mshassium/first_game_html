@@ -1,0 +1,129 @@
+{
+  "title": "Три игровых стола",
+  "subtitle": "Персонажей нет, герой карта-буква. На миниатюре видна только середина, нажми на картинку, чтобы открыть целиком. Это эскизы.",
+  "question": "Какой стол ближе? Можно взять стол из одного, карты из другого: отметь картинки и напиши в комментарии.",
+  "mode": "multi",
+  "options": [
+    {
+      "id": "t2-forge",
+      "title": "1. Кованый стол",
+      "text": "Старый дуб, железо и золото. У соперника угли и красные кристаллы, у тебя мох и синие. Карты как тяжёлые кованые щиты.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Ближе всего к Hearthstone и Artifact",
+        "карты самые весомые"
+      ],
+      "cons": [
+        "Самый привычный вид, меньше своего лица"
+      ],
+      "media": [
+        {
+          "src": "../../refs/t2-forge/gen-69ae5fe2.jpg",
+          "caption": "Партия",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t2-forge/gen-6ec7a416.jpg",
+          "caption": "S: клинок рассекает карту соперника",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t2-forge/gen-5a8148b6.jpg",
+          "caption": "Пять карт",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t2-ruins",
+      "title": "2. Древний двор",
+      "text": "Каменные плиты под открытым небом. Соперник приходит с выжженной земли, ты с травы и воды. Карты как картины маслом, буквы вырезаны из камня.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Две стороны спорят сильнее всего",
+        "светлый стол, карты хорошо видны"
+      ],
+      "cons": [
+        "Рамы карт пока скромные"
+      ],
+      "media": [
+        {
+          "src": "../../refs/t2-ruins/gen-5d6c2696.jpg",
+          "caption": "Партия",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t2-ruins/gen-d386fd07.jpg",
+          "caption": "R: феникс возвращает карту",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t2-ruins/gen-9ca5e1f2.jpg",
+          "caption": "Пять карт",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t2-astral",
+      "title": "3. Звёздный механизм",
+      "text": "Синяя эмаль, золотые кольца, бирюзовый свет. Карты как золотые окна в космос, буквы из цельного кристалла.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Самый нарядный",
+        "кольца стола могут вращаться и загораться"
+      ],
+      "cons": [
+        "Много золота",
+        "середина стола пока пустая и серая"
+      ],
+      "media": [
+        {
+          "src": "../../refs/t2-astral/gen-6058a93c.jpg",
+          "caption": "Партия",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t2-astral/gen-d99d8488.jpg",
+          "caption": "F: печать запирает запрещённую букву",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t2-astral/gen-b876e086.jpg",
+          "caption": "Пять карт",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    }
+  ]
+}

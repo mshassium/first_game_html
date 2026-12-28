@@ -1,0 +1,60 @@
+{
+  "title": "1. Кованый стол",
+  "text": "Старый дуб, железо и золото. У соперника угли и красные кристаллы, у тебя мох и синие. Карты как тяжёлые кованые щиты.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-69ae5fe2.jpg",
+      "url": "",
+      "page": "",
+      "title": "Партия",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "69ae5fe26fdc6aa5d2bbc953d7def38cc583e364"
+    },
+    {
+      "file": "gen-6ec7a416.jpg",
+      "url": "",
+      "page": "",
+      "title": "S: клинок рассекает карту соперника",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "6ec7a41689ca5791e0881c321f09e0eaf722391f"
+    },
+    {
+      "file": "gen-5a8148b6.jpg",
+      "url": "",
+      "page": "",
+      "title": "Пять карт",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 1600,
+      "h": 437,
+      "sha1": "5a8148b63b42e54b32ddd068d025e5f53ffa1c9c"
+    }
+  ],
+  "pros": [
+    "Ближе всего к Hearthstone и Artifact",
+    "карты самые весомые"
+  ],
+  "cons": [
+    "Самый привычный вид, меньше своего лица"
+  ]
+}

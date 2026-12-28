@@ -1,0 +1,61 @@
+{
+  "title": "3. Звёздный механизм",
+  "text": "Синяя эмаль, золотые кольца, бирюзовый свет. Карты как золотые окна в космос, буквы из цельного кристалла.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-6058a93c.jpg",
+      "url": "",
+      "page": "",
+      "title": "Партия",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "6058a93c2733ff0988d2f231544669f01bb45258"
+    },
+    {
+      "file": "gen-d99d8488.jpg",
+      "url": "",
+      "page": "",
+      "title": "F: печать запирает запрещённую букву",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "d99d84889a42eea2f0d239f6cdd22a023f042ea2"
+    },
+    {
+      "file": "gen-b876e086.jpg",
+      "url": "",
+      "page": "",
+      "title": "Пять карт",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 1600,
+      "h": 437,
+      "sha1": "b876e0861b68336b4e4a6f23f50325c27d091366"
+    }
+  ],
+  "pros": [
+    "Самый нарядный",
+    "кольца стола могут вращаться и загораться"
+  ],
+  "cons": [
+    "Много золота",
+    "середина стола пока пустая и серая"
+  ]
+}

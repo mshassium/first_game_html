@@ -1,0 +1,60 @@
+{
+  "title": "2. Древний двор",
+  "text": "Каменные плиты под открытым небом. Соперник приходит с выжженной земли, ты с травы и воды. Карты как картины маслом, буквы вырезаны из камня.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-5d6c2696.jpg",
+      "url": "",
+      "page": "",
+      "title": "Партия",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "5d6c269699d51fe4a65fceb87bb05254aff3cb20"
+    },
+    {
+      "file": "gen-d386fd07.jpg",
+      "url": "",
+      "page": "",
+      "title": "R: феникс возвращает карту",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "d386fd0763e4dfe4dd8661e22e98186cb87b63cc"
+    },
+    {
+      "file": "gen-9ca5e1f2.jpg",
+      "url": "",
+      "page": "",
+      "title": "Пять карт",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 1600,
+      "h": 437,
+      "sha1": "9ca5e1f2d83d924954e1905120aa6ffae5219a35"
+    }
+  ],
+  "pros": [
+    "Две стороны спорят сильнее всего",
+    "светлый стол, карты хорошо видны"
+  ],
+  "cons": [
+    "Рамы карт пока скромные"
+  ]
+}
