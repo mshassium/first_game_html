@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { COLOR } from '../data/tuning';
 import { tex } from './assets';
 import { tween } from './clock';
+import { Spring } from './spring';
 
 const TINT: Record<string, number> = { slash: COLOR.S, ring: COLOR.F, phoenix: COLOR.R, burst: COLOR.I, jaws: COLOR.T, sun: 0xffc060 };
 const quad = new THREE.PlaneGeometry(1, 1);
@@ -80,5 +81,17 @@ export class Sparks {
     }
     this.geo.setDrawRange(0, n);
     for (const a of ['position', 'tint', 'size']) this.geo.attributes[a].needsUpdate = true;
+  }
+}
+
+/** Мягкая кайма света вокруг карты или гнезда: «сюда можно» и «сюда не хватает». */
+export class Aura {
+  private mesh = new THREE.Mesh(quad, new THREE.MeshBasicMaterial({ map: tex('aura'), blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
+  power = new Spring(0, 90, 18); color = new THREE.Color(0xffffff);
+  constructor(scene: THREE.Scene, private phase = 0) { scene.add(this.mesh); this.mesh.visible = false; }
+  at(x: number, y: number, h: number, order: number, roll = 0) { this.mesh.position.set(x, y, 14); this.mesh.scale.set(h * 1.02, h * 1.335, 1); this.mesh.rotation.z = roll; this.mesh.renderOrder = order; }
+  step(dt: number, t: number) {
+    this.power.step(dt); const p = this.power.v; this.mesh.visible = p > 0.01;
+    this.mesh.material.color.copy(this.color).multiplyScalar(Math.max(0, p) * (0.78 + 0.22 * Math.sin(t * 3.4 + this.phase)));
   }
 }

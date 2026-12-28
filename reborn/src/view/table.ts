@@ -1,179 +1,338 @@
-import { COLOR, GLOW, LAYOUT as L, Letter, LETTERS, TIME } from '../data/tuning';
+import { COLOR, DANGER, GLOW, GOLD, LAYOUT as L, Letter, LETTERS, TIME } from '../data/tuning';
+import type { Choice, GameEvent, Side, State } from '../core/match';
 import { CardView } from './card';
 import { tween, wait } from './clock';
-import { Glow, Sparks } from './fx';
+import { Aura, Glow, Sparks } from './fx';
+import { play } from './sound';
 import { Stage, wx, wy } from './stage';
 
-type Row = Record<Letter, CardView[]>;
-const emptyRow = (): Row => ({ F: [], I: [], R: [], S: [], T: [] });
-const BOWL = { me: [128, 1325], foe: [128, 205] } as const;
-const ACTIVE = 300;
+const ACTIVE = 300, FX_UNDER = ACTIVE * 4 - 4, FX_OVER = 1600;
+const DEG = Math.PI / 180, SIDES: Side[] = ['me', 'foe'];
+const other = (s: Side): Side => (s === 'me' ? 'foe' : 'me');
+interface Half { hand: CardView[]; space: CardView[]; deck: CardView[]; left: number; traps: number }
+interface Target { index: number; x: number; y: number; w: number; h: number }
 
-/** Живой образец стола: движение, свет и пять эффектов. Правила и соперник подключаются в фазе 6. */
+/** Стол показывает события правил по одному. Сам ничего не решает: порядок карт в руке и на столе тот же, что в правилах. */
 export class Table {
-  hand: CardView[] = []; foeHand: CardView[] = []; me = emptyRow(); foe = emptyRow(); deck: CardView[] = []; busy = true;
-  private all = new Set<CardView>(); private hover: CardView | null = null; private bag: Letter[] = []; private played = 0;
-  constructor(private stage: Stage, private sparks: Sparks) {}
-
-  private make(l: Letter, x: number, y: number, h: number, up = true) {
-    const c = new CardView(l, wx(x), wy(y), h, up); this.all.add(c); c.addTo(this.stage.scene); return c;
+  now = '';
+  private half: Record<Side, Half> = { me: this.empty(), foe: this.empty() };
+  private all = new Set<CardView>(); private hover: CardView | null = null;
+  private actor: CardView | null = null; private byI = false; private myTurn = false;
+  private targets: Target[] = []; private answer: ((i: number) => void) | null = null; private mode: 'wait' | 'play' | 'pick' | 'tap' = 'wait';
+  private auras: Aura[]; private calls: Record<Side, Aura>;
+  /** Иней на гнезде буквы, которую игрок запретил сопернику: свой запрет помнит стол, чужой остаётся тайной. */
+  private frost: Aura;
+  constructor(private stage: Stage, private sparks: Sparks) {
+    this.auras = Array.from({ length: 9 }, (_, i) => new Aura(stage.scene, i * 0.5));
+    this.calls = { me: new Aura(stage.scene), foe: new Aura(stage.scene, 2) };
+    this.frost = new Aura(stage.scene, 1); this.frost.color.set(COLOR.F);
+    for (const s of SIDES) {
+      stage.addProp(`seal_${s}`, 'seal', L.sealX, L.threat[s], L.threatH).show.set(0);
+      for (let i = 0; i < 4; i++) stage.addProp(`trap_${s}_${i}`, 'trap', L.trapX + i * L.trapStep, L.threat[s], L.threatH, 1 + i * 2).show.set(0);
+    }
   }
+  private empty(): Half { return { hand: [], space: [], deck: [], left: 50, traps: 0 }; }
+  private make(l: Letter, x: number, y: number, h: number, up: boolean) { const c = new CardView(l, wx(x), wy(y), h, up); this.all.add(c); c.addTo(this.stage.scene); return c; }
   private drop(c: CardView) { c.remove(); this.all.delete(c); }
-
-  async deal(hand: string, me: string, foe: string) {
-    this.busy = true;
-    for (const c of [...this.all]) this.drop(c);
-    this.hand = []; this.foeHand = []; this.deck = []; this.me = emptyRow(); this.foe = emptyRow();
-    this.stage.calm(); this.stage.props.seal.show.set(0); this.stage.props.trap.show.set(0);
-    for (const [x, y, h] of [[945, 205, 158], [950, 1325, 165]]) for (let i = 0; i < 4; i++) { const c = this.make('I', x - i * 2, y + 3 - i * 4, h, false); c.order = 3 + i; c.castsShadow = false; this.deck.push(c); }
-    for (const l of me) this.seat(this.make(l as Letter, 950, 1325, 165, false), this.me);
-    for (const l of foe) this.seat(this.make(l as Letter, 945, 205, 158, false), this.foe);
-    for (let i = 0; i < 5; i++) { const c = this.make('I', 945, 205, 158, false); this.foeHand.push(c); }
-    await wait(250);
-    this.layout();
-    for (const row of [this.foe, this.me]) for (const l of LETTERS) for (const c of row[l]) { c.flip.t = 1; await wait(60); }
-    for (const l of hand) { this.draw(l as Letter); await wait(130); }
-    await wait(500);
-    this.busy = false;
+  private fromDeck(s: Side, l: Letter) {
+    const h = this.half[s], [x, y] = L.altar[s]; h.left--;
+    h.deck.forEach((c, i) => { c.fade.t = h.left > i * 12 ? 1 : 0; });
+    return this.make(l, x, y, L.deckH[s], false);
   }
 
-  private seat(c: CardView, row: Row) { row[c.letter].push(c); }
-  private draw(l: Letter) { const c = this.make(l, 950, 1312, 165, false); this.hand.push(c); c.flip.t = 1; this.layout(); return c; }
-  private nextLetter(): Letter {
-    if (!this.bag.length) this.bag = [...LETTERS].sort(() => Math.random() - 0.5);
-    return this.bag.pop()!;
-  }
+  // ---------------------------------------------------------------- раскладка
 
   layout() {
-    for (const [row, y, dir] of [[this.foe, L.foeY, -1], [this.me, L.meY, 1]] as const)
-      LETTERS.forEach((l, i) => row[l].forEach((c, n) => {
-        c.x.t = wx(L.slotX(i)); c.y.t = wy(y + n * L.step * dir); c.size.t = L.cardH; c.roll.t = 0; c.z.t = 0; c.order = 20 + n;
-      }));
-    const n = this.hand.length, gap = Math.min(L.handGap, 760 / Math.max(1, n - 1));
-    this.hand.forEach((c, i) => {
-      const u = i - (n - 1) / 2, up = c === this.hover && !this.busy;
-      c.x.t = wx(L.w / 2 + u * gap); c.y.t = wy(L.handY + u * u * 15 * (gap / L.handGap) - (up ? 90 : 0)); c.size.t = L.handH * (up ? 1.08 : 1);
-      c.roll.t = up ? 0 : (-u * 5.5 * Math.PI) / 180; c.z.t = up ? 90 : 12; c.order = up ? 90 : 60 + i; c.glow.t = up ? 1.1 : GLOW.rest;
-      if (!up) { c.tiltX.t = 0; c.tiltY.t = 0; }
-    });
-    this.foeHand.forEach((c, i) => { const u = i - 2; c.x.t = wx(540 + u * 96); c.y.t = wy(78 - u * u * 6); c.size.t = 240; c.roll.t = Math.PI - (u * 5 * Math.PI) / 180; c.z.t = 12; c.order = 40 + i; });
+    for (const s of SIDES) {
+      const { hand, space } = this.half[s], dir = s === 'me' ? 1 : -1, seen: Partial<Record<Letter, number>> = {};
+      for (const c of space) {
+        const n = seen[c.letter] ?? 0; seen[c.letter] = n + 1;
+        if (c === this.actor && c.focus.t) continue;
+        c.x.t = wx(L.slotX(LETTERS.indexOf(c.letter))); c.y.t = wy(L.row[s] + n * L.step * dir); c.size.t = L.cardH; c.roll.t = 0; c.z.t = 0; c.order = 20 + n;
+      }
+      const n = hand.length, { y } = L.hand[s];
+      // полная рука мельче: буква на каждой карте должна читаться
+      const h = s === 'me' ? [430, 375, 335, 310][Math.max(0, Math.min(3, n - 5))] : L.hand.foe.h;
+      if (s === 'me') {
+        const gap = Math.min(L.handGap, (1056 - h * 0.7) / Math.max(1, n - 1)), rest = this.myTurn ? 0 : 46;
+        hand.forEach((c, i) => {
+          const u = i - (n - 1) / 2, up = c === this.hover;
+          c.x.t = wx(540 + u * gap); c.y.t = wy(y + rest + u * u * 15 * (gap / L.handGap) ** 2 - (up ? 90 : 0)); c.size.t = h * (up ? 1.08 : 1);
+          c.roll.t = up ? 0 : (-u * 5.5 * DEG * gap) / L.handGap; c.z.t = up ? 90 : 12; c.order = up ? 90 : 60 + i; c.glow.t = up ? 1.1 : this.myTurn ? GLOW.rest : 0.15;
+          if (!up) c.tiltX.t = c.tiltY.t = 0;
+        });
+      } else {
+        const gap = Math.min(96, 470 / Math.max(1, n - 1));
+        hand.forEach((c, i) => { const u = i - (n - 1) / 2; c.x.t = wx(540 + u * gap); c.y.t = wy(y - u * u * 6 * (gap / 96) ** 2); c.size.t = h; c.roll.t = Math.PI - (u * 5 * DEG * gap) / 96; c.z.t = 12; c.order = 40 + i; });
+      }
+      this.callFifth(s);
+    }
   }
 
-  /** Карта под пальцем приподнимается и клонится к нему. */
-  point(x: number, y: number) {
-    if (this.busy) return;
-    const hit = this.pick(x, y);
-    if (hit !== this.hover) { this.hover = hit; this.layout(); }
-    if (hit) { hit.tiltY.t = Math.max(-1, Math.min(1, (x - hit.x.v) / 150)) * 0.3; hit.tiltX.t = -Math.max(-1, Math.min(1, (y - hit.y.v) / 215)) * 0.24; }
+  /** Команда зовёт пятого: до победы одна карта — её гнездо пульсирует, у соперника тревожным красным. */
+  private callFifth(s: Side) {
+    const { space } = this.half[s], n = (l: Letter) => space.filter((c) => c.letter === l).length, kinds = LETTERS.filter((l) => n(l));
+    const want = kinds.length === 4 ? LETTERS.find((l) => !n(l)) : LETTERS.find((l) => n(l) === 4), a = this.calls[s];
+    if (!want || kinds.length === 5) { a.power.t = 0; return; }
+    if (a.power.t === 0) play('ready', wx(L.slotX(LETTERS.indexOf(want))), s === 'me' ? 1 : 0.7);
+    a.color.set(s === 'me' ? GOLD : DANGER); a.power.t = 0.75;
+    a.at(wx(L.slotX(LETTERS.indexOf(want))), wy(L.row[s] + Math.max(0, n(want) - 1) * L.step * (s === 'me' ? 1 : -1)), L.cardH * 1.02, n(want) ? 79 : 3);
   }
-  pick(x: number, y: number) {
-    if (y < wy(L.handY - 330)) for (let i = this.hand.length - 1; i >= 0; i--) { const c = this.hand[i]; if (Math.abs(x - c.x.t) < 150 && y < c.y.t + 235) return c; }
+
+  /** Сверка картинки с правилами: расхождение — ошибка показа. */
+  check(st: State) {
+    for (const s of SIDES) {
+      const h = this.half[s], a = [h.space.map((c) => c.letter).join(''), s === 'me' ? h.hand.map((c) => c.letter).join('') : h.hand.length, h.left, h.traps].join('|');
+      const b = [st[s].space.join(''), s === 'me' ? st[s].hand.join('') : st[s].hand.length, st[s].deck.length, s === 'me' ? st.trapsOnMe : st.trapsOnFoe].join('|');
+      if (a !== b) console.error(`стол разошёлся с правилами (${s}): ${a} ≠ ${b}`);
+    }
+  }
+
+  // ------------------------------------------------------------------- игрок
+
+  private hit(x: number, y: number) {
+    let best: Target | null = null, d = Infinity;
+    for (const t of this.targets) { const dx = Math.abs(x - t.x) / t.w, dy = Math.abs(y - t.y) / t.h; if (dx < 0.5 && dy < 0.5 && dx + dy < d) { d = dx + dy; best = t; } }
+    return best;
+  }
+  private inHand(x: number, y: number) {
+    if (y < wy(L.hand.me.y - 330)) for (const c of [...this.half.me.hand].reverse()) if (Math.abs(x - c.x.t) < c.size.t * 0.35 && y < c.y.t + c.size.t * 0.55) return c;
     return null;
   }
+  point(x: number, y: number) {
+    const fromHand = this.mode === 'play' || (this.mode === 'pick' && !this.targets.length), hit = fromHand ? this.inHand(x, y) : null;
+    if (hit !== this.hover) { this.hover = hit; this.layout(); if (hit) play('hover', x, 0.6); }
+    if (hit) { hit.tiltY.t = Math.max(-1, Math.min(1, (x - hit.x.v) / 150)) * 0.3; hit.tiltX.t = -Math.max(-1, Math.min(1, (y - hit.y.v) / 215)) * 0.24; }
+  }
+  /** Касание во время анимации ничего не делает: пропуска нет (решение Rail). */
+  tap(x: number, y: number) {
+    if (!this.answer) return;
+    if (this.mode === 'tap') return this.reply(0);
+    const c = this.targets.length ? null : this.inHand(x, y), i = c ? this.half.me.hand.indexOf(c) : (this.hit(x, y)?.index ?? -1);
+    if (i >= 0) this.reply(i);
+  }
+  private reply(i: number) { const a = this.answer!; this.answer = null; this.mode = 'wait'; this.hover = null; this.targets = []; for (const u of this.auras) u.power.t = 0; a(i); }
+  private ask(mode: 'play' | 'pick' | 'tap') { this.mode = mode; return new Promise<number>((r) => { this.answer = r; }); }
 
-  async play(c: CardView | null | undefined) {
-    if (this.busy || !c || !this.hand.includes(c)) return;
-    this.busy = true; this.hover = null; this.played++;
-    this.hand.splice(this.hand.indexOf(c), 1); this.layout();
-    // показать карту, потом поставить в гнездо
-    c.order = ACTIVE; c.x.t = 0; c.y.t = wy(1130); c.z.t = 260; c.size.t = 500; c.roll.t = 0; c.tiltX.t = c.tiltY.t = 0; c.glow.t = GLOW.wake;
-    await wait(TIME.raise);
-    const pile = this.me[c.letter]; this.seat(c, this.me); this.layout(); c.order = ACTIVE; c.z.t = 60; c.z.k = 420;
-    await wait(TIME.land);
-    c.z.t = 0; c.z.d = -900; this.stage.shake.d += 260; this.sparks.burst(c.x.t, c.y.t - 100, COLOR[c.letter], 26, 420);
-    this.stage.flash(c.x.t, c.y.t, COLOR[c.letter], 900); this.stage.power.t = 0;
-    for (const o of pile) if (o !== c) { o.y.d -= 260; o.glow.v = 1.4; }
-    await wait(TIME.settle);
-    c.order = 20 + pile.length - 1; c.z.k = 200;
-    await this.effect[c.letter](c);
-    c.glow.t = GLOW.rest; this.stage.calm();
-    await wait(TIME.between);
-    if (LETTERS.every((l) => this.me[l].length)) return this.win();
-    while (this.hand.length < 5) { this.draw(this.nextLetter()); await wait(TIME.draw); }
-    this.busy = false; this.layout();
+  askCard() { this.layout(); return this.ask('play'); }
+  askTap() { return this.ask('tap'); }
+
+  /** Цель выбирают прямо на столе: светится то, что можно взять. */
+  async askChoice({ kind, options }: Choice): Promise<number> {
+    this.now = `CHOICE_${kind}`; this.stage.dark();
+    const mark = (n: number, x: number, y: number, h: number, color: number, order: number, roll = 0) => { const a = this.auras[n]; a.color.set(color); a.at(x, y, h, order, roll); a.power.t = color === COLOR.S ? 2.4 : 1; };
+    if (kind === 'TRAP_DISCARD') {
+      for (const c of this.half.me.hand) c.focus.t = 0.9;
+      this.half.me.hand.forEach((c, i) => mark(i, c.x.t, c.y.t, c.size.t, COLOR.T, c.order * 4 - 1, c.roll.t));
+      const i = await this.ask('pick'); for (const c of this.half.me.hand) c.focus.t = 0;
+      play('choose'); return i;
+    }
+    if (kind === 'RECOVER_LETTER') {
+      const [bx, by] = L.bowl.me; this.stage.props.bowl_me.scale.v = 1.2; play('water', wx(bx)); this.stage.flash(wx(bx), wy(by), COLOR.R, 1500);
+      const fan = options.map((o, i) => {
+        const c = this.make(o.letter, bx, by, 80, true), u = i - (options.length - 1) / 2; c.focus.t = 1; c.order = ACTIVE + i; c.glow.t = 1;
+        c.x.t = u * 200; c.y.t = wy(1080 + u * u * 12); c.z.t = 160; c.size.t = 290; c.roll.t = -u * 4 * DEG; return c;
+      });
+      await wait(420);
+      fan.forEach((c, i) => { mark(i, c.x.t, c.y.t, c.size.t * 1.07, COLOR.R, FX_UNDER, c.roll.t); this.targets.push({ index: i, x: c.x.t, y: c.y.t, w: 210, h: 330 }); });
+      const i = await this.ask('pick'); play('choose', fan[i].x.v);
+      this.picked = fan[i]; for (const c of fan) if (c !== this.picked) void this.sink(c, 'me', true);
+      return i;
+    }
+    // F и S: столбцы соперника. Одинаковые карты равноценны, берём верхнюю.
+    const foe = this.half.foe.space, color = kind === 'STEAL_TARGET' ? COLOR.S : COLOR.F;
+    LETTERS.forEach((l, i) => {
+      const mine = options.filter((o) => o.letter === l); if (!mine.length) return;
+      const n = Math.max(0, foe.filter((c) => c.letter === l).length - 1), x = wx(L.slotX(i)), y = wy(L.row.foe - n * L.step);
+      mark(i, x, y, L.cardH * 1.02, color, 79); this.targets.push({ index: options.lastIndexOf(mine[mine.length - 1]), x, y: y - (n * L.step) / 2, w: 204, h: 300 + n * L.step });
+      for (const c of foe) if (c.letter === l) c.focus.t = 0.8;
+    });
+    const i = await this.ask('pick'); for (const c of foe) c.focus.t = 0;
+    play('choose'); return i;
+  }
+  private picked: CardView | null = null;
+
+  /** Соперник перебирает карты: видно, что он думает. */
+  async think(index: number) {
+    const hand = this.half.foe.hand; if (!hand.length) return;
+    const lift = async (c: CardView, ms: number) => { const y = c.y.t; c.y.t = y - 46; c.z.t = 60; play('hover', c.x.t, 0.35); await wait(ms); c.y.t = y; c.z.t = 12; };
+    for (let i = 0; i < 1 + Math.floor(Math.random() * 2); i++) { await lift(hand[Math.floor(Math.random() * hand.length)], TIME.think); await wait(90); }
+    if (index >= 0) await lift(hand[index], TIME.think * 0.8);
   }
 
-  private async spotlight(c: CardView, x: number, y: number, h: number) {
-    this.stage.dark(); c.focus.t = 1; c.order = ACTIVE; c.x.t = x; c.y.t = y; c.z.t = 230; c.size.t = h; c.glow.t = GLOW.wake;
-    await wait(420);
-  }
-  private release(c: CardView) { c.focus.t = 0; c.glow.t = GLOW.rest; }
-  private async punch(name: string, x: number, y: number) {
-    const p = this.stage.props[name]; p.show.t = 1; p.scale.v = 1.7; await wait(150);
-    this.stage.shake.d += 200; this.sparks.burst(x, y, name === 'seal' ? COLOR.F : COLOR.T, 24, 330); await wait(350);
+  // ----------------------------------------------------------------- события
+
+  async deal(events: GameEvent[]) {
+    for (const c of [...this.all]) { c.x.t = wx(L.altar.me[0]); c.y.t = wy(c.y.v > 0 ? L.altar.foe[1] : L.altar.me[1]); c.flip.t = -1; c.size.t = 160; c.focus.t = 0; }
+    if (this.all.size) { play('whoosh'); await wait(620); }
+    for (const c of [...this.all]) this.drop(c);
+    this.half = { me: this.empty(), foe: this.empty() }; this.actor = null; this.myTurn = false; this.frost.power.t = 0; this.stage.calm();
+    for (const s of SIDES) {
+      this.calls[s].power.t = 0; this.stage.props[`seal_${s}`].show.t = 0; for (let i = 0; i < 4; i++) this.stage.props[`trap_${s}_${i}`].show.t = 0;
+      const [x, y] = L.altar[s]; for (let i = 0; i < 4; i++) { const c = this.make('I', x - i * 2, y + 16 - i * 4, L.deckH[s], false); c.order = 3 + i; c.castsShadow = false; this.half[s].deck.push(c); }
+    }
+    // часы раскручиваются и показывают, кто начинает
+    const first = events.find((e) => e.kind === 'START')!.side, dial = this.stage.props.sundial;
+    play('turn'); dial.turn.v -= Math.PI * 4; await wait(700); this.stage.turnSide.t = first === 'me' ? 1 : -1; await wait(250);
+    for (const e of events.filter((x) => x.kind === 'DEAL')) { const c = this.fromDeck(e.side, e.letter); this.half[e.side].hand.push(c); if (e.side === 'me') c.flip.t = 1; play('draw', c.x.v, 0.7); this.layout(); await wait(110); }
+    await wait(300);
   }
 
-  private effect: Record<Letter, (c: CardView) => Promise<void>> = {
-    /** Лёд сковывает: печать падает на стол. */
-    F: async (c) => {
-      const x = wx(250), y = wy(L.midY);
+  async show(events: GameEvent[]) {
+    for (const e of events) { const f = this.on[e.kind]; if (f) { this.now = `${e.kind}_${e.side}`; await f(e); } }
+    this.layout();
+  }
+
+  private on: Record<string, (e: GameEvent) => Promise<void>> = {
+    TURN: async ({ side }) => {
+      this.myTurn = side === 'me'; this.layout();
+      const p = this.stage.props.sundial; p.turn.v -= Math.PI * 2; p.scale.v = 1.12; this.stage.turnSide.t = side === 'me' ? 1 : -1; play('turn', 0, 0.8);
+      await wait(TIME.turn);
+    },
+    DRAW: async ({ side, letter }) => {
+      if (this.byI) { this.byI = false; return this.burst(side, letter); }
+      const c = this.fromDeck(side, letter); this.half[side].hand.push(c); if (side === 'me') c.flip.t = 1;
+      play('draw', c.x.v); this.layout(); await wait(TIME.draw);
+    },
+    OVERFLOW: async ({ side, letter, n }) => { const c = this.take(side, n, letter); c.order = ACTIVE; c.flip.t = 1; c.roll.t = 0; c.x.t = 0; c.y.t = wy(side === 'me' ? 1180 : 420); c.z.t = 200; c.size.t = 320; await wait(520); await this.sink(c, side); this.layout(); },
+    PLAY: async ({ side, letter, n }) => {
+      const c = await this.raise(side, letter, n), half = this.half[side], twins = half.space.filter((o) => o.letter === letter);
+      half.space.push(c); c.focus.t = 0; this.layout(); c.order = ACTIVE; c.z.t = 60; c.z.k = 420; play('whoosh', c.x.t, 0.6);
+      await wait(TIME.land);
+      c.z.t = 0; c.z.d = -900; this.stage.shake.d += 260; this.sparks.burst(c.x.t, c.y.t - 100, COLOR[letter], 26, 420); play('land', c.x.t);
+      this.stage.flash(c.x.t, c.y.t, COLOR[letter], 900); this.stage.power.t = 0;
+      for (const o of twins) { o.y.d -= 260; o.glow.v = 1.4; }
+      await wait(TIME.settle);
+      c.z.k = 200; this.actor = c; this.byI = letter === 'I'; this.layout();
+    },
+    /** Соперник угадал: цепи смыкаются на карте, она уходит в сброс. */
+    BLOCKED: async ({ side, letter, n }) => {
+      const c = await this.raise(side, letter, n), x = c.x.t, y = c.y.t, seal = this.stage.props[`seal_${side}`];
       this.stage.dark(); c.focus.t = 1; await wait(TIME.dimIn);
-      this.stage.flash(x, y, COLOR.F, 2600);
-      const ring = new Glow(this.stage.scene, 'ring', x, y, 560, 1600).play(260, 420, 420, (m, k) => { m.rotation.z = -k * 1.5; m.scale.setScalar(620 - 240 * Math.min(1, k * 1.8)); });
-      await wait(330); await this.punch('seal', x, y); await ring; this.release(c);
+      seal.show.t = 0; if (side === 'foe') this.frost.power.t = 0;
+      this.sparks.burst(seal.mesh.position.x, seal.mesh.position.y, COLOR.F, 20, 260);
+      const ring = new Glow(this.stage.scene, 'ring', x, y, 900, FX_OVER).play(180, 700, 420, (m, k) => { m.rotation.z = -(1 - (1 - k) ** 3) * 1.8; m.scale.setScalar(1000 - 380 * Math.min(1, k * 5)); });
+      await wait(230); play('ice', x); this.stage.flash(x, y, COLOR.F, 3400); this.stage.shake.d += 480; this.sparks.burst(x, y, COLOR.F, 60, 620); c.glow.t = 0; c.x.d = 0;
+      for (let i = 0; i < 3; i++) { c.roll.d += i % 2 ? -7 : 7; await wait(110); }
+      await ring; c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
     },
-    /** Новая карта вырывается из алтаря с лучами. */
-    I: async (c) => {
-      const x = wx(950), y = wy(1325);
-      this.stage.dark(); c.focus.t = 1; this.stage.props.altar_me.scale.v = 1.18; await wait(TIME.dimIn);
-      const n = this.make(this.nextLetter(), 950, 1312, 165, false); n.focus.set(1); n.order = ACTIVE;
-      const sun = new Glow(this.stage.scene, 'burst', x - 60, y + 60, 900, ACTIVE * 4 - 4).play(240, 620, 480, (m, k) => { m.rotation.z = k * 0.5; m.position.x = x - 60 - 260 * Math.min(1, k * 2); m.position.y = y + 60 + 200 * Math.min(1, k * 2); });
-      n.x.t = 90; n.y.t = wy(1080); n.z.t = 260; n.size.t = 470; n.flip.t = 1; n.glow.t = GLOW.wake;
-      this.stage.flash(120, wy(1080), COLOR.I, 3000); this.sparks.burst(x, y, COLOR.I, 50, 620);
-      await sun; this.release(n); this.release(c); this.hand.push(n); this.stage.calm(); this.layout(); await wait(380);
+    FORBID: async ({ side: by, letter }) => {
+      const on = other(by), x = wx(L.sealX), y = wy(L.threat[on]), p = this.stage.props[`seal_${on}`];
+      this.focusActor(); await wait(TIME.dimIn); this.stage.flash(x, y, COLOR.F, 2600);
+      const ring = new Glow(this.stage.scene, 'ring', x, y, 560, FX_OVER).play(260, 420, 420, (m, k) => { m.rotation.z = -k * 1.5; m.scale.setScalar(620 - 240 * Math.min(1, k * 1.8)); });
+      await wait(330); p.show.t = 1; p.scale.v = 1.7; play('ice', x); await wait(150); this.stage.shake.d += 200; this.sparks.burst(x, y, COLOR.F, 24, 330);
+      if (by === 'me') { this.frost.at(wx(L.slotX(LETTERS.indexOf(letter))), wy(L.row.foe), L.cardH * 1.04, 3); this.frost.power.t = 0.6; }
+      await ring; this.releaseActor();
     },
-    /** Феникс поднимает карту из чаши и отдаёт в руку. */
-    R: async (c) => {
-      const [bx, by] = BOWL.me, x = wx(430), y = wy(1000);
-      this.stage.dark(); c.focus.t = 1; this.stage.props.bowl_me.scale.v = 1.2; this.stage.flash(wx(bx), wy(by), COLOR.R, 2400); this.sparks.burst(wx(bx), wy(by), COLOR.R, 40, 460);
-      await wait(220);
-      const n = this.make(this.nextLetter(), bx, by, 90, true); n.focus.set(1); n.order = ACTIVE; n.roll.set(1.4); n.roll.t = 0;
-      n.x.t = x; n.y.t = y; n.z.t = 240; n.size.t = 400; n.glow.t = GLOW.wake;
-      const bird = new Glow(this.stage.scene, 'phoenix', x, y, 300, ACTIVE * 4 - 4, false, 0.006).play(300, 820, 520, (m, k) => {
+    UNFORBID: async ({ side: on }) => {
+      if (on === 'foe') this.frost.power.t = 0;
+      const p = this.stage.props[`seal_${on}`], { x, y } = p.mesh.position;
+      for (let i = 0; i < 3; i++) { p.turn.d += i % 2 ? -5 : 5; await wait(90); }
+      p.show.t = 0; play('icebreak', x); this.stage.flash(x, y, COLOR.F, 1800); this.sparks.burst(x, y, COLOR.F, 60, 560); this.sparks.burst(x, y, 0xffffff, 20, 380);
+      await wait(480); this.stage.power.t = 0;
+    },
+    /** Феникс поднимает карту из чаши. */
+    RECOVER: async ({ side, letter }) => {
+      const [bx, by] = L.bowl[side], x = wx(side === 'me' ? 430 : 520), y = wy(side === 'me' ? 1000 : 560);
+      this.focusActor(); this.stage.props[`bowl_${side}`].scale.v = 1.2; this.stage.flash(wx(bx), wy(by), COLOR.R, 2400); this.sparks.burst(wx(bx), wy(by), COLOR.R, 40, 460);
+      play('phoenix', wx(bx) * 0.5); await wait(this.picked ? 120 : 220);
+      const n = this.picked ?? this.make(letter, bx, by, 90, true); if (!this.picked) { n.roll.set(1.4); n.focus.set(1); }
+      this.picked = null; n.order = ACTIVE; n.roll.t = 0; n.x.t = x; n.y.t = y; n.z.t = 240; n.size.t = 400; n.glow.t = GLOW.wake; n.focus.t = 1;
+      const bird = new Glow(this.stage.scene, 'phoenix', x, y, 300, FX_UNDER, false, 0.006).play(300, 820, 520, (m, k) => {
         const r = Math.min(1, k * 2.6), e = 1 - (1 - r) ** 3; m.position.x = wx(bx) + (x - wx(bx)) * e; m.position.y = wy(by) + (y + 90 - wy(by)) * e + k * 60;
         const s = 260 + 820 * e; m.scale.set(s * (1 + 0.07 * Math.sin(k * 26)), s, 1);
       });
       const embers = tween(1300, () => { if (Math.random() < 0.7) this.sparks.add({ x: n.x.v + (Math.random() - 0.5) * 420, y: n.y.v - 180 + Math.random() * 260, z: 250, vy: 90 + Math.random() * 160, life: 1, size: 8 + Math.random() * 12 }, COLOR.R); });
       await wait(200); this.stage.flash(x, y, COLOR.R, 3200);
-      await Promise.all([bird, embers]); this.release(n); this.release(c); this.hand.push(n); this.stage.calm(); this.layout(); await wait(380);
+      await Promise.all([bird, embers]); this.toHand(n, side); await wait(380);
     },
-    /** Клинок рассекает карту соперника, половины летят в угли. */
-    S: async (c) => {
-      const pile = LETTERS.map((l) => this.foe[l]).reduce((a, b) => (b.length > a.length ? b : a)), v = pile.pop();
-      if (!v) { c.roll.d += 6; await wait(400); return; }
-      const x = v.x.t * 0.7, y = wy(560);
-      c.focus.t = 1; await this.spotlight(v, x, y, 430);
-      this.stage.flash(x, y, COLOR.S, 3600);
-      const blade = new Glow(this.stage.scene, 'slash', x, y, 1080, 1600, true).play(130, 260, 420, (m, k) => m.scale.setScalar(1080 + 160 * k));
+    /** Клинок рассекает карту, половины летят в сброс хозяина. */
+    STEAL: async ({ side: victim, n }) => {
+      const v = this.half[victim].space.splice(n, 1)[0], x = v.x.t * 0.7, y = wy(victim === 'foe' ? 560 : 940);
+      this.focusActor(); v.focus.t = 1; v.order = ACTIVE; v.x.t = x; v.y.t = y; v.z.t = 230; v.size.t = 430; v.glow.t = GLOW.wake; this.layout(); play('whoosh', x, 0.7); await wait(420);
+      this.stage.flash(x, y, COLOR.S, 3600); play('blade', x);
+      const blade = new Glow(this.stage.scene, 'slash', x, y, 1080, FX_OVER, true).play(130, 260, 420, (m, k) => m.scale.setScalar(1080 + 160 * k));
       await wait(110); this.stage.shake.d += 620; this.sparks.burst(x, y, COLOR.S, 70, 760, 18); v.cut = 0.001;
       await tween(420, (k) => { v.cut = 0.75 * (1 - (1 - k) ** 3); });
-      await wait(120); this.release(v);
-      const [bx, by] = BOWL.foe; v.x.t = wx(bx); v.y.t = wy(by); v.size.t = 70; v.z.t = 0; v.roll.t = 2.4;
-      await Promise.all([blade, wait(430)]);
-      v.fade.t = 0; this.stage.props.bowl_foe.scale.v = 1.22; this.stage.flash(wx(bx), wy(by), COLOR.R, 1800); this.sparks.burst(wx(bx), wy(by), COLOR.R, 46, 420);
-      await wait(420); this.drop(v); this.release(c); this.layout();
+      await wait(120); v.focus.t = 0; void blade; await this.sink(v, victim); this.releaseActor(); this.layout();
     },
-    /** Челюсти смыкаются над столом и остаются ждать соперника. */
-    T: async (c) => {
-      const x = wx(830), y = wy(L.midY);
-      this.stage.dark(); c.focus.t = 1; await wait(TIME.dimIn);
-      const jaws = new Glow(this.stage.scene, 'jaws', x, y, 700, 1600).play(200, 520, 400, (m, k) => { const open = k < 0.24 ? 1 : Math.max(0, 1 - (k - 0.24) * 14); m.scale.setScalar(330 + 330 * open); m.rotation.z = open * 0.25; });
-      await wait(270); this.stage.flash(x, y, COLOR.T, 3000); await this.punch('trap', x, y); await jaws; this.release(c);
+    TRAP: async ({ side: on }) => {
+      const half = this.half[on], i = Math.min(3, half.traps++), x = wx(L.trapX + i * L.trapStep), y = wy(L.threat[on]), p = this.stage.props[`trap_${on}_${i}`];
+      this.focusActor(); await wait(TIME.dimIn); play('jaws', x);
+      const jaws = new Glow(this.stage.scene, 'jaws', x, y, 700, FX_OVER).play(200, 520, 400, (m, k) => { const open = k < 0.24 ? 1 : Math.max(0, 1 - (k - 0.24) * 14); m.scale.setScalar(330 + 330 * open); m.rotation.z = open * 0.25; });
+      await wait(270); this.stage.flash(x, y, COLOR.T, 3000); p.show.t = 1; p.scale.v = 1.7; await wait(80); this.stage.shake.d += 260; this.sparks.burst(x, y, COLOR.T, 24, 330);
+      await jaws; this.releaseActor();
     },
+    /** Ловушка сработала: челюсти хватают карту из руки. */
+    TRAPHIT: async ({ side, letter, n }) => {
+      this.stage.dark(); this.springTrap(side);
+      const c = this.take(side, n, letter), x = 0, y = wy(side === 'me' ? 1150 : 470); c.order = ACTIVE; c.focus.t = 1; c.flip.t = 1; c.roll.t = 0; c.x.t = x; c.y.t = y; c.z.t = 230; c.size.t = 390; c.glow.t = 0.9; play('whoosh');
+      await wait(440); play('jaws', x);
+      const jaws = new Glow(this.stage.scene, 'jaws', x, y, 1000, FX_OVER).play(160, 640, 380, (m, k) => { const open = k < 0.23 ? 1 : Math.max(0, 1 - (k - 0.23) * 16); m.scale.setScalar(600 + 420 * open); m.rotation.z = open * 0.2; });
+      await wait(290); this.stage.flash(x, y, COLOR.T, 3400); this.stage.shake.d += 560; this.sparks.burst(x, y, COLOR.T, 60, 620); c.size.v *= 0.86; c.roll.d += 5; c.glow.t = 0;
+      await jaws; c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
+    },
+    TRAPMISS: async ({ side }) => { this.springTrap(side); play('fizzle'); await wait(420); },
+    SKIP: async () => { play('fizzle'); this.stage.props.sundial.turn.d += 7; await wait(420); },
+    /** Брать нечего: свет в трещинах вздрагивает и гаснет. */
+    FIZZLE: async () => { const c = this.actor; if (!c) return; play('fizzle', c.x.v); c.glow.v = 1.2; c.glow.t = 0; for (let i = 0; i < 3; i++) { c.roll.d += i % 2 ? -3 : 3; await wait(110); } await wait(160); },
+    ENDTURN: async () => { this.byI = false; this.releaseActor(); this.actor = null; await wait(TIME.between); },
+    END: async ({ side, letter: reason }) => this.finale(side, String(reason)),
   };
 
-  /** Пять разных: буквы поднимаются по очереди, над ними встаёт солнце. */
-  private async win() {
-    this.stage.dark(); await wait(250);
-    const five = LETTERS.map((l) => this.me[l][this.me[l].length - 1]);
+  // -------------------------------------------------------- общие движения
+
+  private take(side: Side, n: number, letter: Letter) {
+    const c = this.half[side].hand.splice(n, 1)[0];
+    if (side === 'me') return c;
+    // рубашка соперника превращается в настоящую карту только в момент показа
+    const real = new CardView(letter, c.x.v, c.y.v, c.size.v, false); real.roll.set(c.roll.v - Math.PI * 2); real.z.set(c.z.v); real.addTo(this.stage.scene); this.all.add(real); this.drop(c); return real;
+  }
+  private async raise(side: Side, letter: Letter, n: number) {
+    const c = this.take(side, n, letter); this.layout(); play('pick', c.x.v);
+    c.order = ACTIVE; c.x.t = 0; c.y.t = wy(side === 'me' ? 1130 : 600); c.z.t = 260; c.size.t = 500; c.roll.t = 0; c.tiltX.t = c.tiltY.t = 0; c.glow.t = GLOW.wake; c.flip.t = 1;
+    await wait(side === 'me' ? TIME.raise : TIME.raise + TIME.reveal); return c;
+  }
+  private focusActor() { this.stage.dark(); if (this.actor) { this.actor.focus.t = 1; this.actor.glow.t = GLOW.wake; } }
+  private releaseActor() { if (this.actor) { this.actor.focus.t = 0; this.actor.glow.t = GLOW.rest; } this.stage.calm(); }
+  private toHand(c: CardView, side: Side) { c.focus.t = 0; c.glow.t = GLOW.rest; if (side === 'foe') c.flip.t = -1; this.half[side].hand.push(c); this.releaseActor(); play('draw', c.x.v, 0.7); this.layout(); }
+  private springTrap(side: Side) { const h = this.half[side]; h.traps--; if (h.traps < 4) this.stage.props[`trap_${side}_${h.traps}`].show.t = 0; }
+
+  private async burst(side: Side, letter: Letter) {
+    const [ax, ay] = L.altar[side], x = wx(ax), y = wy(ay), ty = wy(side === 'me' ? 1080 : 500);
+    this.focusActor(); this.stage.props[`altar_${side}`].scale.v = 1.18; await wait(TIME.dimIn); play('gold', x);
+    const n = this.fromDeck(side, letter); n.focus.set(1); n.order = ACTIVE;
+    const sun = new Glow(this.stage.scene, 'burst', x, y, 900, FX_UNDER).play(240, 620, 480, (m, k) => { const e = Math.min(1, k * 2.4); m.rotation.z = k * 0.5; m.position.x = x + (90 - x) * e; m.position.y = y + (ty - y) * e; });
+    n.x.t = 90; n.y.t = ty; n.z.t = 260; n.size.t = side === 'me' ? 470 : 400; n.flip.t = side === 'me' ? 1 : -1; n.glow.t = GLOW.wake;
+    this.stage.flash(120, ty, COLOR.I, 3000); this.sparks.burst(x, y, COLOR.I, 50, 620);
+    await sun; this.toHand(n, side); await wait(380);
+  }
+
+  private async sink(c: CardView, side: Side, quiet = false) {
+    const [bx, by] = L.bowl[side], x = wx(bx), y = wy(by), color = side === 'me' ? 0x4fe0d0 : COLOR.R;
+    c.x.t = x; c.y.t = y; c.size.t = 70; c.z.t = 0; c.roll.t = 2.4; c.glow.t = 0.2; c.focus.t = 0; await wait(430);
+    c.fade.t = 0;
+    if (!quiet) { play(side === 'me' ? 'water' : 'embers', x); this.stage.props[`bowl_${side}`].scale.v = 1.22; this.stage.flash(x, y, color, 1600); this.sparks.burst(x, y, color, 40, 420); }
+    await wait(300); this.drop(c);
+  }
+
+  /** Победа — солнце, поражение — те же пять карт, но в углях и под тёмным светом. */
+  private async finale(winner: Side, reason: string) {
+    const won = winner === 'me', { space } = this.half[winner], color = won ? GOLD : DANGER, y = wy(won ? 880 : 640);
+    this.calls.me.power.t = this.calls.foe.power.t = 0; this.stage.dark(); await wait(300);
+    const same = LETTERS.find((l) => space.filter((c) => c.letter === l).length >= 5);
+    const five = reason === 'DECK_OUT' ? [] : reason === 'FIRST_SET' ? LETTERS.map((l) => space.filter((c) => c.letter === l).at(-1)!) : space.filter((c) => c.letter === same).slice(0, 5);
+    if (reason === 'DECK_OUT') { const a = this.stage.props[`altar_${other(winner)}`]; for (let i = 0; i < 4; i++) { a.turn.d += i % 2 ? -4 : 4; await wait(120); } }
     for (const [i, c] of five.entries()) {
-      const u = i - 2; c.focus.t = 1; c.glow.t = GLOW.wake; c.order = ACTIVE + (2 - Math.abs(u)); c.x.t = u * 188; c.y.t = wy(860 + u * u * 26); c.z.t = 220; c.size.t = 370; c.roll.t = (-u * 6 * Math.PI) / 180;
-      this.stage.flash(c.x.t, c.y.t, COLOR[c.letter], 2200); this.sparks.burst(c.x.t, c.y.t, COLOR[c.letter], 26, 420); await wait(210);
+      const u = i - 2; c.focus.t = 1; c.glow.t = GLOW.wake; c.order = ACTIVE + (2 - Math.abs(u)); c.x.t = u * 188; c.y.t = y + 20 - u * u * 26; c.z.t = 220; c.size.t = 370; c.roll.t = -u * 6 * DEG;
+      this.stage.flash(c.x.t, c.y.t, COLOR[c.letter], 2200); this.sparks.burst(c.x.t, c.y.t, COLOR[c.letter], 26, 420); play('land', c.x.t, 0.5); await wait(210);
     }
-    this.stage.shake.d += 420; this.stage.flash(0, wy(880), 0xffd070, 4200); this.sparks.burst(0, wy(880), 0xffd070, 160, 900, 20);
-    await new Glow(this.stage.scene, 'sun', 0, wy(880), 1300, ACTIVE * 4 - 4).play(420, 2300, 700, (m, k) => { m.rotation.z = k * 0.7; m.scale.setScalar(1180 + 160 * k); });
-    await this.deal('SIRFT', 'FSS', 'FIIRRS');
+    play(won ? 'win' : 'lose'); this.stage.shake.d += 420; this.stage.flash(0, y, color, won ? 4200 : 2600); this.sparks.burst(0, y, color, won ? 160 : 90, won ? 900 : 520, 20);
+    if (won) await new Glow(this.stage.scene, 'sun', 0, y, 1300, FX_UNDER).play(420, 2300, 900, (m, k) => { m.rotation.z = k * 0.7; m.scale.setScalar(1180 + 160 * k); });
+    else await tween(2600, () => { if (Math.random() < 0.8) this.sparks.add({ x: Math.random() * 1080 - 540, y: y + 380 - Math.random() * 700, z: 250, vy: -60 - Math.random() * 120, life: 1.6, size: 8 + Math.random() * 12 }, COLOR.R); });
+    this.stage.power.t = 600;
   }
 
   step(dt: number, dim: number) { for (const c of this.all) c.step(dt, dim); }
+  glowStep(dt: number, t: number) { for (const a of [...this.auras, this.frost, ...Object.values(this.calls)]) a.step(dt, t); }
 }

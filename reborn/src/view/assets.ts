@@ -21,6 +21,16 @@ export async function loadArt(anisotropy: number) {
     textures.set(n, t);
   }));
   textures.set('shadow', softShadow());
+  textures.set('aura', glowTexture(192, 252, (x, y) => { const d = Math.hypot(Math.max(0, Math.abs(x - 96) - 56), Math.max(0, Math.abs(y - 126) - 86)); return d < 1 ? 0.16 : Math.max(0, 1 - d / 38) ** 2.2; }));
+  textures.set('pool', glowTexture(128, 128, (x, y) => Math.max(0, 1 - Math.hypot(x - 64, y - 64) / 63) ** 2));
+}
+
+function glowTexture(w: number, h: number, f: (x: number, y: number) => number) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d')!, img = g.createImageData(w, h);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const i = (y * w + x) * 4; img.data[i] = img.data[i + 1] = img.data[i + 2] = 255 * f(x + 0.5, y + 0.5); img.data[i + 3] = 255; }
+  g.putImageData(img, 0, 0);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 
 function softShadow() {

@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COLOR, DIM, LAYOUT } from '../data/tuning';
+import { DIM, LAYOUT } from '../data/tuning';
 import { tex } from './assets';
 import { Spring } from './spring';
 
@@ -8,7 +8,7 @@ export const wx = (x: number) => x - LAYOUT.w / 2;
 export const wy = (y: number) => LAYOUT.h / 2 - y;
 
 const PROPS: [string, number, number, number][] = [['bowl_foe', 128, 205, 215], ['altar_foe', 945, 205, 235], ['bowl_me', 128, 1325, 225],
-  ['altar_me', 950, 1325, 245], ['sundial', 540, 752, 200], ['seal', 250, 752, 142], ['trap', 830, 752, 140]];
+  ['altar_me', 950, 1325, 245], ['sundial', 540, 752, 200]];
 
 export class Prop {
   scale = new Spring(1, 320, 13); turn = new Spring(0, 120, 11); show = new Spring(1);
@@ -31,7 +31,10 @@ export class Stage {
   power = new Spring(0, 120, 22);
   private ambient = new THREE.AmbientLight(0xffffff, Math.PI);
   private time = { value: 0 };
-  private venom!: THREE.MeshBasicMaterial;
+  private venoms: [Prop, THREE.MeshBasicMaterial][] = [];
+  /** Свет у солнечных часов: чья половина горит, того и ход. */
+  turnGlow = new THREE.Mesh(new THREE.PlaneGeometry(760, 420), new THREE.MeshBasicMaterial({ map: tex('pool'), blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
+  turnSide = new Spring(0, 40, 11);
 
   constructor() {
     const { w, boardH } = LAYOUT;
@@ -41,15 +44,20 @@ export class Stage {
     board.renderOrder = -5;
     this.light.position.set(0, 0, 160);
     this.scene.add(far, board, this.ambient, this.light);
-    for (const [name, x, y, size] of PROPS) {
-      const map = tex(name), img = map.image as HTMLImageElement;
+    for (const [name, x, y, size] of PROPS) this.addProp(name, name, x, y, size);
+    this.turnGlow.renderOrder = 0; this.scene.add(this.turnGlow);
+  }
+
+  addProp(key: string, art: string, x: number, y: number, size: number, order = 1) {
+      const map = tex(art), img = map.image as HTMLImageElement;
       const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map, transparent: true, depthTest: false }));
-      mesh.position.set(wx(x), wy(y), 2); mesh.renderOrder = 1;
-      this.scene.add(mesh); this.props[name] = new Prop(mesh, (size * img.width) / img.height, size);
-    }
+      mesh.position.set(wx(x), wy(y), 2); mesh.renderOrder = order;
+      this.scene.add(mesh); const p = this.props[key] = new Prop(mesh, (size * img.width) / img.height, size);
+    if (art !== 'trap') return p;
     // взведённая ловушка тлеет зелёным, пока ждёт
     const venom = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.25), new THREE.MeshBasicMaterial({ map: tex('jaws'), blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
-    venom.renderOrder = 2; this.props.trap.mesh.add(venom); this.venom = venom.material;
+    venom.renderOrder = order + 1; mesh.add(venom); this.venoms.push([p, venom.material]);
+    return p;
   }
 
   /** Стол живой: вода колышется, лава дышит. Вода и лава узнаются по цвету картины. */
@@ -86,11 +94,13 @@ export class Stage {
     this.time.value = t;
     this.dim.step(dt); this.power.step(dt); this.shake.step(dt);
     for (const p of Object.values(this.props)) p.step(dt);
-    this.venom.color.setScalar(Math.min(1, this.props.trap.show.v) * (0.75 + 0.25 * Math.sin(t * 2.6)));
+    for (const [p, m] of this.venoms) m.color.setScalar(Math.max(0, Math.min(1, p.show.v)) * (0.75 + 0.25 * Math.sin(t * 2.6)));
+    this.turnSide.step(dt);
+    const s = this.turnSide.v, m = this.turnGlow.material;
+    this.turnGlow.position.set(0, wy(LAYOUT.midY) - s * 62, 1); m.color.set(s > 0 ? 0x1fae9f : 0xc2491a).multiplyScalar(Math.min(1, Math.abs(s)) * (0.62 + 0.1 * Math.sin(t * 2)));
     this.ambient.intensity = Math.PI * this.dim.v;
     this.light.intensity = Math.max(0, this.power.v) * (1 + 0.08 * Math.sin(t * 31));
     this.camera.position.x = this.shake.v; this.camera.position.y = this.shake.v * 0.6;
   }
 }
 
-export const colorOf = (l: keyof typeof COLOR) => COLOR[l];

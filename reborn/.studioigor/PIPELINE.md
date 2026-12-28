@@ -41,15 +41,15 @@ files: ENV.md
 - [x] full setup installed: engine, CLI, plugin/skills, MCP, tests, linter, export — check: python3 {skill}/scripts/envcheck.py --engine {engine}
 - [ ] editor MCP connected: `claude mcp list` ✔ and a real tool call succeeded — check: manual SKIP: у веба нет редактора; кадры снимает film.mjs, живой браузер — Claude in Chrome
 - [x] hello project: TEST and CAPTURE pass (studio.py verify) — check: grep -q "^VERIFIED: yes" .studioigor/ENV.md
-- [ ] user saw the project running on their machine — check: user
+- [x] user saw the project running on their machine — check: user
 
 ## Phase 5 — Assets and look-dev
 files: ASSETS.md
-- [ ] asset and pipeline research done — check: test -s .studioigor/research/assets.md
+- [x] asset and pipeline research done — check: test -s .studioigor/research/assets.md
 - [ ] strategy by category agreed — check: user
 - [ ] look-dev scene built per the art bible and captured — check: ls .studioigor/captures/lookdev/*.png
 - [ ] user approved the look-dev: "this is how the game will look" — check: user
-- [ ] everything third-party is in the license registry — check: manual
+- [x] everything third-party is in the license registry — check: manual
 
 ## Phase 6 — Mechanics
 files:

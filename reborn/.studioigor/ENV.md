@@ -21,7 +21,7 @@ Claude in Chrome — живой браузер; Playwright MCP не ставил
 RUN: npx vite --host 127.0.0.1 --port 5190 --strictPort --open
 TEST: npm test
 BUILD: npm run build
-CAPTURE: npx vite build && node tools/film.mjs S I R F T win
+CAPTURE: npx vite build && node tools/film.mjs 2
 EDITOR: код в src/, отдельного редактора нет
 
 ## Pitfalls
