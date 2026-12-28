@@ -1,0 +1,83 @@
+{
+  "title": "Пять эффектов",
+  "text": "Стол гаснет, видно только событие. У каждой буквы свой цвет и свой жест.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-c8e9ba08.jpg",
+      "url": "",
+      "page": "",
+      "title": "F: запрещённую карту сковал лёд",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "c8e9ba08d167cc4bae02bb44556d4098692d1a4e"
+    },
+    {
+      "file": "gen-134a244e.jpg",
+      "url": "",
+      "page": "",
+      "title": "I: новая карта вырывается из колоды",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "134a244e5ac7caed23d48dda3e30cf14af054260"
+    },
+    {
+      "file": "gen-815f865e.jpg",
+      "url": "",
+      "page": "",
+      "title": "R: феникс возвращает карту из сброса",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "815f865e6d5428815afbf4cf7e7a28a142b92988"
+    },
+    {
+      "file": "gen-b8507c2c.jpg",
+      "url": "",
+      "page": "",
+      "title": "S: клинок рассекает карту соперника",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "b8507c2c54d3ad7f31d6e1554e7da228cb6e0fef"
+    },
+    {
+      "file": "gen-04b98874.jpg",
+      "url": "",
+      "page": "",
+      "title": "T: капкан захлопнулся на карте соперника",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "04b988740c8126e83b08922f80c728a993898934"
+    }
+  ]
+}

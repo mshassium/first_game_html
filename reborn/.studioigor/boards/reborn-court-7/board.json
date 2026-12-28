@@ -1,0 +1,105 @@
+{
+  "title": "Древний двор: полная партия",
+  "subtitle": "На миниатюре видна только середина, нажми на картинку, чтобы открыть целиком.",
+  "question": "Отметь, что нравится и что нет. Что добавить или убрать со стола?",
+  "mode": "multi",
+  "options": [
+    {
+      "id": "t3-table",
+      "title": "Стол",
+      "text": "Пять гнёзд у каждого, по одному на букву. Одинаковые карты ложатся лесенкой: сколько рам, столько карт. Слева сброс, справа колода, в середине солнечные часы: светится половина того, чей ход.",
+      "palette": [],
+      "tags": [],
+      "pros": [],
+      "cons": [],
+      "media": [
+        {
+          "src": "../../refs/t3-table/gen-63aec0e0.jpg",
+          "caption": "Партия в разгаре: тебе не хватает R",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t3-table/gen-aa46563c.jpg",
+          "caption": "Начало: гнёзда пустые",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t3-effects",
+      "title": "Пять эффектов",
+      "text": "Стол гаснет, видно только событие. У каждой буквы свой цвет и свой жест.",
+      "palette": [],
+      "tags": [],
+      "pros": [],
+      "cons": [],
+      "media": [
+        {
+          "src": "../../refs/t3-effects/gen-c8e9ba08.jpg",
+          "caption": "F: запрещённую карту сковал лёд",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t3-effects/gen-134a244e.jpg",
+          "caption": "I: новая карта вырывается из колоды",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t3-effects/gen-815f865e.jpg",
+          "caption": "R: феникс возвращает карту из сброса",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t3-effects/gen-b8507c2c.jpg",
+          "caption": "S: клинок рассекает карту соперника",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t3-effects/gen-04b98874.jpg",
+          "caption": "T: капкан захлопнулся на карте соперника",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t3-win",
+      "title": "Победа",
+      "text": "Карты поднимаются из гнёзд, вспыхивает солнце. Без надписей и цифр.",
+      "palette": [],
+      "tags": [],
+      "pros": [],
+      "cons": [],
+      "media": [
+        {
+          "src": "../../refs/t3-win/gen-33687b0e.jpg",
+          "caption": "Победа: пять разных букв",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    }
+  ]
+}

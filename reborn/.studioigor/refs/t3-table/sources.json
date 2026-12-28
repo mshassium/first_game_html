@@ -1,0 +1,38 @@
+{
+  "title": "Стол",
+  "text": "Пять гнёзд у каждого, по одному на букву. Одинаковые карты ложатся лесенкой: сколько рам, столько карт. Слева сброс, справа колода, в середине солнечные часы: светится половина того, чей ход.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-63aec0e0.jpg",
+      "url": "",
+      "page": "",
+      "title": "Партия в разгаре: тебе не хватает R",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "63aec0e0a10998a26389aced7dab84dbf0fea244"
+    },
+    {
+      "file": "gen-aa46563c.jpg",
+      "url": "",
+      "page": "",
+      "title": "Начало: гнёзда пустые",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "aa46563c9e8898ce3dda03ca0cf6c1439249815d"
+    }
+  ]
+}

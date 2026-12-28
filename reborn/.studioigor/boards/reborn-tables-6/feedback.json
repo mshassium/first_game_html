@@ -1,0 +1,40 @@
+{
+  "submissions": [
+    {
+      "board": "Три игровых стола",
+      "selected": [],
+      "reactions": {
+        "../../refs/t2-ruins/gen-5d6c2696.jpg": "like",
+        "../../refs/t2-ruins/gen-d386fd07.jpg": "like",
+        "../../refs/t2-ruins/gen-9ca5e1f2.jpg": "like",
+        "../../refs/t2-forge/gen-5a8148b6.jpg": "dislike",
+        "../../refs/t2-forge/gen-6ec7a416.jpg": "dislike",
+        "../../refs/t2-forge/gen-69ae5fe2.jpg": "dislike",
+        "../../refs/t2-astral/gen-6058a93c.jpg": "dislike",
+        "../../refs/t2-astral/gen-d99d8488.jpg": "dislike",
+        "../../refs/t2-astral/gen-b876e086.jpg": "dislike"
+      },
+      "comments": {},
+      "comment": "Примеры делай не на 3 карты, а на пять как вр еальной ире и антураж тоже пропабатывай, все детали важны\n",
+      "ts": "2026-12-28T15:42:16"
+    }
+  ],
+  "latest": {
+    "board": "Три игровых стола",
+    "selected": [],
+    "reactions": {
+      "../../refs/t2-ruins/gen-5d6c2696.jpg": "like",
+      "../../refs/t2-ruins/gen-d386fd07.jpg": "like",
+      "../../refs/t2-ruins/gen-9ca5e1f2.jpg": "like",
+      "../../refs/t2-forge/gen-5a8148b6.jpg": "dislike",
+      "../../refs/t2-forge/gen-6ec7a416.jpg": "dislike",
+      "../../refs/t2-forge/gen-69ae5fe2.jpg": "dislike",
+      "../../refs/t2-astral/gen-6058a93c.jpg": "dislike",
+      "../../refs/t2-astral/gen-d99d8488.jpg": "dislike",
+      "../../refs/t2-astral/gen-b876e086.jpg": "dislike"
+    },
+    "comments": {},
+    "comment": "Примеры делай не на 3 карты, а на пять как вр еальной ире и антураж тоже пропабатывай, все детали важны\n",
+    "ts": "2026-12-28T15:42:16"
+  }
+}

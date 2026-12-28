@@ -1,0 +1,25 @@
+"""Раунд 3: «Древний двор» с пятью гнёздами и предметами. Опора - понравившиеся кадры r2-tables."""
+import json, pathlib
+STY = "Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, warm rim light, deep saturated colours."
+ISO = "isolated on a plain flat pure white background, no shadow, whole object visible, centered. "
+TOP = "Seen straight from directly above, flat orthographic top-down view. "
+D = "densely detailed enemy side at the top: scorched black earth with glowing lava cracks, charred twisted thorny roots, broken blackened column drums, half-buried rusty swords and a cracked helmet, bones, drifting smoke, embers, melted candles. Richly detailed player side at the bottom: clear turquoise stream with pebbles on the bottom, stepping stones, water lilies, lush ferns and grass, small white flowers, mossy fallen column pieces, fallen leaves, a few fireflies. Along the narrow left and right edges the two worlds meet: moss turns into charred roots, ivy, broken carved stone border with worn relief ornament"
+E = "The centre stays a calm, clean, empty, evenly lit courtyard of large weathered flagstones with moss in the joints, chipped edges and soft leaf shadows, clearly brighter than the edges. One thin horizontal inlaid bronze line crosses the courtyard exactly in the middle. No cards, no text, no letters, no people, no creatures. "
+S = {"board_a": dict(w=832, h=1456, ref="../r2-tables/out/ruins_board_s7.png", prompt="The same ancient stone courtyard as in the reference picture, same top-down camera and composition, same colours, but far richer in detail. A " + D + ". " + E + STY),
+     "board_b": dict(w=832, h=1456, prompt="Playing field background for a vertical mobile card game. Camera looks straight down from directly above, flat orthographic top-down view, no perspective, no horizon. An ancient sacred duelling court. A " + D + ". " + E + STY)}
+# Карты F и S правкой по R не вышли (буква остаётся R): все пять сцен вставляются в одну раму в court.py
+for c in "FIRST":
+    S[f"slot_{c}"] = dict(w=512, h=704, prompt=TOP + f"One upright rectangular stone slab with a shallow empty recess for a playing card, worn grey-beige stone, a thin tarnished bronze rim, tiny moss in the corners. At the centre of the recess one large capital letter \"{c}\" {'with horizontal serifs ' if c=='I' else ''}is carved into the stone as a shallow engraving, same colour as the stone, unpainted, no glow. No other text. " + ISO + STY)
+P = {"altar_me": "a low square stone altar tray for a deck of cards, mossy pale stone with bronze corners, ivy and small white flowers growing on it, an empty rectangular recess in the middle",
+     "altar_foe": "a low square altar tray for a deck of cards, charred black volcanic stone with rusty iron corners, glowing orange cracks and thorny roots on it, an empty rectangular recess in the middle",
+     "bowl_me": "a round ancient stone basin filled with clear turquoise water, ripples, a water lily, mossy carved rim with bronze inlay",
+     "bowl_foe": "a round ancient fire pit bowl of blackened stone filled with glowing coals and grey ash, thorny iron rim",
+     "sundial": "an ornate round bronze sundial disc laid completely flat, a smooth plain golden half-sphere in the centre with engraved sun rays around it and tick marks on the rim, turquoise enamel on the lower half and dark red enamel on the upper half; no face, no pointer, no hand, no needle, no numbers, no letters",
+     "seal": "a round heavy stone seal covered in white-blue ice, wrapped crosswise in frozen chains with a small padlock in the centre, frost crystals around the edge",
+     "trap": "an old iron bear trap, wide open and armed, lying flat on a solid round dark stone plate; two semicircular rusty jaws with long sharp steel teeth pointing inward, a round pressure plate in the centre and springs at both sides, faint emerald green poison in the cracks of the plate; the middle is solid dark stone, not a hole",
+     "gear": "a small round tarnished bronze button with a simple cogwheel relief"}
+for k, p in P.items(): S[k] = dict(w=512, h=512, prompt=TOP + "A single game board prop: " + p + ". No text. " + ISO + STY)
+B = "Visual effect on a pure solid black background: "
+Z = " Centered, nothing else in the picture, no text, no people. Fantasy card game spell effect, painterly, high contrast."
+for k, p in {"fx_T": "huge ghostly steel trap jaws made of emerald green light snapping shut from the top and from the bottom, sharp glowing teeth, green sparks and poison mist", "fx_I": "a radiant burst of golden light with long sharp rays, sprouting golden crystals and rising drops of light", "fx_win": "a glorious golden sun wheel of light, wide rays spreading in all directions, fine ornament rings, glowing petals and sparks"}.items(): S[k] = dict(w=768, h=768, prompt=B + p + "." + Z)
+pathlib.Path(__file__).with_name("scenes.json").write_text(json.dumps(S, ensure_ascii=False, indent=1)); print(len(S), "сцен")

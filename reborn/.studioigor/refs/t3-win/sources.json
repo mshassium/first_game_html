@@ -1,0 +1,23 @@
+{
+  "title": "Победа",
+  "text": "Карты поднимаются из гнёзд, вспыхивает солнце. Без надписей и цифр.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-33687b0e.jpg",
+      "url": "",
+      "page": "",
+      "title": "Победа: пять разных букв",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "33687b0e4dafa9f035b7a049f0f7dd60c3c9abf0"
+    }
+  ]
+}
