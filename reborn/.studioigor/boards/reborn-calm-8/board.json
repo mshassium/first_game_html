@@ -1,0 +1,129 @@
+{
+  "title": "Спокойные карты: три способа",
+  "subtitle": "Стол и эффекты те же, меняются только карты. Нажми на картинку, чтобы открыть целиком.",
+  "question": "Какие карты оставить? Если хочется чуть ярче или чуть тише, напиши в комментарии.",
+  "mode": "single",
+  "options": [
+    {
+      "id": "t4-0",
+      "title": "Как сейчас, для сравнения",
+      "text": "Яркие карты прошлого раунда на столе, где карт много.",
+      "palette": [],
+      "tags": [],
+      "pros": [],
+      "cons": [],
+      "media": [
+        {
+          "src": "../../refs/t4-0/gen-23facb0a.jpg",
+          "caption": "Как сейчас",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t4-1",
+      "title": "1. Каменные буквы",
+      "text": "Одна рама, один фон, один камень. Цвет только в трещинах. Пока карта лежит, она спокойна; когда её играют, трещины загораются.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Не рябит, но цвет буквы узнаётся",
+        "сделаны из того же камня, что и двор"
+      ],
+      "cons": [
+        "В руке карты тише, чем раньше"
+      ],
+      "media": [
+        {
+          "src": "../../refs/t4-1/gen-ef30f8bf.jpg",
+          "caption": "Стол, где карт много",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t4-1/gen-8eb2ca70.jpg",
+          "caption": "Пять карт крупно",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t4-1/gen-6fbec280.jpg",
+          "caption": "Карта проснулась: I",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t4-1/gen-b3bebe30.jpg",
+          "caption": "Победа",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t4-2",
+      "title": "2. Барельеф",
+      "text": "Карта целиком из камня, цветной только самоцвет в раме.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Самый спокойный стол"
+      ],
+      "cons": [
+        "Буквы хуже различаются с первого взгляда"
+      ],
+      "media": [
+        {
+          "src": "../../refs/t4-2/gen-9b4071c3.jpg",
+          "caption": "Стол, где карт много",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        },
+        {
+          "src": "../../refs/t4-2/gen-f277b79e.jpg",
+          "caption": "Пять карт крупно",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    },
+    {
+      "id": "t4-3",
+      "title": "3. Приглушённые нынешние",
+      "text": "Рисунок прежний, яркость и насыщенность общие.",
+      "palette": [],
+      "tags": [],
+      "pros": [
+        "Сохраняет понравившиеся рисунки"
+      ],
+      "cons": [
+        "Буквы сделаны по-разному, карты темнее стола"
+      ],
+      "media": [
+        {
+          "src": "../../refs/t4-3/gen-7057c03f.jpg",
+          "caption": "Стол, где карт много",
+          "source": "",
+          "credit": "image generation",
+          "license": "generated for the project",
+          "generated": true
+        }
+      ]
+    }
+  ]
+}

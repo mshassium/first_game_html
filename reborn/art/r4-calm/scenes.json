@@ -1,0 +1,72 @@
+{
+ "c_blank": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single collectible game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Slim dark aged bronze frame with fine relief ornament and a small silver stud in each corner. Inside the frame a calm painted landscape: distant ancient ruins and hills in a hazy grey-brown dusk, soft clouds, mossy flagstones in the foreground, muted desaturated colours. The middle is empty. No text, no letters, no people. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "r_blank": {
+  "w": 512,
+  "h": 704,
+  "prompt": "A single collectible game card, front view, perfectly upright and straight, whole card visible and centered with a small even margin, isolated on a plain flat pure white background, no shadow. Slim dark aged bronze frame with fine relief ornament and a small silver stud in each corner. Inside the frame a single slab of worn warm grey-beige sandstone with faint carved ornament along its border, and one small empty round bronze gem socket at the bottom centre. The middle is empty smooth stone. No text, no letters, no people. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "c_F": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/c_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, background, light and colours. In the middle now stands one gigantic bold three-dimensional capital letter \"F\" carved from weathered warm grey stone, filling most of the card. Thin cracks in the stone glow softly with pale ice blue light, and this is the only strong colour in the picture. Small detail: a thin chain is draped over it and a little frost lies on its top. No fire, no bright glow, no rays. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "r_F": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/r_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, stone and light. On the stone slab one gigantic bold capital letter \"F\" is carved in high relief from the same stone with worn dark bronze edges, filling most of the card. Behind it a shallow carved bas-relief of crossed chains and a padlock in the same stone colour. The round socket at the bottom centre now holds one polished pale ice blue gemstone, the only coloured thing on the card. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "c_I": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/c_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, background, light and colours. In the middle now stands one gigantic bold three-dimensional capital letter \"I\" with wide horizontal serif bars at the top and bottom carved from weathered warm grey stone, filling most of the card. Thin cracks in the stone glow softly with soft honey gold light, and this is the only strong colour in the picture. Small detail: a few small honey-coloured crystals grow at its foot. No fire, no bright glow, no rays. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "r_I": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/r_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, stone and light. On the stone slab one gigantic bold capital letter \"I\" with wide horizontal serif bars at the top and bottom is carved in high relief from the same stone with worn dark bronze edges, filling most of the card. Behind it a shallow carved bas-relief of sun rays and small crystals in the same stone colour. The round socket at the bottom centre now holds one polished soft honey gold gemstone, the only coloured thing on the card. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "c_R": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/c_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, background, light and colours. In the middle now stands one gigantic bold three-dimensional capital letter \"R\" carved from weathered warm grey stone, filling most of the card. Thin cracks in the stone glow softly with dim copper orange light, and this is the only strong colour in the picture. Small detail: a few glowing feathers and a little ash lie at its foot. No fire, no bright glow, no rays. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "r_R": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/r_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, stone and light. On the stone slab one gigantic bold capital letter \"R\" is carved in high relief from the same stone with worn dark bronze edges, filling most of the card. Behind it a shallow carved bas-relief of spread phoenix wings in the same stone colour. The round socket at the bottom centre now holds one polished dim copper orange gemstone, the only coloured thing on the card. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "c_S": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/c_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, background, light and colours. In the middle now stands one gigantic bold three-dimensional capital letter \"S\" carved from weathered warm grey stone, filling most of the card. Thin cracks in the stone glow softly with dusty plum violet light, and this is the only strong colour in the picture. Small detail: a slim curved dagger leans against its foot. No fire, no bright glow, no rays. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "r_S": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/r_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, stone and light. On the stone slab one gigantic bold capital letter \"S\" is carved in high relief from the same stone with worn dark bronze edges, filling most of the card. Behind it a shallow carved bas-relief of crossed curved daggers in the same stone colour. The round socket at the bottom centre now holds one polished dusty plum violet gemstone, the only coloured thing on the card. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "c_T": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/c_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, background, light and colours. In the middle now stands one gigantic bold three-dimensional capital letter \"T\" carved from weathered warm grey stone, filling most of the card. Thin cracks in the stone glow softly with muted moss green light, and this is the only strong colour in the picture. Small detail: thorny vines with sharp thorns wind around its foot and climb the stem, nothing else on the ground. No fire, no bright glow, no rays. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ },
+ "r_T": {
+  "w": 512,
+  "h": 704,
+  "ref": "out/r_blank_s7.png",
+  "prompt": "The same card as in the reference picture, unchanged frame, stone and light. On the stone slab one gigantic bold capital letter \"T\" is carved in high relief from the same stone with worn dark bronze edges, filling most of the card. Behind it a shallow carved bas-relief of toothed trap jaws and thorny vines in the same stone colour. The round socket at the bottom centre now holds one polished muted moss green gemstone, the only coloured thing on the card. Only this one letter, no other text. Hand-painted AAA fantasy collectible card game art, mature and premium, restrained harmonious muted palette, soft even light, low contrast, rich painterly texture."
+ }
+}

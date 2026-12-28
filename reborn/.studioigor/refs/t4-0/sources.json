@@ -1,0 +1,25 @@
+{
+  "title": "Как сейчас, для сравнения",
+  "text": "Яркие карты прошлого раунда на столе, где карт много.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-23facb0a.jpg",
+      "url": "",
+      "page": "",
+      "title": "Как сейчас",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "23facb0a9cb03dd90d364dd02b565c02fd6731bc"
+    }
+  ],
+  "pros": [],
+  "cons": []
+}

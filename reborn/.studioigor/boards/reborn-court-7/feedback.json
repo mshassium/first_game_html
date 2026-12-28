@@ -1,0 +1,42 @@
+{
+  "submissions": [
+    {
+      "board": "Древний двор: полная партия",
+      "selected": [],
+      "reactions": {
+        "../../refs/t3-table/gen-63aec0e0.jpg": "like",
+        "../../refs/t3-table/gen-aa46563c.jpg": "like",
+        "../../refs/t3-effects/gen-c8e9ba08.jpg": "like",
+        "../../refs/t3-effects/gen-134a244e.jpg": "like",
+        "../../refs/t3-effects/gen-815f865e.jpg": "like",
+        "../../refs/t3-effects/gen-b8507c2c.jpg": "like",
+        "../../refs/t3-effects/gen-04b98874.jpg": "like",
+        "../../refs/t3-win/gen-33687b0e.jpg": "like"
+      },
+      "comments": {
+        "t3-table": "Карты между собой очень сильно контрастируют, когда их много на столе в глазах рябит. Можем оставить уникальность, но сделать их в одном стиле, что бы они не так сильно резали глаз? "
+      },
+      "comment": "",
+      "ts": "2026-12-28T16:18:08"
+    }
+  ],
+  "latest": {
+    "board": "Древний двор: полная партия",
+    "selected": [],
+    "reactions": {
+      "../../refs/t3-table/gen-63aec0e0.jpg": "like",
+      "../../refs/t3-table/gen-aa46563c.jpg": "like",
+      "../../refs/t3-effects/gen-c8e9ba08.jpg": "like",
+      "../../refs/t3-effects/gen-134a244e.jpg": "like",
+      "../../refs/t3-effects/gen-815f865e.jpg": "like",
+      "../../refs/t3-effects/gen-b8507c2c.jpg": "like",
+      "../../refs/t3-effects/gen-04b98874.jpg": "like",
+      "../../refs/t3-win/gen-33687b0e.jpg": "like"
+    },
+    "comments": {
+      "t3-table": "Карты между собой очень сильно контрастируют, когда их много на столе в глазах рябит. Можем оставить уникальность, но сделать их в одном стиле, что бы они не так сильно резали глаз? "
+    },
+    "comment": "",
+    "ts": "2026-12-28T16:18:08"
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "title": "2. Барельеф",
+  "text": "Карта целиком из камня, цветной только самоцвет в раме.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-9b4071c3.jpg",
+      "url": "",
+      "page": "",
+      "title": "Стол, где карт много",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "9b4071c3e308011c83cacc241cf8e29abc3beae4"
+    },
+    {
+      "file": "gen-f277b79e.jpg",
+      "url": "",
+      "page": "",
+      "title": "Пять карт крупно",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 1600,
+      "h": 438,
+      "sha1": "f277b79ea49fdf66362c074588fe12053432b089"
+    }
+  ],
+  "pros": [
+    "Самый спокойный стол"
+  ],
+  "cons": [
+    "Буквы хуже различаются с первого взгляда"
+  ]
+}

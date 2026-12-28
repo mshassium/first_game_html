@@ -1,0 +1,29 @@
+{
+  "title": "3. Приглушённые нынешние",
+  "text": "Рисунок прежний, яркость и насыщенность общие.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-7057c03f.jpg",
+      "url": "",
+      "page": "",
+      "title": "Стол, где карт много",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "7057c03f894215d4ed9d03fd0992552f6a5055d5"
+    }
+  ],
+  "pros": [
+    "Сохраняет понравившиеся рисунки"
+  ],
+  "cons": [
+    "Буквы сделаны по-разному, карты темнее стола"
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "title": "1. Каменные буквы",
+  "text": "Одна рама, один фон, один камень. Цвет только в трещинах. Пока карта лежит, она спокойна; когда её играют, трещины загораются.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "gen-ef30f8bf.jpg",
+      "url": "",
+      "page": "",
+      "title": "Стол, где карт много",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "ef30f8bf20b363efd885ff5f10ff05f9e14c189e"
+    },
+    {
+      "file": "gen-8eb2ca70.jpg",
+      "url": "",
+      "page": "",
+      "title": "Пять карт крупно",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 1600,
+      "h": 438,
+      "sha1": "8eb2ca703a2166b9597554744ee8d08a46b1a63f"
+    },
+    {
+      "file": "gen-6fbec280.jpg",
+      "url": "",
+      "page": "",
+      "title": "Карта проснулась: I",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "6fbec280321fcd75ed720871c1f43dfec9e0e19f"
+    },
+    {
+      "file": "gen-b3bebe30.jpg",
+      "url": "",
+      "page": "",
+      "title": "Победа",
+      "credit": "image generation",
+      "license": "generated for the project",
+      "api": "generated",
+      "query": "",
+      "generated": true,
+      "note": "",
+      "w": 914,
+      "h": 1600,
+      "sha1": "b3bebe30d8e97a4952fc590669392adc94badd82"
+    }
+  ],
+  "pros": [
+    "Не рябит, но цвет буквы узнаётся",
+    "сделаны из того же камня, что и двор"
+  ],
+  "cons": [
+    "В руке карты тише, чем раньше"
+  ]
+}

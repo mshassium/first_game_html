@@ -16,8 +16,41 @@ FOE_Y, MID_Y, ME_Y = 505, 752, 1005
 SLOT_H, CARD_H, STEP = 296, 266, 46
 
 
-@lru_cache(None)
+STYLE = "now"  # now - яркие карты раунда 3, mute - они же приглушённые, c - каменные буквы, r - барельеф (раунд 4)
+
+
+def mute(im):
+    """Общая яркость и насыщенность: цвет -38%, света притушены, средняя яркость у всех одна."""
+    a = np.asarray(im.convert("RGB")).astype(float); g = a.mean(2, keepdims=True)
+    a = g + (a - g) * .62; m = a.mean(); a = np.where(a > m, m + (a - m) * .74, a) * (74 / m)
+    o = Image.fromarray(a.clip(0, 255).astype("uint8")); o.putalpha(im.getchannel("A")); return o
+
+
 def card(c):
+    return _card(c, STYLE)
+
+
+def wake(c):
+    """Карта в момент действия: трещины загораются своим цветом. Для ярких карт ничего не меняет."""
+    im = card(c)
+    if STYLE != "c": return im
+    a = np.asarray(im.convert("RGB")).astype(float); g = a.mean(2, keepdims=True); ch = a.max(2) - a.min(2)
+    k = np.clip((ch - 42) / 70, 0, 1); k[int(im.height * .88):] = 0
+    L = Image.fromarray((k[..., None] * np.array(COL[c])).astype("uint8")); o = Image.fromarray((g + (a - g) * 1.5).clip(0, 255).astype("uint8"))
+    for r, m in ((22, 2.6), (7, 1.5), (1, 1.1)): o = ImageChops.screen(o, L.filter(ImageFilter.GaussianBlur(r)).point(lambda v, m=m: min(255, int(v * m))))
+    o.putalpha(im.getchannel("A")); return o
+
+
+@lru_cache(None)
+def _card(c, style):
+    if style in "cr":
+        o = A / "r4-calm/out"; f = next(f for s in (11, 7) if (f := o / f"{style}_{c}_s{s}.png").exists()); im = cut(f)
+        im.putalpha(im.getchannel("A").filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(.7))); return im  # без светлой каймы
+    return mute(bright(c)) if style == "mute" else bright(c)
+
+
+@lru_cache(None)
+def bright(c):
     fr = Image.open(R2 / "out/ruins_R_s7.png").convert("RGB")
     if c != "R":
         src = Image.open(R2 / ("fix/out/ruins_F_s11.png" if c == "F" else f"out/ruins_{c}_s7.png")).convert("RGB")
@@ -64,7 +97,7 @@ def rows(bg, side, state):
     for x, c in zip(SLOT_X, "FIRST"):
         s = item(f"slot_{c}"); put(bg, lum(s, .55) if side == "foe" else s, x, y, SLOT_H, 0, 5)
         for i in range(state.get(c, 0)):
-            if i == 0: glow(bg, x, y, 210, COL[c], .5)
+            if i == 0: glow(bg, x, y, 210, COL[c], .5 if STYLE == "now" else .18)
             put(bg, card(c), x, y + i * STEP * (-1 if side == "foe" else 1), CARD_H, 0, 9)
 
 
@@ -93,27 +126,30 @@ dim = lambda b, k=.45: ImageEnhance.Brightness(b).enhance(k)
 
 
 def s_party(): return table(FOE, ME)
+def s_busy(): return table({"F": 1, "I": 2, "R": 2, "S": 1}, {"F": 2, "I": 1, "S": 3, "T": 2})  # плотный стол для проверки ряби
+
+
 def s_start(): return table({}, {}, seal=False, trap=False)
 
 
 def s_F():  # соперник выложил запрещённую T: цепи схлопнулись
     b = dim(table(FOE, ME, foe_hand=4, seal=False)); x, y = 700, 560
-    glow(b, x, y, 480, COL["F"], .8); put(b, card("T"), x, y, 400, 3, 26); return fx(b, R2 / "out/astral_fx_s7.png", x, y, 740)
+    glow(b, x, y, 480, COL["F"], .8); put(b, wake("T"), x, y, 400, 3, 26); return fx(b, R2 / "out/astral_fx_s7.png", x, y, 740)
 
 
 def s_I():  # новая карта вырывается из колоды
     b = dim(table(FOE, ME, hand="FTSR")); x, y = 720, 1130
-    b = fx(b, O / "fx_I_s7.png", x, y, 1000); put(b, card("R"), x, y, 440, -8, 28); return b
+    b = fx(b, O / "fx_I_s7.png", x, y, 1000); put(b, wake("R"), x, y, 440, -8, 28); return b
 
 
 def s_R():  # феникс поднимает карту из чаши сброса
     b = dim(table(FOE, ME, hand="FTSI")); x, y = 540, 1090
-    b = fx(b, R2 / "fix/out/ruins_fx_s11.png", x, y - 60, 1080); put(b, card("S"), x, y + 40, 400, 0, 28); return b
+    b = fx(b, R2 / "fix/out/ruins_fx_s11.png", x, y - 60, 1080); put(b, wake("S"), x, y + 40, 400, 0, 28); return b
 
 
 def s_S():  # клинок рассекает карту соперника
     b = dim(table({**FOE, "R": 1}, ME, hand="FTRI")); x, y = SLOT_X[2], FOE_Y + 30
-    glow(b, x, y, 460, COL["S"], .8); c = card("R").resize((258, 370), Image.LANCZOS)
+    glow(b, x, y, 460, COL["S"], .8); c = wake("R").resize((258, 370), Image.LANCZOS)
     for up in (1, 0):
         m = Image.new("L", c.size, 0); w, h = c.size; ln = [(0, h * .72), (w, h * .28)]
         ImageDraw.Draw(m).polygon(ln + ([(w, 0), (0, 0)] if up else [(w, h), (0, h)]), fill=255)
@@ -130,10 +166,11 @@ def s_win():  # пять разных: гнёзда зажглись, буквы
     b = dim(table(FOE, {"F": 1, "I": 1, "R": 1, "S": 2, "T": 1}, hand="FTSI", seal=False, trap=False), .4)
     b = fx(b, O / "fx_win_s7.png", 540, 860, 1500)
     for x, c in zip(range(-2, 3), "FIRST"):
-        X, Y = 540 + x * 188, 860 + x * x * 26; glow(b, X, Y, 330, COL[c], .7); put(b, card(c), X, Y, 370, -x * 6, 26)
+        X, Y = 540 + x * 188, 860 + x * x * 26; glow(b, X, Y, 330, COL[c], .7); put(b, wake(c), X, Y, 370, -x * 6, 26)
     return b
 
 
 if __name__ == "__main__":
+    if len(sys.argv) > 1 and sys.argv[1].startswith("--style="): STYLE = sys.argv.pop(1)[8:]
     for n in sys.argv[1:] or ["party", "start", "F", "I", "R", "S", "T", "win"]:
-        globals()["s_" + n]().save(O / f"scene_{n}.jpg", quality=92)
+        globals()["s_" + n]().save((O if STYLE == "now" else A / "r4-calm/out") / f"scene_{n}{'' if STYLE == 'now' else '_' + STYLE}.jpg", quality=92)
