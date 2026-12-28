@@ -17,7 +17,7 @@ nav { margin-top: auto; margin-bottom: calc(var(--u) * 9 + env(safe-area-inset-b
 .row { display: flex; flex-direction: column; gap: calc(var(--u) * 1.1); }
 .row > span { color: #c9b993; font-size: calc(var(--u) * 2.6); }
 .levels { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #8f7a4d; border-radius: 6px; overflow: hidden; background: #0006; }
-#ui .levels button { height: calc(var(--u) * 6); font-size: calc(var(--u) * 2.7); color: #cdbf9f; }
+#ui .levels button { height: calc(var(--u) * 6); font-size: calc(var(--u) * 2.3); color: #cdbf9f; }
 #ui .levels button + button { border-left: 1px solid #8f7a4d66; }
 #ui .levels button[aria-checked=true] { background: linear-gradient(#a5843f, #6d5426); color: #fff3d2; text-shadow: 0 1px 2px #000a; }
 .row input { appearance: none; -webkit-appearance: none; width: 100%; height: calc(var(--u) * 4.4); margin: 0; background: none; cursor: pointer; touch-action: none; }
