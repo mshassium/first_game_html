@@ -4,7 +4,7 @@ import { advance, resetClock } from './view/clock';
 import { Sparks } from './view/fx';
 import { Stage, wx, wy } from './view/stage';
 import { Table } from './view/table';
-import { toggleMute, unlock } from './view/sound';
+import { mood, toggleMute, unlock } from './view/sound';
 import { run } from './game';
 import type { Level } from './core/ai';
 import { Menu } from './ui/menu';
@@ -23,7 +23,7 @@ const query = new URLSearchParams(location.search), film = query.has('film'), au
 if (query.has('ai')) settings.level = query.get('ai') as Level;
 let paused = false;
 const begin = (resume: boolean) => { paused = false; stage.menu.t = 0; void run(table, resume, auto, (won) => games.push(won)); };
-const menu = new Menu({ start: begin, pause: (on) => { paused = on; }, leave: () => { resetClock(); table.clear(); paused = false; stage.menu.t = 1; } });
+const menu = new Menu({ start: begin, pause: (on) => { paused = on; }, leave: () => { resetClock(); table.clear(); paused = false; stage.menu.t = 1; mood('menu'); } });
 
 function resize() {
   renderer.setSize(innerWidth, innerHeight); stage.resize(innerWidth / innerHeight);

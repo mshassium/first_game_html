@@ -3,10 +3,12 @@ import type { Choice, GameEvent, Side, State } from '../core/match';
 import { CardView } from './card';
 import { tween, wait } from './clock';
 import { Aura, Glow, Sparks } from './fx';
-import { play } from './sound';
+import { mood, play } from './sound';
 import { Stage, wx, wy } from './stage';
 
 const ACTIVE = 300, FX_UNDER = ACTIVE * 4 - 4, FX_OVER = 1600;
+/** Пять карт победы поют главную тему: паузы между нотами — её ритм, мс. */
+const FINALE = [330, 480, 380, 230, 520];
 const DEG = Math.PI / 180, SIDES: Side[] = ['me', 'foe'];
 const other = (s: Side): Side => (s === 'me' ? 'foe' : 'me');
 interface Half { hand: CardView[]; space: CardView[]; deck: CardView[]; left: number; traps: number }
@@ -82,6 +84,7 @@ export class Table {
 
   /** Сверка картинки с правилами: расхождение — ошибка показа. */
   check(st: State) {
+    mood(SIDES.some((s) => LETTERS.filter((l) => st[s].space.includes(l)).length === 4 || LETTERS.some((l) => st[s].space.filter((o) => o === l).length === 4)) ? 'edge' : 'game');
     for (const s of SIDES) {
       const h = this.half[s], a = [h.space.map((c) => c.letter).join(''), s === 'me' ? h.hand.map((c) => c.letter).join('') : h.hand.length, h.left, h.traps].join('|');
       const b = [st[s].space.join(''), s === 'me' ? st[s].hand.join('') : st[s].hand.length, st[s].deck.length, s === 'me' ? st.trapsOnMe : st.trapsOnFoe].join('|');
@@ -227,7 +230,7 @@ export class Table {
       const c = await this.raise(side, letter, n), half = this.half[side], twins = half.space.filter((o) => o.letter === letter);
       half.space.push(c); c.focus.t = 0; this.layout(); c.order = ACTIVE; c.z.t = 60; c.z.k = 420; play('whoosh', c.x.t, 0.6);
       await wait(TIME.land);
-      c.z.t = 0; c.z.d = -900; this.stage.shake.d += 260; this.sparks.burst(c.x.t, c.y.t - 100, COLOR[letter], 26, 420); play('land', c.x.t);
+      c.z.t = 0; c.z.d = -900; this.stage.shake.d += 260; this.sparks.burst(c.x.t, c.y.t - 100, COLOR[letter], 26, 420); play('land', c.x.t); play(`note_${letter}`, c.x.t, side === 'me' ? 0.9 : 0.6);
       this.stage.flash(c.x.t, c.y.t, COLOR[letter], 900); this.stage.power.t = 0;
       for (const o of twins) { o.y.d -= 260; o.glow.v = 1.4; }
       await wait(TIME.settle);
@@ -240,7 +243,7 @@ export class Table {
       seal.show.t = 0; this.dropCaptive(side); if (side === 'foe') this.frost.power.t = 0;
       this.sparks.burst(seal.mesh.position.x, seal.mesh.position.y, COLOR.F, 20, 260);
       const ring = new Glow(this.stage.scene, 'ring', x, y, 900, FX_OVER).play(180, 700, 420, (m, k) => { m.rotation.z = -(1 - (1 - k) ** 3) * 1.8; m.scale.setScalar(1000 - 380 * Math.min(1, k * 5)); });
-      await wait(230); play('ice', x); this.stage.flash(x, y, COLOR.F, 3400); this.stage.shake.d += 480; this.sparks.burst(x, y, COLOR.F, 60, 620); c.glow.t = 0; c.x.d = 0;
+      play('ice', x); await wait(230); this.stage.flash(x, y, COLOR.F, 3400); this.stage.shake.d += 480; this.sparks.burst(x, y, COLOR.F, 60, 620); c.glow.t = 0; c.x.d = 0;
       for (let i = 0; i < 3; i++) { c.roll.d += i % 2 ? -7 : 7; await wait(110); }
       await ring; c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
     },
@@ -253,7 +256,7 @@ export class Table {
       c.focus.set(1); c.order = ACTIVE; c.x.t = cx; c.y.t = cy; c.z.t = 230; c.size.t = 430; c.glow.t = GLOW.wake; play('whoosh', c.x.v, 0.7);
       await wait(mine ? 620 : 460); this.stage.flash(cx, cy, COLOR.F, 3200);
       const ring = new Glow(this.stage.scene, 'ring', cx, cy, 900, FX_OVER).play(180, 700, 380, (m, k) => { m.rotation.z = -(1 - (1 - k) ** 3) * 1.6; m.scale.setScalar(980 - 400 * Math.min(1, k * 5)); });
-      await wait(240); play('ice', cx); this.stage.shake.d += 340; this.sparks.burst(cx, cy, COLOR.F, 50, 560); c.glow.t = 0.5;
+      play('ice', cx); await wait(240); this.stage.shake.d += 340; this.sparks.burst(cx, cy, COLOR.F, 50, 560); c.glow.t = 0.5;
       await ring; this.restCaptive(on); play('whoosh', x, 0.5); await wait(430);
       p.show.t = 1; p.scale.v = 1.6; play('land', x, 0.6); this.sparks.burst(x, y, COLOR.F, 20, 280);
       if (by === 'me') { this.frost.at(wx(L.slotX(LETTERS.indexOf(letter))), wy(L.row.foe), L.cardH * 1.04, 3); this.frost.power.t = 0.6; }
@@ -356,15 +359,15 @@ export class Table {
   /** Победа — солнце, поражение — те же пять карт, но в углях и под тёмным светом. */
   private async finale(winner: Side, reason: string) {
     const won = winner === 'me', { space } = this.half[winner], color = won ? GOLD : DANGER, y = wy(won ? 880 : 640);
-    this.calls.me.power.t = this.calls.foe.power.t = 0; this.stage.dark(); await wait(300);
+    this.calls.me.power.t = this.calls.foe.power.t = 0; this.stage.dark(); mood('silence'); await wait(300);
     const same = LETTERS.find((l) => space.filter((c) => c.letter === l).length >= 5);
     const five = reason === 'DECK_OUT' ? [] : reason === 'FIRST_SET' ? LETTERS.map((l) => space.filter((c) => c.letter === l).at(-1)!) : space.filter((c) => c.letter === same).slice(0, 5);
     if (reason === 'DECK_OUT') { const a = this.stage.props[`altar_${other(winner)}`]; for (let i = 0; i < 4; i++) { a.turn.d += i % 2 ? -4 : 4; await wait(120); } }
     for (const [i, c] of five.entries()) {
       const u = i - 2; c.focus.t = 1; c.glow.t = GLOW.wake; c.order = ACTIVE + (2 - Math.abs(u)); c.x.t = u * 188; c.y.t = y + 20 - u * u * 26; c.z.t = 220; c.size.t = 370; c.roll.t = -u * 6 * DEG;
-      this.stage.flash(c.x.t, c.y.t, COLOR[c.letter], 2200); this.sparks.burst(c.x.t, c.y.t, COLOR[c.letter], 26, 420); play('land', c.x.t, 0.5); await wait(210);
+      this.stage.flash(c.x.t, c.y.t, COLOR[c.letter], 2200); this.sparks.burst(c.x.t, c.y.t, COLOR[c.letter], 26, 420); play('land', c.x.t, 0.5); play(`note_${LETTERS[i]}`, c.x.t); await wait(FINALE[i]);
     }
-    play(won ? 'win' : 'lose'); this.stage.shake.d += 420; this.stage.flash(0, y, color, won ? 4200 : 2600); this.sparks.burst(0, y, color, won ? 160 : 90, won ? 900 : 520, 20);
+    play(won ? 'win' : 'lose'); mood('menu', 9); this.stage.shake.d += 420; this.stage.flash(0, y, color, won ? 4200 : 2600); this.sparks.burst(0, y, color, won ? 160 : 90, won ? 900 : 520, 20);
     if (won) await new Glow(this.stage.scene, 'sun', 0, y, 1300, FX_UNDER).play(420, 2300, 900, (m, k) => { m.rotation.z = k * 0.7; m.scale.setScalar(1180 + 160 * k); });
     else await tween(2600, () => { if (Math.random() < 0.8) this.sparks.add({ x: Math.random() * 1080 - 540, y: y + 380 - Math.random() * 700, z: 250, vy: -60 - Math.random() * 120, life: 1.6, size: 8 + Math.random() * 12 }, COLOR.R); });
     this.stage.power.t = 600;
