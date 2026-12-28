@@ -1,0 +1,96 @@
+import * as THREE from 'three';
+import { COLOR, DIM, LAYOUT } from '../data/tuning';
+import { tex } from './assets';
+import { Spring } from './spring';
+
+/** Пиксели эталона → мир: x вправо, y вверх, z к игроку. */
+export const wx = (x: number) => x - LAYOUT.w / 2;
+export const wy = (y: number) => LAYOUT.h / 2 - y;
+
+const PROPS: [string, number, number, number][] = [['bowl_foe', 128, 205, 215], ['altar_foe', 945, 205, 235], ['bowl_me', 128, 1325, 225],
+  ['altar_me', 950, 1325, 245], ['sundial', 540, 752, 200], ['seal', 250, 752, 142], ['trap', 830, 752, 140]];
+
+export class Prop {
+  scale = new Spring(1, 320, 13); turn = new Spring(0, 120, 11); show = new Spring(1);
+  constructor(public mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>, public w: number, public h: number) {}
+  step(dt: number) {
+    this.scale.step(dt); this.turn.step(dt); this.show.step(dt);
+    const s = this.scale.v * (1.4 - 0.4 * this.show.v);
+    this.mesh.scale.set(this.w * s, this.h * s, 1); this.mesh.rotation.z = this.turn.v;
+    this.mesh.material.opacity = Math.max(0, Math.min(1, this.show.v)); this.mesh.visible = this.show.v > 0.01;
+  }
+}
+
+export class Stage {
+  scene = new THREE.Scene();
+  camera = new THREE.PerspectiveCamera(30, 1, 100, 9000);
+  props: Record<string, Prop> = {};
+  dim = new Spring(1, 90, 19);
+  shake = new Spring(0, 900, 16);
+  light = new THREE.PointLight(0xffffff, 0, 820, 1);
+  power = new Spring(0, 120, 22);
+  private ambient = new THREE.AmbientLight(0xffffff, Math.PI);
+  private time = { value: 0 };
+  private venom!: THREE.MeshBasicMaterial;
+
+  constructor() {
+    const { w, boardH } = LAYOUT;
+    const far = new THREE.Mesh(new THREE.PlaneGeometry(boardH * 2.4, boardH * 1.25), new THREE.MeshBasicMaterial({ map: tex('board_far'), color: 0x555555, depthTest: false }));
+    far.renderOrder = -10;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(w, boardH), this.boardMaterial());
+    board.renderOrder = -5;
+    this.light.position.set(0, 0, 160);
+    this.scene.add(far, board, this.ambient, this.light);
+    for (const [name, x, y, size] of PROPS) {
+      const map = tex(name), img = map.image as HTMLImageElement;
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshLambertMaterial({ map, transparent: true, depthTest: false }));
+      mesh.position.set(wx(x), wy(y), 2); mesh.renderOrder = 1;
+      this.scene.add(mesh); this.props[name] = new Prop(mesh, (size * img.width) / img.height, size);
+    }
+    // взведённая ловушка тлеет зелёным, пока ждёт
+    const venom = new THREE.Mesh(new THREE.PlaneGeometry(1.25, 1.25), new THREE.MeshBasicMaterial({ map: tex('jaws'), blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
+    venom.renderOrder = 2; this.props.trap.mesh.add(venom); this.venom = venom.material;
+  }
+
+  /** Стол живой: вода колышется, лава дышит. Вода и лава узнаются по цвету картины. */
+  private boardMaterial() {
+    const m = new THREE.MeshLambertMaterial({ map: tex('board'), normalMap: tex('board_n'), depthTest: false });
+    m.onBeforeCompile = (s) => {
+      s.uniforms.uTime = this.time;
+      s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uTime;').replace('#include <map_fragment>', `
+        vec4 base = texture2D(map, vMapUv);
+        float water = smoothstep(.04, .14, base.b - base.r), lava = smoothstep(.22, .5, base.r - base.b);
+        vec2 p = vMapUv * vec2(60., 130.);
+        vec2 off = vec2(sin(p.y + uTime * 1.7) + sin(p.x * .7 - uTime * 1.1), cos(p.x + uTime * 1.3)) * .0016 * water;
+        base = texture2D(map, vMapUv + off);
+        base.rgb *= 1. + water * .22 * sin(p.x * .8 + p.y * 1.3 + uTime * 2.1) + lava * .4 * sin(uTime * 1.4 + p.x * .25 + p.y * .2);
+        diffuseColor *= base;`);
+    };
+    return m;
+  }
+
+  resize(aspect: number) {
+    const { w, h } = LAYOUT, visible = Math.max(h, w / aspect);
+    this.camera.aspect = aspect;
+    this.camera.position.z = visible / 2 / Math.tan((this.camera.fov * Math.PI) / 360);
+    this.camera.updateProjectionMatrix();
+  }
+
+  flash(x: number, y: number, color: number, power: number) {
+    this.light.position.set(x, y, 170); this.light.color.set(color); this.power.v = power * 0.95; this.power.t = power * 0.5;
+  }
+  calm() { this.dim.t = 1; this.power.t = 0; }
+  dark() { this.dim.t = DIM; }
+
+  step(dt: number, t: number) {
+    this.time.value = t;
+    this.dim.step(dt); this.power.step(dt); this.shake.step(dt);
+    for (const p of Object.values(this.props)) p.step(dt);
+    this.venom.color.setScalar(Math.min(1, this.props.trap.show.v) * (0.75 + 0.25 * Math.sin(t * 2.6)));
+    this.ambient.intensity = Math.PI * this.dim.v;
+    this.light.intensity = Math.max(0, this.power.v) * (1 + 0.08 * Math.sin(t * 31));
+    this.camera.position.x = this.shake.v; this.camera.position.y = this.shake.v * 0.6;
+  }
+}
+
+export const colorOf = (l: keyof typeof COLOR) => COLOR[l];
