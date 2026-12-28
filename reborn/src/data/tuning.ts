@@ -8,7 +8,7 @@ export const GOLD = 0xffd070, DANGER = 0xff4a1a;
 export const LAYOUT = {
   w: 1080, h: 1890, boardH: 2360, slotX: (i: number) => 540 + (i - 2) * 204,
   midY: 752, cardH: 266, step: 46, handGap: 186,
-  row: { me: 1005, foe: 505 }, bowl: { me: [128, 1325], foe: [128, 205] }, altar: { me: [950, 1312], foe: [945, 193] }, deckH: { me: 165, foe: 158 },
+  row: { me: 1005, foe: 505 }, bowl: { me: [128, 1325], foe: [128, 205] }, altar: { me: [950, 1312], foe: [945, 193] }, deckH: { me: 196, foe: 184 },
   /** Угрозы лежат под рядом того, кому они грозят. */
   threat: { me: 1372, foe: 752 }, sealX: 330, trapX: 750, trapStep: 38, threatH: 134, sealH: 92, captiveH: 178,
   hand: { me: { y: 1662 }, foe: { y: 78, h: 240 } },

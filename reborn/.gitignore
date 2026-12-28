@@ -30,3 +30,4 @@ __pycache__/
 
 node_modules/
 dist/
+art/sound/themes/out/

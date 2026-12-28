@@ -1,0 +1,14 @@
+{
+ "deck_sun": {
+  "w": 512,
+  "h": 704,
+  "ref": "../r3-court/out/slot_I_s7.png",
+  "prompt": "Seen straight from directly above, flat orthographic top-down view. Same upright rectangular stone slab, same worn grey-beige stone, same rim, same moss and size. Remove the letter: in its place a small simple sun symbol is carved as a shallow engraving, same colour as the stone, unpainted. No text, no letters. isolated on a plain flat pure white background, no shadow, whole object visible, centered. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture."
+ },
+ "deck_plain": {
+  "w": 512,
+  "h": 704,
+  "ref": "../r3-court/out/slot_I_s7.png",
+  "prompt": "Seen straight from directly above, flat orthographic top-down view. Same upright rectangular stone slab, same worn grey-beige stone, same rim, same moss and size. Remove the letter: the recess is completely empty smooth worn stone. No text, no letters. isolated on a plain flat pure white background, no shadow, whole object visible, centered. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture."
+ }
+}

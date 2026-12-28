@@ -1,5 +1,5 @@
-"""Звук «Древнего двора»: камень, бронза, вода, огонь. Всё синтезировано здесь, чужих записей нет.
-Запуск: python make.py  →  public/sound/*.m4a"""
+"""Звук «Древнего двора»: живые записи из src/ (CC0) и мягкая арфа. Музыка отдельно: themes/gen.py и themes/pack.py.
+Запуск: python make.py sounds|ambience  →  public/sound/*.m4a"""
 import pathlib, subprocess, sys, tempfile, wave
 import numpy as np
 SR = 44100; rng = np.random.default_rng(7)
@@ -78,34 +78,55 @@ def save(name, x, peak=.8, rate=96000):
     print(f"{name:9s} {len(x) / SR:5.2f} c  rms {np.sqrt((x ** 2).mean()):.3f}")
 
 
-def chime(d, notes, gap=.06): return mix(d, *[(i * gap, bronze(d - i * gap, f, .5), .5) for i, f in enumerate(notes)])
+SRC = pathlib.Path(__file__).resolve().parent / "src"
+
+
+def rec(name, lo=60, hi=6500, gain=1.0, rate=1.0):
+    """Живая запись (Kenney, rubberduck — CC0): верх срезан, чтобы не цыкало."""
+    with tempfile.NamedTemporaryFile(suffix=".wav") as f:
+        subprocess.run(["afconvert", "-f", "WAVE", "-d", f"LEI16@{SR}", "-c", "1", str(SRC / f"{name}.ogg"), f.name], check=True)
+        w = wave.open(f.name); x = np.frombuffer(w.readframes(w.getnframes()), "<i2") / 32768
+    if rate != 1: x = np.interp(np.arange(0, len(x) - 1, rate), np.arange(len(x)), x)
+    x = band(np.pad(x, (200, 2000)), lo, hi); return x / abs(x).max() * gain
+
+
+N = {n: 440 * 2 ** ((k - 9) / 12) for n, k in dict(D3=-10, Fs3=-6, A3=-3, B3=-1, D4=2, E4=4, Fs4=6, G4=7, A4=9, B4=11, D5=14, E5=16, Fs5=18, A5=21, B5=23, D6=26).items()}  # ре мажор, как у музыки
+
+
+def harp(note, d=1.8, soft=.004):
+    """Мягкая арфа: обертоны быстро гаснут, атака без щелчка."""
+    f = N[note]; t = T(d); x = sum(np.sin(2 * np.pi * f * h * (1 + .0002 * h * h) * t) * a * np.exp(-t / (d * .34 / h ** .8)) for h, a in ((1, 1), (2, .42), (3, .16), (4, .08), (5, .03)))
+    return x * np.clip(t / soft, 0, 1) * np.clip((d - t) / .1, 0, 1)
+
+
+def run(notes, gap, d=1.8): notes = notes.split(); return mix(d + gap * len(notes), *[(i * gap, harp(n, d), .4) for i, n in enumerate(notes)])
+def swell(d, lo, hi, at=.5): t = T(d); return band(noise(d), lo, hi) * np.where(t < d * at, t / (d * at), np.clip((d - t) / (d * (1 - at)), 0, 1)) ** 1.7
+def thud(f=70, d=.35): t = T(d); return np.sin(2 * np.pi * (f * t + 1.6 * (1 - np.exp(-t * 30)))) * np.exp(-t / .08) * np.clip(t / .003, 0, 1)
 
 
 def sounds():
-    t = T(.12); save("hover", band(noise(.12), 2500, 7000) * env(t, .01, .03) * .5 + modes(.12, [340], [.03], [.3]), .22)
-    save("pick", hall(mix(.4, (0, sweep(.22, 500, 2400) * env(T(.22), .05, .08), .7), (.0, stone(.3, 210, .3), .35)), .5, .12), .42)
-    save("draw", hall(mix(.45, (0, sweep(.3, 900, 3200) * env(T(.3), .08, .1), .8), (.2, stone(.2, 260, .2), .25)), .5, .12), .36)
-    save("whoosh", hall(sweep(.42, 260, 1500) * np.sin(np.linspace(0, np.pi, int(SR * .42))) ** 1.6, .5, .12), .4)
-    save("land", hall(mix(.9, (0, stone(.8, 78, 1.2), 1), (.045, stone(.4, 150, .4), .3), (.1, crackle(.5, 60) * np.exp(-T(.5) / .15), .5)), .9, .22), .82)
-    save("turn", hall(mix(1.5, (0, band(noise(.6), 140, 900) * np.sin(np.linspace(0, np.pi, int(SR * .6))) * (1 + .6 * np.sin(2 * np.pi * 17 * T(.6))), .5), (.52, stone(.5, 120, .6), .5), (.55, bronze(.95, 294, .4), .28)), 1.2, .3), .46)
-    save("choose", hall(mix(.5, (0, stone(.3, 240, .4), .5), (.01, bronze(.45, 587, .5), .3)), .7, .22), .4)
-    ice = sum(np.pad(modes(.9, [rng.uniform(2200, 7800)], [rng.uniform(.05, .3)], [rng.uniform(.3, 1)]), (int(i), 0))[:int(SR * .9)] for i in np.sort(rng.exponential(.12, 26)).clip(0, .6) * SR)
-    save("ice", hall(mix(1.3, (0, ice, .22), (.0, crackle(.5, 500, 2500, 11000) * np.exp(-T(.5) / .12), .5), (.0, stone(.6, 105, .8), .55), *[(.06 + i * .05, bronze(.3, 900 + 130 * (i % 3), 1.2), .13) for i in range(5)]), 1.3, .34), .66)
-    save("icebreak", hall(mix(1.1, (0, ice[::-1], .1), (.05, crackle(.8, 900, 2200, 12000) * np.exp(-T(.8) / .16), .8), (.0, stone(.4, 180, .4), .5), (.08, ice, .2)), 1.1, .3), .6)
-    save("gold", hall(mix(1.7, (0, sweep(.4, 400, 3600) * env(T(.4), .3, .06), .35), (.24, chime(1.4, [587, 740, 880, 1175, 1480], .045), .4), (.24, stone(.4, 98, .6), .4)), 1.6, .4), .62)
-    fire = band(noise(1.9), 90, 900) * (1 + .5 * np.interp(T(1.9), np.linspace(0, 1.9, 40), rng.standard_normal(40)))
-    t = T(1.9); wings = sum(np.exp(-((t - c) / .085) ** 2) for c in (.28, .62, .98, 1.32)); cry = T(.8); f = 1250 + 620 * np.sin(np.pi * np.clip(cry / .8, 0, 1)) + 22 * np.sin(2 * np.pi * 27 * cry)
-    save("phoenix", hall(mix(2.1, (0, fire * env(t, .18, .75), .8), (0, band(noise(1.9), 160, 1300) * wings, .8), (.0, crackle(1.9, 130) * env(t, .1, .8), .9),
-         (.42, np.sin(2 * np.pi * np.cumsum(f) / SR) * env(cry, .1, .25) + .4 * np.sin(4 * np.pi * np.cumsum(f) / SR) * env(cry, .1, .2), .17)), 1.8, .42), .74)
-    save("blade", hall(mix(1.3, (0, sweep(.16, 1200, 9000) * env(T(.16), .1, .05), .9), (.11, modes(1.1, [1870, 3110, 4730, 6290, 8010], [.4, .3, .22, .15, .1], [.5, .6, .5, .4, .3]), .3), (.11, stone(.6, 86, 1), .8), (.13, crackle(.6, 260) * np.exp(-T(.6) / .16), .8)), 1.2, .3), .8)
-    save("embers", hall(mix(1.1, (0, band(noise(1.), 2200, 9000) * env(T(1.), .02, .22), .35), (0, crackle(1., 150) * env(T(1.), .02, .35), 1), (0, stone(.4, 70, .6), .4)), .8, .2), .5)
-    save("water", hall(mix(.9, *[(.02 + i * .07, np.sin(2 * np.pi * np.cumsum(np.linspace(420 + 90 * i, 980 + 160 * i, int(SR * .11))) / SR) * env(T(.11), .008, .03), .5) for i in range(4)], (0, band(noise(.6), 700, 4200) * env(T(.6), .02, .12), .22)), 1., .3), .42)
-    save("jaws", hall(mix(1.2, (0, band(noise(.3), 300, 1900) * np.linspace(0, 1, int(SR * .3)) ** 2 * (1 + np.sign(np.sin(2 * np.pi * 34 * T(.3)))), .22), (.29, stone(.6, 66, 1.3), 1), (.29, modes(.8, [410, 733, 1190, 1874, 2660, 3900], [.2, .17, .12, .09, .06, .04], [.7, .7, .6, .5, .4, .3]), .34), (.34, stone(.3, 180, .4), .4)), .9, .24), .82)
-    save("fizzle", hall(mix(.7, (0, stone(.4, 130, .5), .5), (.05, sweep(.45, 900, 220) * env(T(.45), .03, .14), .4)), .6, .2), .38)
-    save("ready", hall(chime(1.5, [440, 659], .16), 1.6, .5), .34)
-    pad = lambda notes, d: sum(np.sin(2 * np.pi * f * (1 + .0016 * k) * T(d)) / (1 + abs(k)) for f in notes for k in (-1, 0, 1))
-    save("win", hall(mix(4.6, *[(i * .21, bronze(2.4, f, .6), .34) for i, f in enumerate([294, 370, 440, 587, 740])], (1.05, stone(.9, 60, 1.4), .9), (1.05, pad([147, 220, 294, 370, 440, 587], 3.4) * env(T(3.4), .25, 1.3), .12), (1.05, chime(3, [1175, 1480, 1760, 2349], .11), .16)), 2.4, .5), .85, 128000)
-    save("lose", hall(mix(4.2, *[(i * .24, bronze(2.2, f, .2), .34) for i, f in enumerate([294, 262, 233, 220, 147])], (1.2, stone(1., 46, 1.5), 1), (1.2, pad([73.4, 110, 146.8, 174.6], 2.9) * env(T(2.9), .2, 1.1), .2), (1.2, crackle(1.6, 60) * np.exp(-T(1.6) / .6), .5)), 2.4, .5), .8, 128000)
+    """Карты и предметы — живые записи, волшебство — арфа в тональности музыки. Ничего резкого."""
+    save("hover", rec("cloth2", 200, 3000), .12)
+    save("pick", hall(mix(.6, (0, rec("card-slide-5"), .8)), .4, .08), .34)
+    save("draw", hall(mix(.7, (0, rec("card-slide-1"), .9)), .4, .08), .36)
+    save("whoosh", hall(mix(.7, (0, swell(.42, 180, 1100, .45), .5), (0, rec("cloth1", 100, 2500), .5)), .5, .1), .26)
+    save("land", hall(mix(.9, (0, rec("card-place-3", 60, 5000), .8), (.01, rec("bookPlace3", 50, 1800), .55), (.01, thud(74), .55)), .6, .12), .5)
+    save("turn", hall(mix(1.9, (0, rec("wooden_02", 80, 2600), .4), (.06, harp("D4", 1.5), .3), (.16, harp("A4", 1.5), .26)), 1.2, .25), .3)
+    save("choose", hall(mix(.6, (0, rec("chip-lay-3", 80, 3600), .5), (.01, harp("D5", .5), .22)), .5, .12), .3)
+    ice = lambda: mix(1.7, *[(i * .045, harp(n, .9), .17) for i, n in enumerate("B5 A5 Fs5 D6 B5 E5".split())])
+    save("ice", hall(mix(1.9, (0, swell(.5, 900, 4200, .8), .16), (.12, rec("glass_04", 300, 5200, rate=.85), .3), (.1, ice(), .9), (.1, thud(82), .5), (.1, rec("pot_01", 90, 2400), .22)), 1.4, .3), .46)
+    save("icebreak", hall(mix(1.6, (0, rec("glass_05", 300, 5200, rate=.9), .5), (.03, rec("dishes_04", 300, 4600), .2), (.05, run("D5 Fs5 A5 D6", .05, .9), .7)), 1.2, .28), .42)
+    save("gold", hall(mix(2.6, (0, swell(.5, 400, 2600, .8), .14), (.1, run("D4 Fs4 A4 D5 Fs5 A5 D6", .06, 1.6), 1), (.1, rec("card-fan-1", 200, 4500), .22)), 1.6, .32), .46)
+    t = T(2.0); wings = sum(np.exp(-((t - k) / .1) ** 2) for k in (.3, .68, 1.08, 1.5)); fire = band(noise(2.), 80, 700)
+    save("phoenix", hall(mix(3.0, (0, fire * np.sin(np.pi * np.clip(t / 2, 0, 1)) ** 1.2, .5), (0, band(noise(2.), 140, 1000) * wings, .4), (.25, run("D4 A4 D5 E5 Fs5 A5 D6", .13, 1.8), .95), (.25, thud(58, .5), .5), (.0, crackle(2., 26, 500, 3200) * np.sin(np.pi * np.clip(t / 2, 0, 1)), .35)), 2., .36), .56)
+    save("blade", hall(mix(1.3, (0, rec("drawKnife3", 300, 4800), .3), (.1, rec("knifeSlice", 200, 4800), .6), (.2, rec("dropLeather", 50, 2200), .5), (.2, thud(76), .6), (.2, harp("D4", 1.), .16)), .9, .18), .46)
+    save("embers", hall(mix(1.2, (0, swell(.9, 150, 1300, .15), .4), (0, crackle(1., 50, 500, 3800) * env(T(1.), .02, .3), .5)), .7, .14), .3)
+    save("water", hall(mix(1.3, (0, rec("splash_01", 150, 4200), .45), (.04, run("A4 D5 E5", .07, .9), .55)), 1., .25), .34)
+    save("jaws", hall(mix(1.2, (0, rec("creak3", 100, 2600), .2), (.24, rec("doorClose_4", 50, 2400), .65), (.24, rec("metal_07", 80, 2800), .28), (.24, thud(62, .45), .8), (.26, rec("metalLatch", 300, 4200), .14)), .9, .18), .54)
+    save("fizzle", hall(mix(.9, (0, rec("bookClose", 60, 2200), .5), (.02, harp("A3", .7), .3), (.14, harp("Fs3", .7), .3)), .7, .16), .3)
+    save("ready", hall(run("A4 D5", .13, 1.4), 1.4, .3), .26)
+    save("win", hall(mix(5.2, (0, run("D4 Fs4 A4 D5", .15, 2.2), .9), (.62, run("Fs4 A4 D5 Fs5 A5 D6", .1, 2.6), 1), (1.3, mix(3.2, *[(0, harp(n, 3.2, .02), .3) for n in "D3 A3 D4 Fs4 A4 D5".split()]), 1), (1.3, thud(60, .6), .7), (1.3, swell(2.2, 300, 1800, .1), .06)), 2.4, .4), .62, 128000)
+    save("lose", hall(mix(4.4, *[(i * .3, harp(n, 2.4, .012), .4) for i, n in enumerate("A4 Fs4 E4 D4 B3".split())], (1.5, mix(2.6, *[(0, harp(n, 2.6, .02), .3) for n in "D3 A3 B3 Fs4".split()]), .8), (1.5, thud(54, .6), .5)), 2.4, .4), .5, 128000)
 
 
 def loop(x, fade):  # хвост вливается в начало: шов не слышен
@@ -125,23 +146,5 @@ def ambience():
     save("ambience", loop(np.stack(L, 1), 3), .5, 80000)
 
 
-def music():
-    """Ре-дорийский, медленный, почти пустой: струна, низкий гул, дальняя бронза. 64 с."""
-    beat = .8; bars = 20; d = bars * 4 * beat + 4; s = {n: 146.83 * 2 ** (k / 12) for n, k in dict(D=0, E=2, F=3, G=5, A=7, B=9, C=10, d=12, e=14, f=15, g=17, a=19, c=22).items()}
-    roots = "D D C D F G A D D D C D F C A D G F A D".split(); parts = []
-    lines = ["D A d . f e d .", "A . d e f . e d", "G . C e . d C .", "A . F . D . . .", "F A C . e d C .", "G B d . g . f d", "A . e . g f e .", "d . A . F . D ."]
-    order = [0, 1, 2, 3, 4, 5, 6, 7, 1, 0, 2, 3, 4, 2, 6, 7, 5, 4, 6, 3]
-    for b in range(bars):
-        at = b * 4 * beat; r = s[roots[b]] / 2
-        parts += [(at + .012 * k, pluck(r * m, 3.6, .42), .34) for k, m in enumerate((1, 1.5, 2))]
-        for i, n in enumerate(lines[order[b]].split()):
-            if n != ".": parts.append((at + i * beat / 2 + rng.uniform(0, .018), pluck(s[n] * (2 if b % 4 == 3 and b > 8 else 1), 2.4, .5), .26 * rng.uniform(.75, 1.05)))
-        if b % 2 == 0: parts.append((at, np.sin(2 * np.pi * r / 2 * T(6.4)) * np.sin(np.linspace(0, np.pi, int(SR * 6.4))) ** 1.2, .2))
-        if b % 4 == 2: parts.append((at + 2 * beat, bronze(4, s["D"] * 2 if b % 8 == 2 else s["A"], .3), .05))
-        if b >= 8 and b % 2 == 0: parts.append((at, band(noise(.3), 60, 160) * np.exp(-T(.3) / .08), .9))
-    x = hall(mix(d, *[p for p in parts if p[0] < d]), 2.6, .5, 180, 4200)[:int(d * SR)]
-    save("music", loop(x, 4), .6, 112000)
-
-
 if __name__ == "__main__":
-    {"sounds": sounds, "ambience": ambience, "music": music}[sys.argv[1]]()
+    {"sounds": sounds, "ambience": ambience}[sys.argv[1]]()

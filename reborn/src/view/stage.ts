@@ -9,8 +9,8 @@ import { FLOW } from './water';
 export const wx = (x: number) => x - LAYOUT.w / 2;
 export const wy = (y: number) => LAYOUT.h / 2 - y;
 
-const PROPS: [string, number, number, number][] = [['bowl_foe', 128, 205, 215], ['altar_foe', 945, 205, 235], ['bowl_me', 128, 1325, 225],
-  ['altar_me', 950, 1325, 245], ['sundial', 540, 752, 200]];
+const PROPS: [string, number, number, number][] = [['bowl_foe', 128, 205, 215], ['altar_foe', 945, 205, 226], ['bowl_me', 128, 1325, 225],
+  ['altar_me', 950, 1325, 240], ['sundial', 540, 752, 200]];
 
 export class Prop {
   scale = new Spring(1, 320, 13); turn = new Spring(0, 120, 11); show = new Spring(1);
