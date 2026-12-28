@@ -1,0 +1,53 @@
+{
+  "title": "Marvel Snap",
+  "text": "Тёмный чистый экран, яркие объёмные карты, очень мощные вспышки.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-fdff9961.jpg",
+      "url": "",
+      "page": "",
+      "title": "Marvel Snap",
+      "credit": "Second Dinner",
+      "license": "© Second Dinner — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "fdff99610d4c05208c0c3ddcb0ae3abb46c1f055"
+    },
+    {
+      "file": "local-4d6c8ed9.jpg",
+      "url": "",
+      "page": "",
+      "title": "Marvel Snap",
+      "credit": "Second Dinner",
+      "license": "© Second Dinner — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "4d6c8ed949a193ecb9677160bf783413f2025381"
+    },
+    {
+      "file": "local-803263bd.jpg",
+      "url": "",
+      "page": "",
+      "title": "Marvel Snap",
+      "credit": "Second Dinner",
+      "license": "© Second Dinner — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "803263bd3762c4bd605fa12b097dbd5e8750c6a0"
+    }
+  ]
+}

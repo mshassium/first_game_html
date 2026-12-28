@@ -1,0 +1,53 @@
+{
+  "title": "Shadowverse: Worlds Beyond",
+  "text": "Холодное стекло и золото, магические круги, свечение.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-fd403306.jpg",
+      "url": "",
+      "page": "",
+      "title": "Shadowverse: Worlds Beyond",
+      "credit": "Cygames",
+      "license": "© Cygames — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "fd4033064429197c045658097b02e959f6a14e22"
+    },
+    {
+      "file": "local-ac0464be.jpg",
+      "url": "",
+      "page": "",
+      "title": "Shadowverse: Worlds Beyond",
+      "credit": "Cygames",
+      "license": "© Cygames — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "ac0464bef5a94f2837b479efa072f4c3e7957be5"
+    },
+    {
+      "file": "local-13b8cc21.jpg",
+      "url": "",
+      "page": "",
+      "title": "Shadowverse: Worlds Beyond",
+      "credit": "Cygames",
+      "license": "© Cygames — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "13b8cc2182412f20378c140ea4210982a23427cc"
+    }
+  ]
+}

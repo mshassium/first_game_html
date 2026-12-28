@@ -1,0 +1,38 @@
+{
+  "title": "Yu-Gi-Oh! Master Duel",
+  "text": "Каменная арена, цепи и печати поверх карт, громкие эффекты.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-875cb894.jpg",
+      "url": "",
+      "page": "",
+      "title": "Yu-Gi-Oh! Master Duel",
+      "credit": "Konami",
+      "license": "© Konami — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "875cb894159afef166c50b13ee11d4fbcd154667"
+    },
+    {
+      "file": "local-77962b16.jpg",
+      "url": "",
+      "page": "",
+      "title": "Yu-Gi-Oh! Master Duel",
+      "credit": "Konami",
+      "license": "© Konami — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "77962b169177f60257f23338dd98d54027ef09e1"
+    }
+  ]
+}

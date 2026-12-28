@@ -1,0 +1,68 @@
+{
+  "title": "Hearthstone",
+  "text": "Стол-шкатулка: дерево, камень, золото. Углы стола живые, карты тяжёлые.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-a96a7d1b.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hearthstone",
+      "credit": "Blizzard",
+      "license": "© Blizzard — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 901,
+      "sha1": "a96a7d1bdb81b9c9261c53bc1714124d701e905e"
+    },
+    {
+      "file": "local-b54ab51b.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hearthstone",
+      "credit": "Blizzard",
+      "license": "© Blizzard — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 902,
+      "sha1": "b54ab51bd7eff036d2847a631acd2473568cb63a"
+    },
+    {
+      "file": "local-e2f1a7df.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hearthstone",
+      "credit": "Blizzard",
+      "license": "© Blizzard — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "e2f1a7df639ad19fa15d4160f26b235c52a32465"
+    },
+    {
+      "file": "local-b4da2bdd.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hearthstone",
+      "credit": "Blizzard",
+      "license": "© Blizzard — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 902,
+      "sha1": "b4da2bdd508e8ef178b3b02afa0c84d1fe5eed4e"
+    }
+  ]
+}

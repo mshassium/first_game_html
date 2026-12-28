@@ -1,0 +1,53 @@
+{
+  "title": "Gwent",
+  "text": "Мрачное взрослое фэнтези: земля, металл, огонь прямо по картам.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-06666f87.jpg",
+      "url": "",
+      "page": "",
+      "title": "Gwent",
+      "credit": "CD PROJEKT RED",
+      "license": "© CD PROJEKT RED — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "06666f87190abfe4cbaf84b8e00b864fdb0f5697"
+    },
+    {
+      "file": "local-073b9d4d.jpg",
+      "url": "",
+      "page": "",
+      "title": "Gwent",
+      "credit": "CD PROJEKT RED",
+      "license": "© CD PROJEKT RED — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "073b9d4db14dca703f1c03fbbeb939dec2c8a11d"
+    },
+    {
+      "file": "local-1f771454.jpg",
+      "url": "",
+      "page": "",
+      "title": "Gwent",
+      "credit": "CD PROJEKT RED",
+      "license": "© CD PROJEKT RED — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "1f77145433f7ed9f4fa08a8db1e67bbfebef4de9"
+    }
+  ]
+}

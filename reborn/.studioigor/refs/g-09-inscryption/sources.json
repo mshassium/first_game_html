@@ -1,0 +1,53 @@
+{
+  "title": "Inscryption",
+  "text": "Темнота, свечи, грубые карты, тревожно.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-53e83eb4.jpg",
+      "url": "",
+      "page": "",
+      "title": "Inscryption",
+      "credit": "Daniel Mullins Games",
+      "license": "© Daniel Mullins Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 899,
+      "sha1": "53e83eb41d04705d65e9b077355015761dceb747"
+    },
+    {
+      "file": "local-c907ff5f.jpg",
+      "url": "",
+      "page": "",
+      "title": "Inscryption",
+      "credit": "Daniel Mullins Games",
+      "license": "© Daniel Mullins Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 899,
+      "sha1": "c907ff5fe5e8357ea62d412b62baecba067b5cbb"
+    },
+    {
+      "file": "local-d50323e0.jpg",
+      "url": "",
+      "page": "",
+      "title": "Inscryption",
+      "credit": "Daniel Mullins Games",
+      "license": "© Daniel Mullins Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "d50323e0901778a77a3ecc6901f72aacd2693017"
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "title": "Legends of Runeterra",
+  "text": "Светлый стол-пейзаж, чистая середина, синие кристаллы.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-ce533e04.jpg",
+      "url": "",
+      "page": "",
+      "title": "Legends of Runeterra",
+      "credit": "Riot Games",
+      "license": "© Riot Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "ce533e04af2ed617bdf28c5770cbe62d1a24fa11"
+    }
+  ]
+}

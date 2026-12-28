@@ -1,0 +1,53 @@
+{
+  "title": "Artifact",
+  "text": "Грубый деревянный стол с живыми краями, карты вспыхивают и сгорают.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-6d106671.jpg",
+      "url": "",
+      "page": "",
+      "title": "Artifact",
+      "credit": "Valve",
+      "license": "© Valve — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "6d1066718aec3e43a2f910c31ac12fe5dd42d204"
+    },
+    {
+      "file": "local-1a5dfa84.jpg",
+      "url": "",
+      "page": "",
+      "title": "Artifact",
+      "credit": "Valve",
+      "license": "© Valve — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "1a5dfa84d133370662a7b915aa3ed7a77460461c"
+    },
+    {
+      "file": "local-be7bb851.jpg",
+      "url": "",
+      "page": "",
+      "title": "Artifact",
+      "credit": "Valve",
+      "license": "© Valve — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "be7bb851a95eae6885667225142f6f13a84da56f"
+    }
+  ]
+}

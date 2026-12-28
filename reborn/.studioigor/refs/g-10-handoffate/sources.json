@@ -1,0 +1,53 @@
+{
+  "title": "Hand of Fate 2",
+  "text": "Стол гадалки: карты с гравюрой, тёплый свет, настоящее дерево.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-460d315a.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hand of Fate 2",
+      "credit": "Defiant Development",
+      "license": "© Defiant Development — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "460d315ac93d3c77d03a4528547ad35ed4a2a5ac"
+    },
+    {
+      "file": "local-bdd2e6fb.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hand of Fate 2",
+      "credit": "Defiant Development",
+      "license": "© Defiant Development — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "bdd2e6fbf842c85732ea1a693d131f144c456cae"
+    },
+    {
+      "file": "local-ee5fa848.jpg",
+      "url": "",
+      "page": "",
+      "title": "Hand of Fate 2",
+      "credit": "Defiant Development",
+      "license": "© Defiant Development — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "ee5fa848d65a4e5dfcf83732e43c2ba921eaf5f7"
+    }
+  ]
+}

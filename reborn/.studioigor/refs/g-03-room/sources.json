@@ -1,0 +1,68 @@
+{
+  "title": "The Room 4",
+  "text": "Не карточная. Тёмная комната, один луч света, дорогой старинный предмет.",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "local-a7ae8ae5.jpg",
+      "url": "",
+      "page": "",
+      "title": "The Room 4",
+      "credit": "Fireproof Games",
+      "license": "© Fireproof Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "a7ae8ae5d955decf4e0332100b647fb3d005cacd"
+    },
+    {
+      "file": "local-f9c75819.jpg",
+      "url": "",
+      "page": "",
+      "title": "The Room 4",
+      "credit": "Fireproof Games",
+      "license": "© Fireproof Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "f9c758191f1cb77cf82843c5d1b964cdba9218ee"
+    },
+    {
+      "file": "local-2b740139.jpg",
+      "url": "",
+      "page": "",
+      "title": "The Room 4",
+      "credit": "Fireproof Games",
+      "license": "© Fireproof Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "2b7401398cd230ecf51d948e1c70c0fc44b72011"
+    },
+    {
+      "file": "local-08d8ef9a.jpg",
+      "url": "",
+      "page": "",
+      "title": "The Room 4",
+      "credit": "Fireproof Games",
+      "license": "© Fireproof Games — moodboard only",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "08d8ef9a25d9d1ef4bb5ecb464c8613fcfcc68c0"
+    }
+  ]
+}
