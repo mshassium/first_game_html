@@ -1,0 +1,147 @@
+{
+  "title": "Герои вырываются из рамок",
+  "text": "Правило: карта объёмная, как окно, при розыгрыше персонаж выпрыгивает из неё. Насыщенный цвет, глубокие слои, сильный удар об стол. Анимация: наклон, параллакс, рывок, вспышка.",
+  "palette": [],
+  "tags": [
+    "2.5D",
+    "слои",
+    "шейдеры"
+  ],
+  "items": [
+    {
+      "file": "steam-e53a5950.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1997040/7f1670ed0cc90cb56894f0652c7185b2f87d18a5/ss_7f1670ed0cc90cb56894f0652c7185b2f87d18a5.1920x1080.jpg?t=1782145280",
+      "page": "https://store.steampowered.com/app/1997040/",
+      "title": "MARVEL SNAP — screenshot 1",
+      "credit": "Second Dinner Studios, Inc.",
+      "license": "© Second Dinner Studios, Inc. — moodboard only",
+      "api": "steam",
+      "query": "MARVEL SNAP",
+      "generated": false,
+      "note": "эффект вырывается за рамку карты",
+      "w": 1600,
+      "h": 900,
+      "sha1": "e53a59508b37852980ee20e08cae7a1e51a66c6c"
+    },
+    {
+      "file": "steam-8dab828a.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1997040/d47d1038edc8a0c2d0fe121008050d4c01adfe0d/ss_d47d1038edc8a0c2d0fe121008050d4c01adfe0d.1920x1080.jpg?t=1782145280",
+      "page": "https://store.steampowered.com/app/1997040/",
+      "title": "MARVEL SNAP — screenshot 2",
+      "credit": "Second Dinner Studios, Inc.",
+      "license": "© Second Dinner Studios, Inc. — moodboard only",
+      "api": "steam",
+      "query": "MARVEL SNAP",
+      "generated": false,
+      "note": "карта с размаху бьёт в стол, искры и вспышка",
+      "w": 1600,
+      "h": 900,
+      "sha1": "8dab828a08c686afb31a63786f0c4dc12aa12ad5"
+    },
+    {
+      "file": "steam-3623669a.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1997040/19ca9629dd7846507d6fe0f8374fda8f290d19d8/ss_19ca9629dd7846507d6fe0f8374fda8f290d19d8.1920x1080.jpg?t=1782145280",
+      "page": "https://store.steampowered.com/app/1997040/",
+      "title": "MARVEL SNAP — screenshot 3",
+      "credit": "Second Dinner Studios, Inc.",
+      "license": "© Second Dinner Studios, Inc. — moodboard only",
+      "api": "steam",
+      "query": "MARVEL SNAP",
+      "generated": false,
+      "note": "вся партия на одном экране, удар от карты к карте",
+      "w": 1600,
+      "h": 900,
+      "sha1": "3623669addc673aad211c051f86fa099182d1b07"
+    },
+    {
+      "file": "steam-df720977.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2584990/f3dd6ed6319a0f4bd96e3a40cdfa047657f71455/ss_f3dd6ed6319a0f4bd96e3a40cdfa047657f71455.1920x1080.jpg?t=1796092853",
+      "page": "https://store.steampowered.com/app/2584990/",
+      "title": "Shadowverse: Worlds Beyond — screenshot 1",
+      "credit": "Cygames, Inc.",
+      "license": "© Cygames, Inc. — moodboard only",
+      "api": "steam",
+      "query": "Shadowverse: Worlds Beyond",
+      "generated": false,
+      "note": "карты на поле становятся объёмными медальонами",
+      "w": 1600,
+      "h": 900,
+      "sha1": "df72097728c485b2d412e411b872e1df6837c0f3"
+    },
+    {
+      "file": "steam-a16325a4.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2584990/0f49783eba8bb5052b26d03bfc3410b0d8a32c2a/ss_0f49783eba8bb5052b26d03bfc3410b0d8a32c2a.1920x1080.jpg?t=1796092853",
+      "page": "https://store.steampowered.com/app/2584990/",
+      "title": "Shadowverse: Worlds Beyond — screenshot 2",
+      "credit": "Cygames, Inc.",
+      "license": "© Cygames, Inc. — moodboard only",
+      "api": "steam",
+      "query": "Shadowverse: Worlds Beyond",
+      "generated": false,
+      "note": "персонаж выходит из своей карты",
+      "w": 1600,
+      "h": 900,
+      "sha1": "a16325a47aef25d55f48af6bf94e8673abfd617e"
+    },
+    {
+      "file": "steam-dab2615d.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284410/ss_fd667c9c685235f8c018c2f518933d754838d19a.1920x1080.jpg?t=1749200860",
+      "page": "https://store.steampowered.com/app/1284410/",
+      "title": "GWENT: The Witcher Card Game — screenshot 1",
+      "credit": "CD PROJEKT RED",
+      "license": "© CD PROJEKT RED — moodboard only",
+      "api": "steam",
+      "query": "GWENT: The Witcher Card Game",
+      "generated": false,
+      "note": "ряды карт читаются как две стороны",
+      "w": 1600,
+      "h": 900,
+      "sha1": "dab2615d546f850452ff9dae4389c398e3f2c0c8"
+    },
+    {
+      "file": "steam-735dbaa6.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284410/ss_7698c5df9f72aca36dbca0f1b63eb29488f608e2.1920x1080.jpg?t=1749200860",
+      "page": "https://store.steampowered.com/app/1284410/",
+      "title": "GWENT: The Witcher Card Game — screenshot 2",
+      "credit": "CD PROJEKT RED",
+      "license": "© CD PROJEKT RED — moodboard only",
+      "api": "steam",
+      "query": "GWENT: The Witcher Card Game",
+      "generated": false,
+      "note": "выбор из трёх карт, остальное в тени",
+      "w": 1600,
+      "h": 900,
+      "sha1": "735dbaa6ac4ab634a74c6b8cb4a66ddfcc3e6be8"
+    }
+  ],
+  "dropped": [
+    {
+      "file": "arena-1bad07cc.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIyMzE1OTU4Mi9vcmlnaW5hbF81ZDVjOWVjYTc2ZWYyYTIzYTk2OTA5YmVkZjFhZDQwZC5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sInN0cmlwRXhpZiI6dHJ1ZSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19?bc=0",
+      "sha1": "1bad07cc688dab3dcfeff27991b5699a1862d106"
+    },
+    {
+      "file": "arena-93352b7d.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI1MzA4NjQ1OC9vcmlnaW5hbF9iMWYzNTFiNjNlMmRmYTI2ZDc0NzI2Y2NjNmYzZDg0OS5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sInN0cmlwRXhpZiI6dHJ1ZSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19?bc=0",
+      "sha1": "93352b7d05f1166dcf6791fdbbac5e10b665f38b"
+    },
+    {
+      "file": "steam-6d58eba6.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2584990/628a3ed6fe53abb08870e88ea1912d82d8b1ed85/ss_628a3ed6fe53abb08870e88ea1912d82d8b1ed85.1920x1080.jpg?t=1796092853",
+      "sha1": "6d58eba6c62e1124c357c936478d7a796814fda2"
+    },
+    {
+      "file": "steam-81c9f227.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1284410/ss_d0fd9bf653bf706856ecddb26af023932e0b74fd.1920x1080.jpg?t=1749200860",
+      "sha1": "81c9f227ed614a330820b45bf355fe81d8eeb939"
+    }
+  ],
+  "pros": [
+    "самая сочная подача",
+    "карта живая уже в руке",
+    "хорошо на телефоне"
+  ],
+  "cons": [
+    "без своего рисунка похоже на все карточные игры"
+  ]
+}

@@ -1,0 +1,452 @@
+{
+  "title": "Стиль, раунд 2: карточные направления",
+  "subtitle": "F!RST Reborn: главная теперь сама карта",
+  "question": "Какое направление ближе? Можно выбрать несколько и написать, что смешать",
+  "mode": "multi",
+  "options": [
+    {
+      "id": "card-ink",
+      "title": "Чернильная колода 1930-х",
+      "text": "Правило: карта и есть экран мультика, персонаж кривляется внутри рамки и лишь на проделку вылезает наружу. Мир чёрно-белый, цвет у букв. Анимация: короткие чёткие сценки вместо полного Cuphead, по одной на эффект.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "контур",
+        "карта-мультик"
+      ],
+      "pros": [
+        "развитие того, что понравилось",
+        "движения меньше, поэтому его можно довести до качества"
+      ],
+      "cons": [
+        "анимация всё равно решает всё",
+        "проверять придётся на живом образце"
+      ],
+      "media": [
+        {
+          "src": "../../refs/card-ink/arena-2050454c.jpg",
+          "caption": "изящная рамка старой колоды",
+          "source": "https://www.are.na/block/27356349",
+          "credit": "👁 Erick Correia · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-ink/arena-ebda1c4d.jpg",
+          "caption": "зверёк спрятался среди знаков масти",
+          "source": "https://www.are.na/block/51962215",
+          "credit": "eliana ​ · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-ink/arena-b6592d25.jpg",
+          "caption": "силуэты играют внутри карт, красный и чёрный",
+          "source": "https://www.are.na/block/53697058",
+          "credit": "ju b · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-ink/arena-d1dcd12e.jpg",
+          "caption": "шесть эмоций парой линий: лица для букв",
+          "source": "https://www.are.na/block/17196223",
+          "credit": "Alex Morris · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-ink/arena-1581c40d.jpg",
+          "caption": "плакатные буквы и персонаж",
+          "source": "https://www.are.na/block/6807942",
+          "credit": "tragic attic · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-ink/local-46cd8b17.jpg",
+          "caption": "тебе понравилось: соперник нависает над полем (Cuphead)",
+          "source": "",
+          "credit": "",
+          "license": "",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-ink/local-dbc47e9b.jpg",
+          "caption": "тебе понравилось: злость читается сразу (MOUSE)",
+          "source": "",
+          "credit": "",
+          "license": "",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "card-sharp",
+      "title": "Шулерский салон при свечах",
+      "text": "Правило: все жульничают, и это видно. Буквы нарисованы как придворные на старых картах. Живописная фактура, золото, бархат, тёплый свет. Анимация: ловкость рук, карта ныряет в рукав, подменяется, подглядывает.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "живопись",
+        "ловкость рук"
+      ],
+      "pros": [
+        "лучше всего подходит к озорству и блефу",
+        "анимируем карты, а не тела"
+      ],
+      "cons": [
+        "нужна сильная живопись",
+        "снова стол, хотя и совсем другой"
+      ],
+      "media": [
+        {
+          "src": "../../refs/card-sharp/steam-04475e97.jpg",
+          "caption": "живопись, свечи, зал как сцена",
+          "source": "https://store.steampowered.com/app/1371720/",
+          "credit": "Nerial",
+          "license": "© Nerial — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-sharp/steam-e733dc26.jpg",
+          "caption": "шулер подглядывает в чужие карты: наш тон",
+          "source": "https://store.steampowered.com/app/1371720/",
+          "credit": "Nerial",
+          "license": "© Nerial — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-sharp/steam-af759e18.jpg",
+          "caption": "фактура ручной печати",
+          "source": "https://store.steampowered.com/app/1371720/",
+          "credit": "Nerial",
+          "license": "© Nerial — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-sharp/steam-2755c716.jpg",
+          "caption": "нарисованные карты под тёплым светом",
+          "source": "https://store.steampowered.com/app/1170080/",
+          "credit": "Alkemi",
+          "license": "© Alkemi — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-sharp/steam-2586659d.jpg",
+          "caption": "лица соперников крупно, спор через карты",
+          "source": "https://store.steampowered.com/app/601840/",
+          "credit": "Klei Entertainment",
+          "license": "© Klei Entertainment — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-sharp/steam-e64a423a.jpg",
+          "caption": "розыгрыш карты переходит в сценку",
+          "source": "https://store.steampowered.com/app/601840/",
+          "credit": "Klei Entertainment",
+          "license": "© Klei Entertainment — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-sharp/steam-b1a3a698.jpg",
+          "caption": "соперница смотрит на твой расклад",
+          "source": "https://store.steampowered.com/app/2137470/",
+          "credit": "Grey Alien Games",
+          "license": "© Grey Alien Games — moodboard only",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "card-burst",
+      "title": "Герои вырываются из рамок",
+      "text": "Правило: карта объёмная, как окно, при розыгрыше персонаж выпрыгивает из неё. Насыщенный цвет, глубокие слои, сильный удар об стол. Анимация: наклон, параллакс, рывок, вспышка.",
+      "palette": [],
+      "tags": [
+        "2.5D",
+        "слои",
+        "шейдеры"
+      ],
+      "pros": [
+        "самая сочная подача",
+        "карта живая уже в руке",
+        "хорошо на телефоне"
+      ],
+      "cons": [
+        "без своего рисунка похоже на все карточные игры"
+      ],
+      "media": [
+        {
+          "src": "../../refs/card-burst/steam-e53a5950.jpg",
+          "caption": "эффект вырывается за рамку карты",
+          "source": "https://store.steampowered.com/app/1997040/",
+          "credit": "Second Dinner Studios, Inc.",
+          "license": "© Second Dinner Studios, Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-burst/steam-8dab828a.jpg",
+          "caption": "карта с размаху бьёт в стол, искры и вспышка",
+          "source": "https://store.steampowered.com/app/1997040/",
+          "credit": "Second Dinner Studios, Inc.",
+          "license": "© Second Dinner Studios, Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-burst/steam-3623669a.jpg",
+          "caption": "вся партия на одном экране, удар от карты к карте",
+          "source": "https://store.steampowered.com/app/1997040/",
+          "credit": "Second Dinner Studios, Inc.",
+          "license": "© Second Dinner Studios, Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-burst/steam-df720977.jpg",
+          "caption": "карты на поле становятся объёмными медальонами",
+          "source": "https://store.steampowered.com/app/2584990/",
+          "credit": "Cygames, Inc.",
+          "license": "© Cygames, Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-burst/steam-a16325a4.jpg",
+          "caption": "персонаж выходит из своей карты",
+          "source": "https://store.steampowered.com/app/2584990/",
+          "credit": "Cygames, Inc.",
+          "license": "© Cygames, Inc. — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-burst/steam-dab2615d.jpg",
+          "caption": "ряды карт читаются как две стороны",
+          "source": "https://store.steampowered.com/app/1284410/",
+          "credit": "CD PROJEKT RED",
+          "license": "© CD PROJEKT RED — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-burst/steam-735dbaa6.jpg",
+          "caption": "выбор из трёх карт, остальное в тени",
+          "source": "https://store.steampowered.com/app/1284410/",
+          "credit": "CD PROJEKT RED",
+          "license": "© CD PROJEKT RED — moodboard only",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "card-critters",
+      "title": "Зверьки в карточках",
+      "text": "Правило: карта это домик, буква-зверёк живёт в ней, выглядывает, прячется и ругается с соседями. Чистая форма, толстая рамка, мало цветов. Анимация: моргания, прыжки, короткие реакции.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "мило",
+        "ясные силуэты"
+      ],
+      "pros": [
+        "характеры видны всегда",
+        "легко сосчитать одинаковых"
+      ],
+      "cons": [
+        "может получиться слишком детским"
+      ],
+      "media": [
+        {
+          "src": "../../refs/card-critters/steam-f47168ba.jpg",
+          "caption": "существа живут прямо в картах, два ряда на поле",
+          "source": "https://store.steampowered.com/app/1811990/",
+          "credit": "Deadpan Games, Gaziter",
+          "license": "© Deadpan Games, Gaziter — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-critters/steam-52638457.jpg",
+          "caption": "чистая форма, мало цветов",
+          "source": "https://store.steampowered.com/app/1811990/",
+          "credit": "Deadpan Games, Gaziter",
+          "license": "© Deadpan Games, Gaziter — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-critters/steam-9c567dfd.jpg",
+          "caption": "торговка с характером, тёплая сцена",
+          "source": "https://store.steampowered.com/app/1811990/",
+          "credit": "Deadpan Games, Gaziter",
+          "license": "© Deadpan Games, Gaziter — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-critters/steam-34369f1f.jpg",
+          "caption": "мордочки команды рядом с полем",
+          "source": "https://store.steampowered.com/app/2179850/",
+          "credit": "Rocket Rat Games",
+          "license": "© Rocket Rat Games — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-critters/steam-1028770b.jpg",
+          "caption": "карта из одного знака и цвета, видно издалека",
+          "source": "https://store.steampowered.com/app/1948280/",
+          "credit": "Sokpop Collective",
+          "license": "© Sokpop Collective — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-critters/steam-98d8d13d.jpg",
+          "caption": "существа над картами, крупная рука",
+          "source": "https://store.steampowered.com/app/2742830/",
+          "credit": "Shiny Shoe",
+          "license": "© Shiny Shoe — moodboard only",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "card-hypno",
+      "title": "Гипнотический автомат",
+      "text": "Правило: карта простая, необычно всё вокруг неё. Текучий фон, переливы, лёгкая пикселизация, нарастающий азарт. Анимация: каждая карта пружинит и дрожит, цепочки разгоняют звук и свет.",
+      "palette": [],
+      "tags": [
+        "2D",
+        "шейдеры",
+        "азарт"
+      ],
+      "pros": [
+        "вся выразительность в коде, её можно довести до блеска",
+        "быстро грузится"
+      ],
+      "cons": [
+        "сравнят с Balatro",
+        "меньше характера у букв"
+      ],
+      "media": [
+        {
+          "src": "../../refs/card-hypno/steam-e9ab1e4d.jpg",
+          "caption": "обычные карты, но каждая живая и упругая",
+          "source": "https://store.steampowered.com/app/2379780/",
+          "credit": "LocalThunk",
+          "license": "© LocalThunk — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-hypno/steam-3bccb9a8.jpg",
+          "caption": "текучий фон, карты веером",
+          "source": "https://store.steampowered.com/app/2379780/",
+          "credit": "LocalThunk",
+          "license": "© LocalThunk — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-hypno/steam-08567005.jpg",
+          "caption": "особые карты переливаются",
+          "source": "https://store.steampowered.com/app/2379780/",
+          "credit": "LocalThunk",
+          "license": "© LocalThunk — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-hypno/steam-a4f05c0f.jpg",
+          "caption": "цепочка срабатываний как фейерверк",
+          "source": "https://store.steampowered.com/app/2667120/",
+          "credit": "newobject",
+          "license": "© newobject — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-hypno/steam-b6699030.jpg",
+          "caption": "автомат в темноте, жар от огоньков",
+          "source": "https://store.steampowered.com/app/3314790/",
+          "credit": "Panik Arcade",
+          "license": "© Panik Arcade — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-hypno/arena-c3337a0d.jpg",
+          "caption": "рубашка с символами в два цвета",
+          "source": "https://www.are.na/block/44003926",
+          "credit": "Samantha Callahan · Are.na",
+          "license": "unknown (repost) — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-hypno/local-7ef38fa3.jpg",
+          "caption": "рука соперника и странные карты (Dungeons & Degenerate Gamblers)",
+          "source": "",
+          "credit": "",
+          "license": "",
+          "generated": false
+        }
+      ]
+    },
+    {
+      "id": "card-tarot",
+      "title": "Ожившие гравюры таро",
+      "text": "Правило: пока карту не тронули, это гравюра, в игре линии начинают двигаться. Тёмный стол, один источник света, золото и один цвет на букву. Соперник: глаза и руки в темноте. Анимация: штрихи перетекают, рисунок оживает.",
+      "palette": [],
+      "tags": [
+        "2D или 2.5D",
+        "гравюра",
+        "тайна"
+      ],
+      "pros": [
+        "сильная атмосфера",
+        "блеф ощущается острее"
+      ],
+      "cons": [
+        "мрачнее выбранного озорного тона"
+      ],
+      "media": [
+        {
+          "src": "../../refs/card-tarot/steam-57771dd3.jpg",
+          "caption": "карты-звери на столе, свет свечи",
+          "source": "https://store.steampowered.com/app/1092790/",
+          "credit": "Daniel Mullins Games",
+          "license": "© Daniel Mullins Games — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-tarot/steam-c8c721fd.jpg",
+          "caption": "соперник: только глаза в темноте",
+          "source": "https://store.steampowered.com/app/1092790/",
+          "credit": "Daniel Mullins Games",
+          "license": "© Daniel Mullins Games — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-tarot/steam-0b1be43a.jpg",
+          "caption": "цветные знаки на тёмном сукне",
+          "source": "https://store.steampowered.com/app/718670/",
+          "credit": "Weather Factory",
+          "license": "© Weather Factory — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-tarot/steam-34ee48cd.jpg",
+          "caption": "крупный персонаж, узкая палитра",
+          "source": "https://store.steampowered.com/app/1340480/",
+          "credit": "Deconstructeam",
+          "license": "© Deconstructeam — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-tarot/steam-5f9c1001.jpg",
+          "caption": "доска как драгоценная шкатулка",
+          "source": "https://store.steampowered.com/app/456670/",
+          "credit": "Defiant Development",
+          "license": "© Defiant Development — moodboard only",
+          "generated": false
+        },
+        {
+          "src": "../../refs/card-tarot/steam-cd7336e1.jpg",
+          "caption": "соперник за столом, гравюра на карте",
+          "source": "https://store.steampowered.com/app/456670/",
+          "credit": "Defiant Development",
+          "license": "© Defiant Development — moodboard only",
+          "generated": false
+        }
+      ]
+    }
+  ]
+}

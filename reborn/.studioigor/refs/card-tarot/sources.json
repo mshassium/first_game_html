@@ -1,0 +1,141 @@
+{
+  "title": "Ожившие гравюры таро",
+  "text": "Правило: пока карту не тронули, это гравюра, в игре линии начинают двигаться. Тёмный стол, один источник света, золото и один цвет на букву. Соперник: глаза и руки в темноте. Анимация: штрихи перетекают, рисунок оживает.",
+  "palette": [],
+  "tags": [
+    "2D или 2.5D",
+    "гравюра",
+    "тайна"
+  ],
+  "items": [
+    {
+      "file": "steam-57771dd3.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1092790/ss_0191a69b0e94a9a7784f5b81e27f06379910645a.1920x1080.jpg?t=1777572925",
+      "page": "https://store.steampowered.com/app/1092790/",
+      "title": "Inscryption — screenshot 1",
+      "credit": "Daniel Mullins Games",
+      "license": "© Daniel Mullins Games — moodboard only",
+      "api": "steam",
+      "query": "Inscryption",
+      "generated": false,
+      "note": "карты-звери на столе, свет свечи",
+      "w": 1600,
+      "h": 899,
+      "sha1": "57771dd387273ff0f2750383a92116e345d07472"
+    },
+    {
+      "file": "steam-c8c721fd.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1092790/ss_7bfe728822807d232398df1cb1a5d64addd3d8fb.1920x1080.jpg?t=1777572925",
+      "page": "https://store.steampowered.com/app/1092790/",
+      "title": "Inscryption — screenshot 3",
+      "credit": "Daniel Mullins Games",
+      "license": "© Daniel Mullins Games — moodboard only",
+      "api": "steam",
+      "query": "Inscryption",
+      "generated": false,
+      "note": "соперник: только глаза в темноте",
+      "w": 1600,
+      "h": 899,
+      "sha1": "c8c721fd7ee99f7ffa5d25b805f7934fcd936e01"
+    },
+    {
+      "file": "steam-0b1be43a.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/718670/ss_37d150e6ebc820fc36d6c8becaa3fbd35f7a69e0.1920x1080.jpg?t=1761059623",
+      "page": "https://store.steampowered.com/app/718670/",
+      "title": "Cultist Simulator — screenshot 3",
+      "credit": "Weather Factory",
+      "license": "© Weather Factory — moodboard only",
+      "api": "steam",
+      "query": "Cultist Simulator",
+      "generated": false,
+      "note": "цветные знаки на тёмном сукне",
+      "w": 1600,
+      "h": 900,
+      "sha1": "0b1be43ae089ab1648d37c2a49435bafc59a897d"
+    },
+    {
+      "file": "steam-34ee48cd.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1340480/ss_202fda9f73ada18292724378c0db9a37915e7dd7.1920x1080.jpg?t=1765878706",
+      "page": "https://store.steampowered.com/app/1340480/",
+      "title": "The Cosmic Wheel Sisterhood — screenshot 3",
+      "credit": "Deconstructeam",
+      "license": "© Deconstructeam — moodboard only",
+      "api": "steam",
+      "query": "The Cosmic Wheel Sisterhood",
+      "generated": false,
+      "note": "крупный персонаж, узкая палитра",
+      "w": 1600,
+      "h": 900,
+      "sha1": "34ee48cdd4e94588bba5bbf463de3f7a0ad78178"
+    },
+    {
+      "file": "steam-5f9c1001.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/456670/ss_6021ebd05883fc2c72de41ae8cba8815b2f41373.1920x1080.jpg?t=1768889222",
+      "page": "https://store.steampowered.com/app/456670/",
+      "title": "Hand of Fate 2 — screenshot 1",
+      "credit": "Defiant Development",
+      "license": "© Defiant Development — moodboard only",
+      "api": "steam",
+      "query": "Hand of Fate 2",
+      "generated": false,
+      "note": "доска как драгоценная шкатулка",
+      "w": 1600,
+      "h": 900,
+      "sha1": "5f9c10012fee4629e790497b119ab520d78e35b9"
+    },
+    {
+      "file": "steam-cd7336e1.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/456670/ss_27b01129a6ad12e3af9f11a8dfe09ea90b868c37.1920x1080.jpg?t=1768889222",
+      "page": "https://store.steampowered.com/app/456670/",
+      "title": "Hand of Fate 2 — screenshot 2",
+      "credit": "Defiant Development",
+      "license": "© Defiant Development — moodboard only",
+      "api": "steam",
+      "query": "Hand of Fate 2",
+      "generated": false,
+      "note": "соперник за столом, гравюра на карте",
+      "w": 1600,
+      "h": 900,
+      "sha1": "cd7336e16077ffcad094f43069a6d40bce72c5eb"
+    }
+  ],
+  "dropped": [
+    {
+      "file": "steam-162b1d7a.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/718670/ss_5206dd7f298f61caac7ef81018ae05c32060b242.1920x1080.jpg?t=1761059623",
+      "sha1": "162b1d7a75e3a59145c5c78310c69323f1132d79"
+    },
+    {
+      "file": "steam-37c09346.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1340480/ss_0a4b74eb8dcd857d4ea1ba745240346a6bafb628.1920x1080.jpg?t=1765878706",
+      "sha1": "37c0934618fbd4516e1b39109aef22463228edd9"
+    },
+    {
+      "file": "steam-6b4719af.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/456670/ss_c40595b6c8b63c14b69acc64a0189cf0d4daced6.1920x1080.jpg?t=1768889222",
+      "sha1": "6b4719af2ff199a0a24793b9180fed6983d1e00f"
+    },
+    {
+      "file": "steam-82d96d00.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1340480/ss_9c7c68a96bcc0a6627df91c898dad89615358d6b.1920x1080.jpg?t=1765878706",
+      "sha1": "82d96d003daa10267eb20372735633c615f0b1d7"
+    },
+    {
+      "file": "steam-85b63f2f.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/718670/ss_5c76c30252dc7d4ee71e7fafdab20933ff46f45c.1920x1080.jpg?t=1761059623",
+      "sha1": "85b63f2fbed41421568427dd9fe86de4340829e8"
+    },
+    {
+      "file": "steam-f107352b.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1092790/ss_3b714682e9e0a214df1630a234e9f6764528eece.1920x1080.jpg?t=1777572925",
+      "sha1": "f107352b1270abd75c33f5fba341a78d14180cea"
+    }
+  ],
+  "pros": [
+    "сильная атмосфера",
+    "блеф ощущается острее"
+  ],
+  "cons": [
+    "мрачнее выбранного озорного тона"
+  ]
+}

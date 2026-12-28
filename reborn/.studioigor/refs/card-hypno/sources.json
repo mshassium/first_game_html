@@ -1,0 +1,172 @@
+{
+  "title": "Гипнотический автомат",
+  "text": "Правило: карта простая, необычно всё вокруг неё. Текучий фон, переливы, лёгкая пикселизация, нарастающий азарт. Анимация: каждая карта пружинит и дрожит, цепочки разгоняют звук и свет.",
+  "palette": [],
+  "tags": [
+    "2D",
+    "шейдеры",
+    "азарт"
+  ],
+  "items": [
+    {
+      "file": "steam-e9ab1e4d.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/96208723dbedef49d71bf1b0a74aee1689018c50/ss_96208723dbedef49d71bf1b0a74aee1689018c50.1920x1080.jpg?t=1790693638",
+      "page": "https://store.steampowered.com/app/2379780/",
+      "title": "Balatro — screenshot 1",
+      "credit": "LocalThunk",
+      "license": "© LocalThunk — moodboard only",
+      "api": "steam",
+      "query": "Balatro",
+      "generated": false,
+      "note": "обычные карты, но каждая живая и упругая",
+      "w": 1600,
+      "h": 900,
+      "sha1": "e9ab1e4d86d0d9c5f7cac7b46fb9db84e21b2b8e"
+    },
+    {
+      "file": "steam-3bccb9a8.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_4862112e5030f74a5818cd4c31347d699ac5adf3.1920x1080.jpg?t=1790693638",
+      "page": "https://store.steampowered.com/app/2379780/",
+      "title": "Balatro — screenshot 2",
+      "credit": "LocalThunk",
+      "license": "© LocalThunk — moodboard only",
+      "api": "steam",
+      "query": "Balatro",
+      "generated": false,
+      "note": "текучий фон, карты веером",
+      "w": 1600,
+      "h": 900,
+      "sha1": "3bccb9a8599c177c4a93b4fdca324b532b084330"
+    },
+    {
+      "file": "steam-08567005.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2379780/ss_3be65a7dd3be072d567e11883d208861a7e959fa.1920x1080.jpg?t=1790693638",
+      "page": "https://store.steampowered.com/app/2379780/",
+      "title": "Balatro — screenshot 3",
+      "credit": "LocalThunk",
+      "license": "© LocalThunk — moodboard only",
+      "api": "steam",
+      "query": "Balatro",
+      "generated": false,
+      "note": "особые карты переливаются",
+      "w": 1600,
+      "h": 900,
+      "sha1": "08567005721d112a0f138bfce795285cf4d7aea1"
+    },
+    {
+      "file": "steam-a4f05c0f.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2667120/ss_5f836f54098937cc0acbd1c2db4e7d7418750fdc.1920x1080.jpg?t=1794830863",
+      "page": "https://store.steampowered.com/app/2667120/",
+      "title": "Ballionaire — screenshot 2",
+      "credit": "newobject",
+      "license": "© newobject — moodboard only",
+      "api": "steam",
+      "query": "Ballionaire",
+      "generated": false,
+      "note": "цепочка срабатываний как фейерверк",
+      "w": 1600,
+      "h": 900,
+      "sha1": "a4f05c0f836049d3d270b4c4507fd15ff2b34aa9"
+    },
+    {
+      "file": "steam-b6699030.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3314790/10162d11d37ae75c0e6b1fcd5d7fc3806dceace6/ss_10162d11d37ae75c0e6b1fcd5d7fc3806dceace6.1920x1080.jpg?t=1796938000",
+      "page": "https://store.steampowered.com/app/3314790/",
+      "title": "CloverPit — screenshot 1",
+      "credit": "Panik Arcade",
+      "license": "© Panik Arcade — moodboard only",
+      "api": "steam",
+      "query": "CloverPit",
+      "generated": false,
+      "note": "автомат в темноте, жар от огоньков",
+      "w": 1600,
+      "h": 900,
+      "sha1": "b669903097fa6a1b0ae4db941e27900b589f315f"
+    },
+    {
+      "file": "arena-c3337a0d.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiI0NDAwMzkyNi9vcmlnaW5hbF8zZWY1NzQ5YmI2YjExOTZmY2VjNzNmZTNhNGMyYjM1NS53ZWJwIiwiZWRpdHMiOnsicmVzaXplIjp7IndpZHRoIjoxODAwLCJoZWlnaHQiOjE4MDAsImZpdCI6Imluc2lkZSIsIndpdGhvdXRFbmxhcmdlbWVudCI6dHJ1ZX0sIndlYnAiOnsicXVhbGl0eSI6NzV9LCJzdHJpcEV4aWYiOnRydWUsImpwZWciOnsicXVhbGl0eSI6NzV9LCJyb3RhdGUiOm51bGx9fQ==?bc=0",
+      "page": "https://www.are.na/block/44003926",
+      "title": "Fortune Cards by Vladimír Tesař, 1969. Box and card back",
+      "credit": "Samantha Callahan · Are.na",
+      "license": "unknown (repost) — moodboard only",
+      "api": "arena",
+      "query": "psychedelic card design",
+      "generated": false,
+      "note": "рубашка с символами в два цвета",
+      "w": 1080,
+      "h": 852,
+      "sha1": "c3337a0d7d2c5c987324680005491b8d0125aebb"
+    },
+    {
+      "file": "local-7ef38fa3.jpg",
+      "url": "",
+      "page": "",
+      "title": "hand",
+      "credit": "",
+      "license": "",
+      "api": "local",
+      "query": "",
+      "generated": false,
+      "note": "рука соперника и странные карты (Dungeons & Degenerate Gamblers)",
+      "w": 1600,
+      "h": 900,
+      "sha1": "7ef38fa3e4ece8ac22089470927a21a87e3db824"
+    }
+  ],
+  "dropped": [
+    {
+      "file": "arena-02cb9b43.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIyNDUxMjA1OS9vcmlnaW5hbF8xOWE1OGM2YjM1M2ZlNDZjOWNmZDU2MjdkYmQzNDk1Yy5qcGciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sInN0cmlwRXhpZiI6dHJ1ZSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19?bc=0",
+      "sha1": "02cb9b43f688581b3dd36bc206b0cc4e5a9cec91"
+    },
+    {
+      "file": "arena-c29d6084.jpg",
+      "url": "https://images.are.na/eyJidWNrZXQiOiJhcmVuYV9pbWFnZXMiLCJrZXkiOiIyMjY0NzEzMy9vcmlnaW5hbF85NjI0NjcwMDBkODY2MzdiYTllMTU0ODFhYTIxZWYyMC5wbmciLCJlZGl0cyI6eyJyZXNpemUiOnsid2lkdGgiOjE4MDAsImhlaWdodCI6MTgwMCwiZml0IjoiaW5zaWRlIiwid2l0aG91dEVubGFyZ2VtZW50Ijp0cnVlfSwid2VicCI6eyJxdWFsaXR5Ijo3NX0sInN0cmlwRXhpZiI6dHJ1ZSwianBlZyI6eyJxdWFsaXR5Ijo3NX0sInJvdGF0ZSI6bnVsbH19?bc=0",
+      "sha1": "c29d6084a91cf7768cfd6d2239ee20237b4efc4b"
+    },
+    {
+      "file": "steam-0441b845.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858210/ss_eef5d619610f5812aeea17091151c8b2b29631d3.1920x1080.jpg?t=1797352011",
+      "sha1": "0441b8453074dec6ff57d373d472eb012ec3da97"
+    },
+    {
+      "file": "steam-28721cf2.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3314790/ac11eb89224c5cdd3648e1483643f9c87ef5908b/ss_ac11eb89224c5cdd3648e1483643f9c87ef5908b.1920x1080.jpg?t=1796938000",
+      "sha1": "28721cf215edf338c154cb3b23ce4737e236c6d5"
+    },
+    {
+      "file": "steam-4c214b0e.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2667120/ss_3c5e842add0b58ecf34ab9d2f14469f22255254e.1920x1080.jpg?t=1794830863",
+      "sha1": "4c214b0eff723344f51e9ccbced8aecdd0df3db1"
+    },
+    {
+      "file": "steam-56854bfd.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858210/ss_5842db4af4f9508b35254dc83aad0161c650b2fa.1920x1080.jpg?t=1797352011",
+      "sha1": "56854bfd8071281ca0b320f845bf1c92fc7664d1"
+    },
+    {
+      "file": "steam-74286cb5.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2667120/ss_0b9188304e5f8c80f03281fd71d412ae40296edf.1920x1080.jpg?t=1794830863",
+      "sha1": "74286cb5c53b4e2f91496da53c0bfc848c89d88a"
+    },
+    {
+      "file": "steam-8a5255dc.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/3314790/62b70fe41d72d73722b1869549f553e05c4a440c/ss_62b70fe41d72d73722b1869549f553e05c4a440c.1920x1080.jpg?t=1796938000",
+      "sha1": "8a5255dce361b42992ec581ce50f5d028e7fbb06"
+    },
+    {
+      "file": "steam-f09b4b09.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/858210/ss_f09b4b090294906d42a2b7244fdc2d110ce9d29d.1920x1080.jpg?t=1797352011",
+      "sha1": "f09b4b090294906d42a2b7244fdc2d110ce9d29d"
+    }
+  ],
+  "pros": [
+    "вся выразительность в коде, её можно довести до блеска",
+    "быстро грузится"
+  ],
+  "cons": [
+    "сравнят с Balatro",
+    "меньше характера у букв"
+  ]
+}

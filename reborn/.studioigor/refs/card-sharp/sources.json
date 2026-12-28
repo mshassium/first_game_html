@@ -1,0 +1,152 @@
+{
+  "title": "Шулерский салон при свечах",
+  "text": "Правило: все жульничают, и это видно. Буквы нарисованы как придворные на старых картах. Живописная фактура, золото, бархат, тёплый свет. Анимация: ловкость рук, карта ныряет в рукав, подменяется, подглядывает.",
+  "palette": [],
+  "tags": [
+    "2D",
+    "живопись",
+    "ловкость рук"
+  ],
+  "items": [
+    {
+      "file": "steam-04475e97.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1371720/ss_2a4118042d4d2f4e7d2261cd5fda024d43cc3dd9.1920x1080.jpg?t=1728952706",
+      "page": "https://store.steampowered.com/app/1371720/",
+      "title": "Card Shark — screenshot 1",
+      "credit": "Nerial",
+      "license": "© Nerial — moodboard only",
+      "api": "steam",
+      "query": "Card Shark",
+      "generated": false,
+      "note": "живопись, свечи, зал как сцена",
+      "w": 1600,
+      "h": 900,
+      "sha1": "04475e97a5d153753e300c52e02a39c8c2c13623"
+    },
+    {
+      "file": "steam-e733dc26.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1371720/ss_01c17a9564650202f6a18bc411f587a6bc506b54.1920x1080.jpg?t=1728952706",
+      "page": "https://store.steampowered.com/app/1371720/",
+      "title": "Card Shark — screenshot 2",
+      "credit": "Nerial",
+      "license": "© Nerial — moodboard only",
+      "api": "steam",
+      "query": "Card Shark",
+      "generated": false,
+      "note": "шулер подглядывает в чужие карты: наш тон",
+      "w": 1600,
+      "h": 900,
+      "sha1": "e733dc26dcac3501678ae45b8d1f162314c141c7"
+    },
+    {
+      "file": "steam-af759e18.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1371720/ss_d4824d2b2d2b80c430d6e7622e1e49b009b67b8f.1920x1080.jpg?t=1728952706",
+      "page": "https://store.steampowered.com/app/1371720/",
+      "title": "Card Shark — screenshot 3",
+      "credit": "Nerial",
+      "license": "© Nerial — moodboard only",
+      "api": "steam",
+      "query": "Card Shark",
+      "generated": false,
+      "note": "фактура ручной печати",
+      "w": 1600,
+      "h": 900,
+      "sha1": "af759e180d70b6c2f0fc4e02469ee2267cf45886"
+    },
+    {
+      "file": "steam-2755c716.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1170080/ss_3116730552903d4d66c95821224400e7fc8d340e.1920x1080.jpg?t=1744981707",
+      "page": "https://store.steampowered.com/app/1170080/",
+      "title": "Foretales — screenshot 2",
+      "credit": "Alkemi",
+      "license": "© Alkemi — moodboard only",
+      "api": "steam",
+      "query": "Foretales",
+      "generated": false,
+      "note": "нарисованные карты под тёплым светом",
+      "w": 1600,
+      "h": 900,
+      "sha1": "2755c716f86601c4a1e47080d45215925e5f916a"
+    },
+    {
+      "file": "steam-2586659d.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601840/ss_b3eae62fa975c76ddfa187e3c002a005f234b24a.1920x1080.jpg?t=1790880986",
+      "page": "https://store.steampowered.com/app/601840/",
+      "title": "Griftlands — screenshot 2",
+      "credit": "Klei Entertainment",
+      "license": "© Klei Entertainment — moodboard only",
+      "api": "steam",
+      "query": "Griftlands",
+      "generated": false,
+      "note": "лица соперников крупно, спор через карты",
+      "w": 1600,
+      "h": 900,
+      "sha1": "2586659d7695ca111f3ae045ce4f8ffbd20724c2"
+    },
+    {
+      "file": "steam-e64a423a.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601840/ss_b390cf8fb94adeaa838b4e7321e0ee5351dc2345.1920x1080.jpg?t=1790880986",
+      "page": "https://store.steampowered.com/app/601840/",
+      "title": "Griftlands — screenshot 3",
+      "credit": "Klei Entertainment",
+      "license": "© Klei Entertainment — moodboard only",
+      "api": "steam",
+      "query": "Griftlands",
+      "generated": false,
+      "note": "розыгрыш карты переходит в сценку",
+      "w": 1600,
+      "h": 900,
+      "sha1": "e64a423a2fcdf0ced09e6def8ea01719eecc283c"
+    },
+    {
+      "file": "steam-b1a3a698.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2137470/ss_f123626d68dfe979d35c17cec64d5524eb61c602.1920x1080.jpg?t=1753182586",
+      "page": "https://store.steampowered.com/app/2137470/",
+      "title": "Regency Solitaire II — screenshot 1",
+      "credit": "Grey Alien Games",
+      "license": "© Grey Alien Games — moodboard only",
+      "api": "steam",
+      "query": "Regency Solitaire II",
+      "generated": false,
+      "note": "соперница смотрит на твой расклад",
+      "w": 1600,
+      "h": 900,
+      "sha1": "b1a3a69891d0308de1b92090a9de3fa150f90607"
+    }
+  ],
+  "dropped": [
+    {
+      "file": "steam-9877abe8.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1170080/ss_17e7945b350fe13a5e35e1bb3e8aba550a700415.1920x1080.jpg?t=1744981707",
+      "sha1": "9877abe85e43e97eef666e1c3955c2864176e333"
+    },
+    {
+      "file": "steam-a93a64f1.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2137470/ss_d05f449b67305db1eebdba873491084f9832d924.1920x1080.jpg?t=1753182586",
+      "sha1": "a93a64f168191f76b39d37aa6ab5b51ef6148d58"
+    },
+    {
+      "file": "steam-db91aa92.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1170080/ss_be2937a2bb113e2e1babea2c7b6a2550b4fef41a.1920x1080.jpg?t=1744981707",
+      "sha1": "db91aa92279938153d766c9e17a06d00c33bbf40"
+    },
+    {
+      "file": "steam-e7fe0cd9.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/601840/ss_e008b3d7e81277001de6ffec22acf75430d18772.1920x1080.jpg?t=1790880986",
+      "sha1": "e7fe0cd9c2349d5137a3427502118bfed20f22a9"
+    },
+    {
+      "file": "steam-e8518310.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2137470/ss_7e0753d8df5462b56abfa73211fb82dbfb5d18b5.1920x1080.jpg?t=1753182586",
+      "sha1": "e85183103b3bc75768b689ac65c860b5c876a2d6"
+    }
+  ],
+  "pros": [
+    "лучше всего подходит к озорству и блефу",
+    "анимируем карты, а не тела"
+  ],
+  "cons": [
+    "нужна сильная живопись",
+    "снова стол, хотя и совсем другой"
+  ]
+}

@@ -1,0 +1,156 @@
+{
+  "title": "Зверьки в карточках",
+  "text": "Правило: карта это домик, буква-зверёк живёт в ней, выглядывает, прячется и ругается с соседями. Чистая форма, толстая рамка, мало цветов. Анимация: моргания, прыжки, короткие реакции.",
+  "palette": [],
+  "tags": [
+    "2D",
+    "мило",
+    "ясные силуэты"
+  ],
+  "items": [
+    {
+      "file": "steam-f47168ba.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1811990/ss_d7ed2146d858a0abd02a8256befe264328595537.1920x1080.jpg?t=1778084209",
+      "page": "https://store.steampowered.com/app/1811990/",
+      "title": "Wildfrost — screenshot 1",
+      "credit": "Deadpan Games, Gaziter",
+      "license": "© Deadpan Games, Gaziter — moodboard only",
+      "api": "steam",
+      "query": "Wildfrost",
+      "generated": false,
+      "note": "существа живут прямо в картах, два ряда на поле",
+      "w": 1600,
+      "h": 900,
+      "sha1": "f47168bad7865580f9818ba32d2d022ca029f660"
+    },
+    {
+      "file": "steam-52638457.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1811990/ss_81c4f6108af5679782590dfbce1a3f948069d27b.1920x1080.jpg?t=1778084209",
+      "page": "https://store.steampowered.com/app/1811990/",
+      "title": "Wildfrost — screenshot 2",
+      "credit": "Deadpan Games, Gaziter",
+      "license": "© Deadpan Games, Gaziter — moodboard only",
+      "api": "steam",
+      "query": "Wildfrost",
+      "generated": false,
+      "note": "чистая форма, мало цветов",
+      "w": 1600,
+      "h": 900,
+      "sha1": "52638457ef456abda8234dfa0399e8f209f9e92b"
+    },
+    {
+      "file": "steam-9c567dfd.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1811990/ss_099d1276c899b5d6813bb2fd354fe1f0c9dbe789.1920x1080.jpg?t=1778084209",
+      "page": "https://store.steampowered.com/app/1811990/",
+      "title": "Wildfrost — screenshot 3",
+      "credit": "Deadpan Games, Gaziter",
+      "license": "© Deadpan Games, Gaziter — moodboard only",
+      "api": "steam",
+      "query": "Wildfrost",
+      "generated": false,
+      "note": "торговка с характером, тёплая сцена",
+      "w": 1600,
+      "h": 900,
+      "sha1": "9c567dfd4cb35835bc6f28ab6e4769bd514ed478"
+    },
+    {
+      "file": "steam-34369f1f.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2179850/ss_61d8442fc974476e7d4f5d521cb61a577995315f.1920x1080.jpg?t=1791916880",
+      "page": "https://store.steampowered.com/app/2179850/",
+      "title": "Cobalt Core — screenshot 1",
+      "credit": "Rocket Rat Games",
+      "license": "© Rocket Rat Games — moodboard only",
+      "api": "steam",
+      "query": "Cobalt Core",
+      "generated": false,
+      "note": "мордочки команды рядом с полем",
+      "w": 1600,
+      "h": 900,
+      "sha1": "34369f1f0edac304e6b096a0d8d511acc555f200"
+    },
+    {
+      "file": "steam-1028770b.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1948280/ss_bd3af9ad2dc489246661bb4fe0488a4ccacf7d3f.1920x1080.jpg?t=1769357052",
+      "page": "https://store.steampowered.com/app/1948280/",
+      "title": "Stacklands — screenshot 3",
+      "credit": "Sokpop Collective",
+      "license": "© Sokpop Collective — moodboard only",
+      "api": "steam",
+      "query": "Stacklands",
+      "generated": false,
+      "note": "карта из одного знака и цвета, видно издалека",
+      "w": 1600,
+      "h": 900,
+      "sha1": "1028770bc8dab477feaba9e03d09cc94067679cf"
+    },
+    {
+      "file": "steam-98d8d13d.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2742830/c7d7b211276aa8e30caea22789786daf0ad118e1/ss_c7d7b211276aa8e30caea22789786daf0ad118e1.1920x1080.jpg?t=1797529998",
+      "page": "https://store.steampowered.com/app/2742830/",
+      "title": "Monster Train 2 — screenshot 1",
+      "credit": "Shiny Shoe",
+      "license": "© Shiny Shoe — moodboard only",
+      "api": "steam",
+      "query": "Monster Train 2",
+      "generated": false,
+      "note": "существа над картами, крупная рука",
+      "w": 1600,
+      "h": 900,
+      "sha1": "98d8d13d6055ff497ff7c413454c8b73c4495023"
+    }
+  ],
+  "dropped": [
+    {
+      "file": "steam-1226167e.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1948280/ss_962b1fd0961f54cd3b7c3f7a5181ef9f260ff1af.1920x1080.jpg?t=1769357052",
+      "sha1": "1226167e1fdd7eded4b48f9dbcfc7cae6868a280"
+    },
+    {
+      "file": "steam-22d1e93b.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2742830/63ad70bede999265c852acd74ca91747fdd2280d/ss_63ad70bede999265c852acd74ca91747fdd2280d.1920x1080.jpg?t=1797529998",
+      "sha1": "22d1e93bc967f6e3065fc63717c7a09072ab2291"
+    },
+    {
+      "file": "steam-47bc5a1e.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2179850/ss_9accfa526e235a4a5ee331969f8a315cb67bb94f.1920x1080.jpg?t=1791916880",
+      "sha1": "47bc5a1e4ae60417202c67f332a6313b530ea8ce"
+    },
+    {
+      "file": "steam-732e14b3.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400510/82783cd142dbc1ac5f957c7aa6c6c528d84e0e9d/ss_82783cd142dbc1ac5f957c7aa6c6c528d84e0e9d.1920x1080.jpg?t=1793807090",
+      "sha1": "732e14b348ec338cfd8ab499a6d609edbad3bfdd"
+    },
+    {
+      "file": "steam-80111d25.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2742830/c5a5a06f35b12fcc88bc585c41ade318c31de60d/ss_c5a5a06f35b12fcc88bc585c41ade318c31de60d.1920x1080.jpg?t=1797529998",
+      "sha1": "80111d251f585b57cb95a56fad13ebd20ede3bbf"
+    },
+    {
+      "file": "steam-93038b77.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1948280/ss_8a4eae84cdc5e8996a33d66c22f1537568654aaf.1920x1080.jpg?t=1769357052",
+      "sha1": "93038b777ec04e25f9c647305b350990bf54e5b2"
+    },
+    {
+      "file": "steam-a90a51af.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2179850/ss_62a984c6b1eddb3316ce648981f0a3527702d345.1920x1080.jpg?t=1791916880",
+      "sha1": "a90a51af45cd67dd94a9ffd6b49d402e3338221c"
+    },
+    {
+      "file": "steam-c47b3fb5.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400510/ss_000fd64f92c7c52c50902cdc81446466133b81a8.1920x1080.jpg?t=1793807090",
+      "sha1": "c47b3fb5390b9e8b17626b123bcefaff72ce0b79"
+    },
+    {
+      "file": "steam-91a26f1d.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2400510/fba11c6a166c510d7eaf0757551d382c5dc9cd88/ss_fba11c6a166c510d7eaf0757551d382c5dc9cd88.1920x1080.jpg?t=1793807090",
+      "sha1": "91a26f1d8a5423b10edc2948e8f2743852966675"
+    }
+  ],
+  "pros": [
+    "характеры видны всегда",
+    "легко сосчитать одинаковых"
+  ],
+  "cons": [
+    "может получиться слишком детским"
+  ]
+}

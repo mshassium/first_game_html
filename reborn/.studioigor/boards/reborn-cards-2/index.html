@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en" style="color-scheme:dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Стиль, раунд 2: карточные направления</title>
+<style>
+:root{--bg:#111214;--panel:#1a1b1f;--line:#2a2c31;--fg:#e9e9ea;--dim:#9a9ba0;--acc:#e8a33d;--ok:#57c48a;--bad:#ec6a5e;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;padding-bottom:7rem}
+header{padding:2rem 1.25rem 1rem;max-width:88rem;margin:0 auto}
+h1{margin:0 0 .3rem;font-size:1.7rem;letter-spacing:-.01em}
+.sub{color:var(--dim);margin:0 0 .6rem}
+.q{font-size:1.1rem;margin:.6rem 0 0;font-weight:600}
+main{max-width:88rem;margin:0 auto;padding:0 1.25rem}
+.opt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.1rem 1.1rem 1.2rem;margin:0 0 1.2rem;transition:border-color .15s}
+.opt.sel{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc) inset}
+.ohd{display:flex;gap:.8rem;align-items:flex-start;flex-wrap:wrap}
+.ohd h2{margin:0;font-size:1.25rem;flex:1 1 20rem}
+.pick{border:1px solid var(--line);background:transparent;color:var(--fg);border-radius:999px;padding:.4rem 1rem;font:inherit;cursor:pointer}
+.opt.sel .pick{background:var(--acc);border-color:var(--acc);color:#111}
+.tags{margin:.35rem 0 0}.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 .55rem;margin:0 .3rem .3rem 0;font-size:.8rem;color:var(--dim)}
+.text{margin:.6rem 0 .2rem;white-space:pre-wrap;max-width:60rem}
+.pal{display:flex;gap:.35rem;margin:.6rem 0 1.7rem;flex-wrap:wrap}
+.sw{width:3.2rem;height:2.2rem;border-radius:6px;position:relative;border:1px solid var(--line)}
+.sw span{position:absolute;bottom:-1.25rem;left:0;font-size:.68rem;color:var(--dim);font-family:ui-monospace,Menlo,monospace}
+.pc{display:grid;grid-template-columns:1fr 1fr;gap:.8rem;margin:.6rem 0;max-width:60rem}
+.pc ul{margin:.2rem 0;padding-left:1.1rem}.pc h4{margin:0;font-size:.8rem;text-transform:uppercase;letter-spacing:.06em;color:var(--dim)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(15rem,1fr));gap:.6rem;margin-top:.8rem}
+.m{position:relative;border-radius:10px;overflow:hidden;background:#000;border:2px solid transparent;aspect-ratio:16/10}
+.m.like{border-color:var(--ok)}.m.dislike{border-color:var(--bad);opacity:.55}
+.m img,.m video{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
+.m .bar{position:absolute;left:0;right:0;bottom:0;display:flex;gap:.3rem;padding:.35rem;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.m .bar button{flex:0 0 auto;border:0;border-radius:6px;padding:.2rem .55rem;font:600 .78rem/1.4 inherit;cursor:pointer;background:rgba(255,255,255,.14);color:#fff}
+.m.like .b-like{background:var(--ok);color:#06140c}.m.dislike .b-dis{background:var(--bad);color:#1a0503}
+.m .cap{flex:1;color:#ddd;font-size:.75rem;align-self:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gen{position:absolute;top:.4rem;left:.4rem;background:rgba(0,0,0,.7);color:#fff;font-size:.7rem;padding:.05rem .45rem;border-radius:4px}
+textarea{width:100%;min-height:3.2rem;margin-top:.8rem;background:transparent;color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:.55rem .7rem;font:inherit;resize:vertical}
+footer{position:fixed;left:0;right:0;bottom:0;background:var(--panel);border-top:1px solid var(--line);padding:.7rem 1.25rem}
+.fin{max-width:88rem;margin:0 auto;display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.fin textarea{margin:0;flex:1 1 20rem;min-height:2.6rem}
+.send{background:var(--acc);color:#111;border:0;border-radius:10px;padding:.7rem 1.4rem;font:700 1rem inherit;cursor:pointer}
+.stat{color:var(--dim);font-size:.85rem}
+#lb{position:fixed;inset:0;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;flex-direction:column;z-index:10;padding:1rem}
+#lb.on{display:flex}#lb img,#lb video{max-width:96vw;max-height:84vh;object-fit:contain}
+#lb .meta{color:#ccc;font-size:.85rem;margin-top:.6rem;text-align:center;max-width:70rem}
+#lb a{color:var(--acc)}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.85);display:none;align-items:center;justify-content:center;z-index:11;padding:1rem}
+#ov.on{display:flex}#ov .box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:1.4rem;max-width:44rem;width:100%}
+#ov textarea{min-height:12rem;font-family:ui-monospace,Menlo,monospace;font-size:.8rem}
+@media (max-width:40rem){.pc{grid-template-columns:1fr}.grid{grid-template-columns:repeat(auto-fill,minmax(10rem,1fr))}}
+</style>
+</head>
+<body>
+<header><h1 id="t"></h1><p class="sub" id="s"></p><p class="q" id="qq"></p></header>
+<main id="opts"></main>
+<footer><div class="fin">
+  <textarea id="gc" placeholder="General comment: what to take, what to drop, what's missing…"></textarea>
+  <span class="stat" id="stat"></span>
+  <button class="send" id="send">Send</button>
+</div></footer>
+<div id="lb"></div>
+<div id="ov"><div class="box" id="ovb"></div></div>
+<script type="application/json" id="data">{"title": "Стиль, раунд 2: карточные направления", "subtitle": "F!RST Reborn: главная теперь сама карта", "question": "Какое направление ближе? Можно выбрать несколько и написать, что смешать", "mode": "multi", "options": [{"id": "card-ink", "title": "Чернильная колода 1930-х", "text": "Правило: карта и есть экран мультика, персонаж кривляется внутри рамки и лишь на проделку вылезает наружу. Мир чёрно-белый, цвет у букв. Анимация: короткие чёткие сценки вместо полного Cuphead, по одной на эффект.", "palette": [], "tags": ["2D", "контур", "карта-мультик"], "pros": ["развитие того, что понравилось", "движения меньше, поэтому его можно довести до качества"], "cons": ["анимация всё равно решает всё", "проверять придётся на живом образце"], "media": [{"src": "../../refs/card-ink/arena-2050454c.jpg", "caption": "изящная рамка старой колоды", "source": "https://www.are.na/block/27356349", "credit": "👁 Erick Correia · Are.na", "license": "unknown (repost) — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-ink/arena-ebda1c4d.jpg", "caption": "зверёк спрятался среди знаков масти", "source": "https://www.are.na/block/51962215", "credit": "eliana ​ · Are.na", "license": "unknown (repost) — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-ink/arena-b6592d25.jpg", "caption": "силуэты играют внутри карт, красный и чёрный", "source": "https://www.are.na/block/53697058", "credit": "ju b · Are.na", "license": "unknown (repost) — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-ink/arena-d1dcd12e.jpg", "caption": "шесть эмоций парой линий: лица для букв", "source": "https://www.are.na/block/17196223", "credit": "Alex Morris · Are.na", "license": "unknown (repost) — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-ink/arena-1581c40d.jpg", "caption": "плакатные буквы и персонаж", "source": "https://www.are.na/block/6807942", "credit": "tragic attic · Are.na", "license": "unknown (repost) — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-ink/local-46cd8b17.jpg", "caption": "тебе понравилось: соперник нависает над полем (Cuphead)", "source": "", "credit": "", "license": "", "generated": false, "kind": "image"}, {"src": "../../refs/card-ink/local-dbc47e9b.jpg", "caption": "тебе понравилось: злость читается сразу (MOUSE)", "source": "", "credit": "", "license": "", "generated": false, "kind": "image"}]}, {"id": "card-sharp", "title": "Шулерский салон при свечах", "text": "Правило: все жульничают, и это видно. Буквы нарисованы как придворные на старых картах. Живописная фактура, золото, бархат, тёплый свет. Анимация: ловкость рук, карта ныряет в рукав, подменяется, подглядывает.", "palette": [], "tags": ["2D", "живопись", "ловкость рук"], "pros": ["лучше всего подходит к озорству и блефу", "анимируем карты, а не тела"], "cons": ["нужна сильная живопись", "снова стол, хотя и совсем другой"], "media": [{"src": "../../refs/card-sharp/steam-04475e97.jpg", "caption": "живопись, свечи, зал как сцена", "source": "https://store.steampowered.com/app/1371720/", "credit": "Nerial", "license": "© Nerial — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-sharp/steam-e733dc26.jpg", "caption": "шулер подглядывает в чужие карты: наш тон", "source": "https://store.steampowered.com/app/1371720/", "credit": "Nerial", "license": "© Nerial — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-sharp/steam-af759e18.jpg", "caption": "фактура ручной печати", "source": "https://store.steampowered.com/app/1371720/", "credit": "Nerial", "license": "© Nerial — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-sharp/steam-2755c716.jpg", "caption": "нарисованные карты под тёплым светом", "source": "https://store.steampowered.com/app/1170080/", "credit": "Alkemi", "license": "© Alkemi — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-sharp/steam-2586659d.jpg", "caption": "лица соперников крупно, спор через карты", "source": "https://store.steampowered.com/app/601840/", "credit": "Klei Entertainment", "license": "© Klei Entertainment — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-sharp/steam-e64a423a.jpg", "caption": "розыгрыш карты переходит в сценку", "source": "https://store.steampowered.com/app/601840/", "credit": "Klei Entertainment", "license": "© Klei Entertainment — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-sharp/steam-b1a3a698.jpg", "caption": "соперница смотрит на твой расклад", "source": "https://store.steampowered.com/app/2137470/", "credit": "Grey Alien Games", "license": "© Grey Alien Games — moodboard only", "generated": false, "kind": "image"}]}, {"id": "card-burst", "title": "Герои вырываются из рамок", "text": "Правило: карта объёмная, как окно, при розыгрыше персонаж выпрыгивает из неё. Насыщенный цвет, глубокие слои, сильный удар об стол. Анимация: наклон, параллакс, рывок, вспышка.", "palette": [], "tags": ["2.5D", "слои", "шейдеры"], "pros": ["самая сочная подача", "карта живая уже в руке", "хорошо на телефоне"], "cons": ["без своего рисунка похоже на все карточные игры"], "media": [{"src": "../../refs/card-burst/steam-e53a5950.jpg", "caption": "эффект вырывается за рамку карты", "source": "https://store.steampowered.com/app/1997040/", "credit": "Second Dinner Studios, Inc.", "license": "© Second Dinner Studios, Inc. — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-burst/steam-8dab828a.jpg", "caption": "карта с размаху бьёт в стол, искры и вспышка", "source": "https://store.steampowered.com/app/1997040/", "credit": "Second Dinner Studios, Inc.", "license": "© Second Dinner Studios, Inc. — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-burst/steam-3623669a.jpg", "caption": "вся партия на одном экране, удар от карты к карте", "source": "https://store.steampowered.com/app/1997040/", "credit": "Second Dinner Studios, Inc.", "license": "© Second Dinner Studios, Inc. — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-burst/steam-df720977.jpg", "caption": "карты на поле становятся объёмными медальонами", "source": "https://store.steampowered.com/app/2584990/", "credit": "Cygames, Inc.", "license": "© Cygames, Inc. — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-burst/steam-a16325a4.jpg", "caption": "персонаж выходит из своей карты", "source": "https://store.steampowered.com/app/2584990/", "credit": "Cygames, Inc.", "license": "© Cygames, Inc. — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-burst/steam-dab2615d.jpg", "caption": "ряды карт читаются как две стороны", "source": "https://store.steampowered.com/app/1284410/", "credit": "CD PROJEKT RED", "license": "© CD PROJEKT RED — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-burst/steam-735dbaa6.jpg", "caption": "выбор из трёх карт, остальное в тени", "source": "https://store.steampowered.com/app/1284410/", "credit": "CD PROJEKT RED", "license": "© CD PROJEKT RED — moodboard only", "generated": false, "kind": "image"}]}, {"id": "card-critters", "title": "Зверьки в карточках", "text": "Правило: карта это домик, буква-зверёк живёт в ней, выглядывает, прячется и ругается с соседями. Чистая форма, толстая рамка, мало цветов. Анимация: моргания, прыжки, короткие реакции.", "palette": [], "tags": ["2D", "мило", "ясные силуэты"], "pros": ["характеры видны всегда", "легко сосчитать одинаковых"], "cons": ["может получиться слишком детским"], "media": [{"src": "../../refs/card-critters/steam-f47168ba.jpg", "caption": "существа живут прямо в картах, два ряда на поле", "source": "https://store.steampowered.com/app/1811990/", "credit": "Deadpan Games, Gaziter", "license": "© Deadpan Games, Gaziter — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-critters/steam-52638457.jpg", "caption": "чистая форма, мало цветов", "source": "https://store.steampowered.com/app/1811990/", "credit": "Deadpan Games, Gaziter", "license": "© Deadpan Games, Gaziter — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-critters/steam-9c567dfd.jpg", "caption": "торговка с характером, тёплая сцена", "source": "https://store.steampowered.com/app/1811990/", "credit": "Deadpan Games, Gaziter", "license": "© Deadpan Games, Gaziter — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-critters/steam-34369f1f.jpg", "caption": "мордочки команды рядом с полем", "source": "https://store.steampowered.com/app/2179850/", "credit": "Rocket Rat Games", "license": "© Rocket Rat Games — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-critters/steam-1028770b.jpg", "caption": "карта из одного знака и цвета, видно издалека", "source": "https://store.steampowered.com/app/1948280/", "credit": "Sokpop Collective", "license": "© Sokpop Collective — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-critters/steam-98d8d13d.jpg", "caption": "существа над картами, крупная рука", "source": "https://store.steampowered.com/app/2742830/", "credit": "Shiny Shoe", "license": "© Shiny Shoe — moodboard only", "generated": false, "kind": "image"}]}, {"id": "card-hypno", "title": "Гипнотический автомат", "text": "Правило: карта простая, необычно всё вокруг неё. Текучий фон, переливы, лёгкая пикселизация, нарастающий азарт. Анимация: каждая карта пружинит и дрожит, цепочки разгоняют звук и свет.", "palette": [], "tags": ["2D", "шейдеры", "азарт"], "pros": ["вся выразительность в коде, её можно довести до блеска", "быстро грузится"], "cons": ["сравнят с Balatro", "меньше характера у букв"], "media": [{"src": "../../refs/card-hypno/steam-e9ab1e4d.jpg", "caption": "обычные карты, но каждая живая и упругая", "source": "https://store.steampowered.com/app/2379780/", "credit": "LocalThunk", "license": "© LocalThunk — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-hypno/steam-3bccb9a8.jpg", "caption": "текучий фон, карты веером", "source": "https://store.steampowered.com/app/2379780/", "credit": "LocalThunk", "license": "© LocalThunk — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-hypno/steam-08567005.jpg", "caption": "особые карты переливаются", "source": "https://store.steampowered.com/app/2379780/", "credit": "LocalThunk", "license": "© LocalThunk — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-hypno/steam-a4f05c0f.jpg", "caption": "цепочка срабатываний как фейерверк", "source": "https://store.steampowered.com/app/2667120/", "credit": "newobject", "license": "© newobject — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-hypno/steam-b6699030.jpg", "caption": "автомат в темноте, жар от огоньков", "source": "https://store.steampowered.com/app/3314790/", "credit": "Panik Arcade", "license": "© Panik Arcade — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-hypno/arena-c3337a0d.jpg", "caption": "рубашка с символами в два цвета", "source": "https://www.are.na/block/44003926", "credit": "Samantha Callahan · Are.na", "license": "unknown (repost) — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-hypno/local-7ef38fa3.jpg", "caption": "рука соперника и странные карты (Dungeons & Degenerate Gamblers)", "source": "", "credit": "", "license": "", "generated": false, "kind": "image"}]}, {"id": "card-tarot", "title": "Ожившие гравюры таро", "text": "Правило: пока карту не тронули, это гравюра, в игре линии начинают двигаться. Тёмный стол, один источник света, золото и один цвет на букву. Соперник: глаза и руки в темноте. Анимация: штрихи перетекают, рисунок оживает.", "palette": [], "tags": ["2D или 2.5D", "гравюра", "тайна"], "pros": ["сильная атмосфера", "блеф ощущается острее"], "cons": ["мрачнее выбранного озорного тона"], "media": [{"src": "../../refs/card-tarot/steam-57771dd3.jpg", "caption": "карты-звери на столе, свет свечи", "source": "https://store.steampowered.com/app/1092790/", "credit": "Daniel Mullins Games", "license": "© Daniel Mullins Games — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-tarot/steam-c8c721fd.jpg", "caption": "соперник: только глаза в темноте", "source": "https://store.steampowered.com/app/1092790/", "credit": "Daniel Mullins Games", "license": "© Daniel Mullins Games — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-tarot/steam-0b1be43a.jpg", "caption": "цветные знаки на тёмном сукне", "source": "https://store.steampowered.com/app/718670/", "credit": "Weather Factory", "license": "© Weather Factory — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-tarot/steam-34ee48cd.jpg", "caption": "крупный персонаж, узкая палитра", "source": "https://store.steampowered.com/app/1340480/", "credit": "Deconstructeam", "license": "© Deconstructeam — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-tarot/steam-5f9c1001.jpg", "caption": "доска как драгоценная шкатулка", "source": "https://store.steampowered.com/app/456670/", "credit": "Defiant Development", "license": "© Defiant Development — moodboard only", "generated": false, "kind": "image"}, {"src": "../../refs/card-tarot/steam-cd7336e1.jpg", "caption": "соперник за столом, гравюра на карте", "source": "https://store.steampowered.com/app/456670/", "credit": "Defiant Development", "license": "© Defiant Development — moodboard only", "generated": false, "kind": "image"}]}]}</script>
+<script>
+const D = JSON.parse(document.getElementById('data').textContent);
+const KEY = 'studioigor-board:' + location.pathname;
+let S = {selected: [], reactions: {}, comments: {}, comment: ''};
+try { const v = localStorage.getItem(KEY); if (v) S = Object.assign(S, JSON.parse(v)); } catch (e) {}
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} stat(); };
+const el = (t, c, h) => { const e = document.createElement(t); if (c) e.className = c; if (h != null) e.textContent = h; return e; };
+document.getElementById('t').textContent = D.title || '';
+document.getElementById('s').textContent = D.subtitle || '';
+document.getElementById('qq').textContent = D.question || '';
+document.title = D.title || 'Board';
+const flat = [];
+const box = document.getElementById('opts');
+(D.options || []).forEach(o => {
+  const c = el('section', 'opt'); c.dataset.id = o.id;
+  const hd = el('div', 'ohd'); hd.appendChild(el('h2', '', o.title));
+  if (D.mode !== 'none') {
+    const b = el('button', 'pick', D.mode === 'multi' ? 'Mark' : 'Choose');
+    b.onclick = () => {
+      if (D.mode === 'multi') S.selected = S.selected.includes(o.id) ? S.selected.filter(x => x !== o.id) : [...S.selected, o.id];
+      else S.selected = S.selected.includes(o.id) ? [] : [o.id];
+      paint(); save();
+    };
+    hd.appendChild(b);
+  }
+  c.appendChild(hd);
+  if (o.tags && o.tags.length) { const t = el('div', 'tags'); o.tags.forEach(x => t.appendChild(el('span', 'tag', x))); c.appendChild(t); }
+  if (o.text) c.appendChild(el('p', 'text', o.text));
+  if (o.palette && o.palette.length) {
+    const p = el('div', 'pal');
+    o.palette.forEach(h => { const w = el('div', 'sw'); w.style.background = h; w.appendChild(el('span', '', h)); p.appendChild(w); });
+    c.appendChild(p);
+  }
+  if ((o.pros && o.pros.length) || (o.cons && o.cons.length)) {
+    const pc = el('div', 'pc');
+    [['Pros', o.pros || []], ['Cons', o.cons || []]].forEach(([h, l]) => {
+      const d = el('div'); d.appendChild(el('h4', '', h)); const u = el('ul'); l.forEach(x => u.appendChild(el('li', '', x))); d.appendChild(u); pc.appendChild(d);
+    });
+    c.appendChild(pc);
+  }
+  if (o.media && o.media.length) {
+    const g = el('div', 'grid');
+    o.media.forEach(m => {
+      const idx = flat.length; flat.push(m);
+      const key = m.src;
+      const w = el('div', 'm'); w.dataset.key = key;
+      const v = m.kind === 'video' ? el('video') : el('img');
+      if (m.kind === 'video') { v.muted = true; v.loop = true; v.playsInline = true; v.autoplay = true; }
+      else v.loading = 'lazy';
+      v.src = m.src; v.alt = m.caption || ''; v.onclick = () => lb(idx);
+      w.appendChild(v);
+      if (m.generated) w.appendChild(el('span', 'gen', 'generated'));
+      const bar = el('div', 'bar');
+      const bl = el('button', 'b-like', 'Like'); bl.onclick = () => react(key, 'like');
+      const bd = el('button', 'b-dis', 'Not it'); bd.onclick = () => react(key, 'dislike');
+      bar.appendChild(bl); bar.appendChild(bd); bar.appendChild(el('span', 'cap', m.caption || ''));
+      w.appendChild(bar); g.appendChild(w);
+    });
+    c.appendChild(g);
+  }
+  const ta = el('textarea'); ta.placeholder = 'Comment on option "' + o.title + '"';
+  ta.value = S.comments[o.id] || ''; ta.oninput = () => { S.comments[o.id] = ta.value; save(); };
+  c.appendChild(ta);
+  box.appendChild(c);
+});
+const gc = document.getElementById('gc'); gc.value = S.comment || ''; gc.oninput = () => { S.comment = gc.value; save(); };
+function react(k, v) { S.reactions[k] = S.reactions[k] === v ? undefined : v; if (!S.reactions[k]) delete S.reactions[k]; paint(); save(); }
+function paint() {
+  document.querySelectorAll('.opt').forEach(c => c.classList.toggle('sel', S.selected.includes(c.dataset.id)));
+  document.querySelectorAll('.m').forEach(w => { const r = S.reactions[w.dataset.key]; w.classList.toggle('like', r === 'like'); w.classList.toggle('dislike', r === 'dislike'); });
+}
+function stat() {
+  const r = Object.values(S.reactions);
+  document.getElementById('stat').textContent = 'Selected: ' + S.selected.length + ' · liked: ' + r.filter(x => x === 'like').length + ' · not it: ' + r.filter(x => x === 'dislike').length;
+}
+let cur = -1;
+function lb(i) {
+  cur = i; const m = flat[i]; const L = document.getElementById('lb'); L.innerHTML = '';
+  const v = m.kind === 'video' ? el('video') : el('img'); v.src = m.src;
+  if (m.kind === 'video') { v.controls = true; v.autoplay = true; v.loop = true; }
+  L.appendChild(v);
+  const meta = el('div', 'meta');
+  meta.appendChild(document.createTextNode([m.caption, m.credit, m.license, m.generated ? 'generated' : ''].filter(Boolean).join(' · ') + ' '));
+  if (m.source) { const a = el('a', '', 'source'); a.href = m.source; a.target = '_blank'; a.rel = 'noopener'; meta.appendChild(a); }
+  meta.appendChild(el('div', '', '← → browse · Esc close · L like · D not it'));
+  L.appendChild(meta); L.classList.add('on');
+}
+document.getElementById('lb').onclick = e => { if (e.target.id === 'lb') { e.currentTarget.classList.remove('on'); cur = -1; } };
+document.addEventListener('keydown', e => {
+  if (cur < 0) return;
+  if (e.key === 'Escape') { document.getElementById('lb').classList.remove('on'); cur = -1; }
+  if (e.key === 'ArrowRight') lb((cur + 1) % flat.length);
+  if (e.key === 'ArrowLeft') lb((cur - 1 + flat.length) % flat.length);
+  if (e.key === 'l' || e.key === 'L' || e.key === '\u0434') react(flat[cur].src, 'like');
+  if (e.key === 'd' || e.key === 'D' || e.key === '\u0432') react(flat[cur].src, 'dislike');
+});
+function overlay(nodes) { const b = document.getElementById('ovb'); b.innerHTML = ''; nodes.forEach(n => b.appendChild(n)); document.getElementById('ov').classList.add('on'); }
+document.getElementById('ov').onclick = e => { if (e.target.id === 'ov') e.currentTarget.classList.remove('on'); };
+document.getElementById('send').onclick = async () => {
+  const payload = {board: D.title, selected: S.selected, reactions: S.reactions, comments: S.comments, comment: S.comment};
+  try {
+    const r = await fetch('/api/feedback', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload)});
+    if (!r.ok) throw new Error(r.status);
+    overlay([el('h2', '', 'Sent'), el('p', '', 'The agent got the feedback. You can go back to the terminal.')]);
+  } catch (e) {
+    const ta = el('textarea'); ta.value = JSON.stringify(payload, null, 2);
+    const cp = el('button', 'send', 'Copy'); cp.onclick = () => { ta.select(); try { navigator.clipboard.writeText(ta.value); } catch (x) { document.execCommand('copy'); } cp.textContent = 'Copied'; };
+    overlay([el('h2', '', 'The board server is not running'), el('p', '', 'Copy the feedback and paste it into the chat with the agent.'), ta, cp]);
+  }
+};
+paint(); stat();
+</script>
+</body>
+</html>
