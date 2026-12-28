@@ -1,0 +1,68 @@
+{
+  "title": "",
+  "text": "",
+  "palette": [],
+  "tags": [],
+  "items": [
+    {
+      "file": "steam-23242f93.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141910/730125351e9dca50f131539b326f0c10b54693c1/ss_730125351e9dca50f131539b326f0c10b54693c1.1920x1080.jpg?t=1794936786",
+      "page": "https://store.steampowered.com/app/2141910/",
+      "title": "Magic: The Gathering Arena — screenshot 1",
+      "credit": "Wizards of the Coast",
+      "license": "© Wizards of the Coast — moodboard only",
+      "api": "steam",
+      "query": "Magic: The Gathering Arena",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "23242f9366164a581b51ada90ec94dfe748df7c3"
+    },
+    {
+      "file": "steam-cfb43523.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141910/d5a73e8870372b2f813d5e7f92761e2f8803f2ab/ss_d5a73e8870372b2f813d5e7f92761e2f8803f2ab.1920x1080.jpg?t=1794936786",
+      "page": "https://store.steampowered.com/app/2141910/",
+      "title": "Magic: The Gathering Arena — screenshot 2",
+      "credit": "Wizards of the Coast",
+      "license": "© Wizards of the Coast — moodboard only",
+      "api": "steam",
+      "query": "Magic: The Gathering Arena",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "cfb435231b5437184020ac28104de93d763226e0"
+    },
+    {
+      "file": "steam-bd445599.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141910/62e8a7a58a3cf45e8922c4c9706464af263f653f/ss_62e8a7a58a3cf45e8922c4c9706464af263f653f.1920x1080.jpg?t=1794936786",
+      "page": "https://store.steampowered.com/app/2141910/",
+      "title": "Magic: The Gathering Arena — screenshot 3",
+      "credit": "Wizards of the Coast",
+      "license": "© Wizards of the Coast — moodboard only",
+      "api": "steam",
+      "query": "Magic: The Gathering Arena",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "bd445599bc78985ee6e11aaaa7a3556474743e81"
+    },
+    {
+      "file": "steam-6ab73bf9.jpg",
+      "url": "https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2141910/baf70052e5748241b07be9058fc206741d1da507/ss_baf70052e5748241b07be9058fc206741d1da507.1920x1080.jpg?t=1794936786",
+      "page": "https://store.steampowered.com/app/2141910/",
+      "title": "Magic: The Gathering Arena — screenshot 4",
+      "credit": "Wizards of the Coast",
+      "license": "© Wizards of the Coast — moodboard only",
+      "api": "steam",
+      "query": "Magic: The Gathering Arena",
+      "generated": false,
+      "note": "",
+      "w": 1600,
+      "h": 900,
+      "sha1": "6ab73bf9eb71113cd4f7f3485f9d74c58ea21b52"
+    }
+  ]
+}

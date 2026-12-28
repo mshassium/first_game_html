@@ -1,0 +1,62 @@
+{
+  "submissions": [
+    {
+      "board": "Стиль, раунд 2: карточные направления",
+      "selected": [],
+      "reactions": {
+        "../../refs/card-ink/arena-b6592d25.jpg": "like",
+        "../../refs/card-ink/local-46cd8b17.jpg": "like",
+        "../../refs/card-ink/arena-1581c40d.jpg": "like",
+        "../../refs/card-critters/steam-f47168ba.jpg": "like",
+        "../../refs/card-critters/steam-52638457.jpg": "like",
+        "../../refs/card-critters/steam-9c567dfd.jpg": "like",
+        "../../refs/card-critters/steam-34369f1f.jpg": "like",
+        "../../refs/card-critters/steam-1028770b.jpg": "like",
+        "../../refs/card-critters/steam-98d8d13d.jpg": "like",
+        "../../refs/card-hypno/steam-e9ab1e4d.jpg": "like",
+        "../../refs/card-hypno/steam-3bccb9a8.jpg": "like",
+        "../../refs/card-hypno/steam-08567005.jpg": "like",
+        "../../refs/card-hypno/steam-a4f05c0f.jpg": "like",
+        "../../refs/card-tarot/steam-0b1be43a.jpg": "like"
+      },
+      "comments": {
+        "card-sharp": "нет, не нравится",
+        "card-burst": "нет, слишком сложно анимировать",
+        "card-critters": "да, уже лучше",
+        "card-hypno": "тоже хорошо",
+        "card-tarot": "в целом сеттинг не очень"
+      },
+      "comment": "Посомтри еще на варианты MTG Online или того же Heartstone или Balatro",
+      "ts": "2026-12-28T11:31:54"
+    }
+  ],
+  "latest": {
+    "board": "Стиль, раунд 2: карточные направления",
+    "selected": [],
+    "reactions": {
+      "../../refs/card-ink/arena-b6592d25.jpg": "like",
+      "../../refs/card-ink/local-46cd8b17.jpg": "like",
+      "../../refs/card-ink/arena-1581c40d.jpg": "like",
+      "../../refs/card-critters/steam-f47168ba.jpg": "like",
+      "../../refs/card-critters/steam-52638457.jpg": "like",
+      "../../refs/card-critters/steam-9c567dfd.jpg": "like",
+      "../../refs/card-critters/steam-34369f1f.jpg": "like",
+      "../../refs/card-critters/steam-1028770b.jpg": "like",
+      "../../refs/card-critters/steam-98d8d13d.jpg": "like",
+      "../../refs/card-hypno/steam-e9ab1e4d.jpg": "like",
+      "../../refs/card-hypno/steam-3bccb9a8.jpg": "like",
+      "../../refs/card-hypno/steam-08567005.jpg": "like",
+      "../../refs/card-hypno/steam-a4f05c0f.jpg": "like",
+      "../../refs/card-tarot/steam-0b1be43a.jpg": "like"
+    },
+    "comments": {
+      "card-sharp": "нет, не нравится",
+      "card-burst": "нет, слишком сложно анимировать",
+      "card-critters": "да, уже лучше",
+      "card-hypno": "тоже хорошо",
+      "card-tarot": "в целом сеттинг не очень"
+    },
+    "comment": "Посомтри еще на варианты MTG Online или того же Heartstone или Balatro",
+    "ts": "2026-12-28T11:31:54"
+  }
+}
