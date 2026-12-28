@@ -30,22 +30,31 @@ def card(c):
     return _card(c, STYLE)
 
 
-def wake(c):
-    """Карта в момент действия: трещины загораются своим цветом. Для ярких карт ничего не меняет."""
-    im = card(c)
-    if STYLE != "c": return im
+REST, WAKE = (1.35, 1.08, .5), (1.75, 1.1, 1.0)  # насыщенность, яркость, сила света трещин: карта лежит / действует
+
+
+def light(im, c, sat, val, power):
+    """Цвет и свет трещин каменной карты. Рама (по краям) не светится."""
     a = np.asarray(im.convert("RGB")).astype(float); g = a.mean(2, keepdims=True); ch = a.max(2) - a.min(2)
-    k = np.clip((ch - 42) / 70, 0, 1); k[int(im.height * .88):] = 0
-    L = Image.fromarray((k[..., None] * np.array(COL[c])).astype("uint8")); o = Image.fromarray((g + (a - g) * 1.5).clip(0, 255).astype("uint8"))
-    for r, m in ((22, 2.6), (7, 1.5), (1, 1.1)): o = ImageChops.screen(o, L.filter(ImageFilter.GaussianBlur(r)).point(lambda v, m=m: min(255, int(v * m))))
+    k = np.clip((ch - 42) / 70, 0, 1) * power; h, w = k.shape
+    k[int(h * .88):] = 0; k[:int(h * .08)] = 0; k[:, :int(w * .11)] = 0; k[:, int(w * .89):] = 0
+    L = Image.fromarray((k[..., None] * np.array(COL[c])).astype("uint8")); o = Image.fromarray(((g + (a - g) * sat) * val).clip(0, 255).astype("uint8"))
+    for r, m in ((22, 2.4), (7, 1.4), (1, 1.0)): o = ImageChops.screen(o, L.filter(ImageFilter.GaussianBlur(r)).point(lambda v, m=m: min(255, int(v * m))))
     o.putalpha(im.getchannel("A")); return o
+
+
+def wake(c):
+    """Карта в момент действия: трещины горят в полную силу. Для ярких карт ничего не меняет."""
+    return light(_card(c, "raw"), c, *WAKE) if STYLE == "c" else card(c)
 
 
 @lru_cache(None)
 def _card(c, style):
-    if style in "cr":
-        o = A / "r4-calm/out"; f = next(f for s in (11, 7) if (f := o / f"{style}_{c}_s{s}.png").exists()); im = cut(f)
-        im.putalpha(im.getchannel("A").filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(.7))); return im  # без светлой каймы
+    if style in ("c", "r", "raw"):
+        name = "c" if style == "raw" else style
+        o = A / "r4-calm/out"; f = next(f for s in (11, 7) if (f := o / f"{name}_{c}_s{s}.png").exists()); im = cut(f)
+        im.putalpha(im.getchannel("A").filter(ImageFilter.MinFilter(5)).filter(ImageFilter.GaussianBlur(.7)))  # без светлой каймы
+        return light(im, c, *REST) if style == "c" else im
     return mute(bright(c)) if style == "mute" else bright(c)
 
 
