@@ -47,7 +47,9 @@ export function listen(onRow: (row: Record<string, unknown>) => void, onLive: (l
     ws.onopen = () => send('realtime:match', 'phx_join', { config: { postgres_changes: [{ event: '*', schema: 'public', table: 'match_views', filter: `player_id=eq.${myId()}` }] }, access_token: me.access });
     ws.onmessage = (e) => {
       const m = JSON.parse(e.data);
-      if (m.event === 'phx_reply' && m.topic === 'realtime:match') { if (m.payload.status === 'ok') { tries = 0; onLive(true); } else ws?.close(); }
+      if (m.event === 'phx_reply' && m.topic === 'realtime:match') { if (m.payload.status !== 'ok') ws?.close(); }
+      // подписку принимают сразу, а строки пойдут только после этого подтверждения
+      else if (m.event === 'system' && m.payload.status === 'ok' && m.payload.extension === 'postgres_changes') { tries = 0; onLive(true); }
       else if (m.event === 'postgres_changes' && m.payload.data?.record) onRow(m.payload.data.record);
       else if (m.event === 'system' && m.payload.status === 'error') ws?.close();
     };

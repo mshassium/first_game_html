@@ -91,6 +91,7 @@ function upgrade(req, socket) {
       const m = JSON.parse(body.toString());
       if (m.event === 'phx_join') sockets.set(socket, sub(m.payload.access_token));
       send(socket, { topic: m.topic, event: 'phx_reply', ref: m.ref, payload: { status: 'ok', response: {} } });
+      if (m.event === 'phx_join') send(socket, { topic: m.topic, event: 'system', payload: { status: 'ok', extension: 'postgres_changes' } });
     }
   });
 }
