@@ -20,6 +20,7 @@ export class Menu {
   constructor(private act: Actions) {
     this.root.id = 'ui'; this.gear.id = 'gear'; this.gear.ariaLabel = 'Пауза и настройки'; this.gear.onclick = () => { play('choose'); this.act.pause(true); this.show('pause'); };
     document.body.append(this.root, this.gear);
+    for (const n of ['panel', 'medal', 'slab']) new Image().src = `art/${n}.webp`; // рамка не должна догонять текст
     addEventListener('keydown', (e) => { if (e.code !== 'Escape') return; if (this.screen === 'game') this.gear.click(); else if (this.screen === 'pause') this.resume(); else if (this.screen === 'settings') this.show('menu'); else if (this.screen === 'rules') this.show(this.back); });
   }
   /** Кнопка паузы стоит на столе: справа от солнечных часов. */
