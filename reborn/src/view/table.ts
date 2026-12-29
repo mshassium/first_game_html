@@ -300,17 +300,24 @@ export class Table {
       await wait(200); this.stage.flash(x, y, COLOR.R, 3200);
       await Promise.all([bird, embers]); this.toHand(n, side); await wait(380);
     },
-    /** Пантера проносится сквозь карту, след когтей рассекает её, половины летят в сброс хозяина. */
+    /** Пантера выходит из дыма, замирает, чтобы её разглядели, и бросается сквозь карту: след когтей рассекает её, половины летят в сброс хозяина. */
     STEAL: async ({ side: victim, n }) => {
-      const v = this.half[victim].space.splice(n, 1)[0], x = v.x.t * 0.7, y = wy(victim === 'foe' ? 560 : 940), scene = this.stage.scene, HIT = 300;
+      const v = this.half[victim].space.splice(n, 1)[0], x = v.x.t * 0.7, y = wy(victim === 'foe' ? 560 : 940), scene = this.stage.scene, LEAP = 780, HIT = 1020;
+      const sx = Math.min(x + 330, 190), sy = y + 290; // место, где зверь виден целиком
+      const path = (ms: number) => {
+        const u = (ms - LEAP) / (HIT - LEAP), crouch = ease((ms - 480) / 260) * (u < 0 ? 1 : Math.max(0, 1 - u * 3));
+        if (u >= 1) { const go = 1.15 * out((ms - HIT) / 520); return [x - go * 760, y - go * 640, 0]; }
+        const k = Math.max(0, u) ** 1.7, slow = 26 * Math.min(1, ms / 480); return [sx + (x - sx) * k - slow * (1 - k) + 46 * crouch, sy + (y - sy) * k - slow * (1 - k) + 34 * crouch, crouch];
+      };
       this.focusActor(); v.focus.t = 1; v.order = ACTIVE; v.x.t = x; v.y.t = y; v.z.t = 230; v.size.t = 430; v.glow.t = GLOW.wake; this.layout(); play('whoosh', x, 0.7); await wait(420);
-      const leap = (late: number, power: number) => new Glow(scene, 'panther', x + 900, y + 800, 980, FX_OVER + (late ? 1 : 3), { solid: late ? 0 : 0.95, dissolve: true, heat: 0.004 }).play(60, 380 + late, 380, (m, _k, ms, pose) => {
-        const u = Math.max(0, ms - late) / HIT, go = u < 1 ? -1 + u ** 1.5 : 1.15 * out((u - 1) * 0.6); // разгон до карты, за ней зверь уходит в дым
-        m.position.set(x - go * 760, y - go * 640 + 60 * (1 - u) * (u < 1 ? 1 : 0), 262); m.scale.setScalar(860 + 260 * Math.min(1, u)); m.rotation.z = -0.12 + 0.2 * Math.min(1.4, u); pose.power = power * (1 + 0.35 * Math.exp(-Math.abs(ms - HIT) / 60)); pose.flap = 0.18 * Math.sin(u * 2.4);
+      const leap = (late: number, power: number) => new Glow(scene, 'panther', sx, sy, 900, FX_OVER + (late ? 1 : 3), { solid: late ? 0 : 0.95, dissolve: true, heat: 0.004 }).play(320, HIT - 260 + late, 420, (m, _k, ms, pose) => {
+        const [px, py, crouch] = path(Math.max(0, ms - late)), run = ease((ms - late - LEAP) / (HIT - LEAP)); m.position.set(px, py, 262); m.scale.setScalar(880 + 60 * out(ms / 700) - 40 * crouch + 160 * run); m.rotation.z = -0.06 * crouch + 0.14 * run;
+        pose.power = late ? power * run : 1 + 0.35 * Math.exp(-(((ms - 560) / 120) ** 2)) + 0.35 * Math.exp(-Math.abs(ms - HIT) / 60); pose.flap = 0.03 * Math.sin(ms / 150) + 0.12 * run;
       });
       void leap(80, 0.22); const beast = leap(0, 1);
-      const trail = tween(HIT + 260, (k) => { const go = -1 + k * 1.7; for (let i = 0; i < 2; i++) this.sparks.add({ x: x - go * 760 + (Math.random() - 0.5) * 260, y: y - go * 640 + (Math.random() - 0.5) * 260, z: 250, vx: 160 + Math.random() * 200, vy: -80 + Math.random() * 120, life: 0.9, size: 12 + Math.random() * 16 }, COLOR.S); });
-      await wait(HIT - 110); play('blade', x); await wait(70);
+      const trail = tween(HIT + 260, (k) => { const ms = k * (HIT + 260), [px, py] = path(ms); if (ms > LEAP || Math.random() < 0.4) this.sparks.add({ x: px + (Math.random() - 0.3) * 420, y: py + (Math.random() - 0.3) * 320, z: 250, vx: 60 + Math.random() * 120, vy: 60 + Math.random() * 120, life: 0.9, size: 12 + Math.random() * 16 }, COLOR.S); });
+      this.stage.flash(sx, sy, COLOR.S, 1600);
+      await wait(LEAP); play('whoosh', sx); await wait(HIT - LEAP - 110); play('blade', x); await wait(70);
       void new Glow(scene, 'slash', x, y, 1080, FX_OVER + 2, { reveal: 'slash' }).play(110, 170, 460, (m, k, _ms, pose) => { pose.power = 0.75; m.rotation.z = Math.PI; m.scale.setScalar(1120 + 200 * k); });
       await wait(40); this.stage.flash(x, y, COLOR.S, 4200); this.stage.shake.d += 760; v.cut = 0.001;
       void shock(scene, x, y, COLOR.S, 1100, FX_UNDER); this.sparks.burst(x, y, COLOR.S, 70, 760, 18);
