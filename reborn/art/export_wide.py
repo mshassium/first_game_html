@@ -16,9 +16,9 @@ px, py = (BW - AW) // 2, (BH - AH) // 2; big = Image.new("RGB", (BW, BH))
 for i in (-1, 0, 1):
     for j in (-1, 0, 1):
         t = ImageOps.mirror(art) if i else art; t = ImageOps.flip(t) if j else t; big.paste(t, (px + i * AW, py + j * AH))
-for y, k in ((262, .55), (562, 1)):
+for y, k in ((205, .55), (490, 1)):
     for i, c in enumerate("FIRST"): put(big, court.lum(court.item(f"slot_{c}"), k), ox + W // 2 + (i - 2) * 240, oy + y, 264, 0, 5)
-for n, x, y, h in (("bowl_foe", 96, 118, 190), ("altar_foe", 1690, 126, 200), ("bowl_me", 96, 712, 200), ("altar_me", 1690, 712, 220), ("sundial", 100, 412, 176)): shadow(big, item(n), ox + x, oy + y, h)
+for n, x, y, h in (("bowl_foe", 96, 112, 190), ("altar_foe", 1690, 89, 170), ("bowl_me", 96, 660, 200), ("altar_me", 1690, 670, 220), ("sundial", 100, 348, 176)): shadow(big, item(n), ox + x, oy + y, h)
 a = np.asarray(big).astype(float)
 edge = lambda n, p: np.interp(np.arange(n), [0, p, n - p, n], [.3, 1, 1, .3])
 big = Image.fromarray((a * edge(BW, px)[None, :, None] * edge(BH, py)[:, None, None]).astype("uint8"))

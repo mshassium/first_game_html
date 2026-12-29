@@ -67,11 +67,11 @@ export class Table {
       // полная рука мельче: буква на каждой карте должна читаться
       const h = s === 'me' ? L.hand.me.sizes[Math.max(0, Math.min(3, n - 5))] : L.hand.foe.h;
       if (s === 'me') {
-        const full = L.hand.me.gap, gap = Math.min(full, (L.hand.me.max - h * 0.7) / Math.max(1, n - 1)), rest = this.myTurn ? 0 : 46;
+        const full = L.hand.me.gap, gap = Math.min(full, (L.hand.me.max - h * 0.7) / Math.max(1, n - 1)), { arc, tilt } = L.hand.me, rest = this.myTurn ? 0 : L.hand.me.rest;
         hand.forEach((c, i) => {
           const u = i - (n - 1) / 2, up = c === this.hover; c.calm = this.mode === 'play' || this.mode === 'pick';
-          c.x.t = wx(mid + u * gap); c.y.t = wy(y + rest + u * u * 15 * (gap / full) ** 2 - (up ? 84 : 0)); c.size.t = h;
-          c.roll.t = up ? 0 : (-u * 5.5 * DEG * gap) / full; c.z.t = up ? 60 : 12; c.order = up ? 90 : 60 + i; c.glow.t = up ? 1.1 : this.myTurn ? GLOW.rest : 0.15;
+          c.x.t = wx(mid + u * gap); c.y.t = wy(y + rest + u * u * arc * (gap / full) ** 2 - (up ? 84 : 0)); c.size.t = h;
+          c.roll.t = up ? 0 : (-u * tilt * DEG * gap) / full; c.z.t = up ? 60 : 12; c.order = up ? 90 : 60 + i; c.glow.t = up ? 1.1 : this.myTurn ? GLOW.rest : 0.15;
         });
       } else {
         const full = L.hand.foe.gap, gap = Math.min(full, L.hand.foe.max / Math.max(1, n - 1));
