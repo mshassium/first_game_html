@@ -1,0 +1,57 @@
+{
+ "F_dragon": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge majestic frost dragon made of glowing blue ice, seen from the front, enormous crystalline wings spread wide to both sides, long icy neck and fierce horned head at the top, tail curling below, snow and ice shards flying. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "I_scarab": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge majestic winged scarab made of radiant liquid gold light, seen from the front, enormous ornate golden wings spread wide to both sides, holding a small blazing sun disc above its head, golden sparks. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "I_tree": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge majestic tree made of radiant golden light, seen from the front, glowing trunk with roots at the bottom, wide crown of shining golden branches and leaves, falling golden leaves and sparks. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "I_stag": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge majestic stag spirit made of radiant golden light, seen from the front, enormous branching glowing antlers spread wide to both sides, golden leaves and sparks flying. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "S_panther": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge fierce panther spirit made of violet magical fire and purple shadow, leaping diagonally from the lower left to the upper right, side view, front claws stretched out and glowing white, burning eyes, open fangs, long trails of purple flame behind it. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "S_raven": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge fierce raven spirit made of violet magical fire and purple shadow, diving diagonally, wings swept back like sharp blades, glowing white beak and claws, trails of purple flame behind it. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "T_viper": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: one huge fierce cobra spirit made of emerald green fire and poison mist, seen from the front, wide spread hood, mouth wide open with long glowing white fangs, coiled body below, green sparks. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "F_frost": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: a rectangular vertical frame of thick jagged blue ice crystals and frost growing inward from all four edges of the picture, the middle of the picture is completely empty pure black. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "T_upper": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: upper half of a huge monstrous steel bear trap jaw seen from the front, a wide horizontal arc of dark riveted steel with a row of long sharp glowing emerald green teeth pointing down, green sparks and poison mist. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "S_claws": {
+  "w": 1024,
+  "h": 1024,
+  "prompt": "Visual effect on a pure solid black background: three huge parallel curved claw slashes of violet magical light, crossing diagonally from lower left to upper right, sharp bright white cores, shreds of purple smoke, flying sparks. Centered, fills the picture, nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "F_chain": {
+  "w": 1536,
+  "h": 384,
+  "prompt": "Visual effect on a pure solid black background: one single straight horizontal heavy chain made of glowing blue ice, identical thick links in a perfectly straight line from the left edge to the right edge of the picture, frost and small ice crystals on the links. Nothing else, no text. Fantasy card game spell effect, painterly, high contrast."
+ }
+}

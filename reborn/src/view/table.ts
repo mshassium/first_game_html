@@ -1,14 +1,19 @@
 import { COLOR, DANGER, GLOW, GOLD, LAYOUT as L, Letter, LETTERS, TIME } from '../data/tuning';
 import type { Choice, GameEvent, Side, State } from '../core/match';
 import { CardView } from './card';
+import { tex } from './assets';
 import { tween, wait } from './clock';
-import { Aura, Glow, Sparks } from './fx';
+import { Aura, Chain, Glow, Shards, shock, Sparks } from './fx';
 import { mood, play } from './sound';
 import { Stage, wx, wy } from './stage';
 
-const ACTIVE = 300, FX_UNDER = ACTIVE * 4 - 4, FX_OVER = 1600;
+const ACTIVE = 300, FX_UNDER = ACTIVE * 4 - 4, FX_OVER = 1600, FX_CRUST = ACTIVE * 4 + 3;
 /** Пять карт победы поют главную тему: паузы между нотами — её ритм, мс. */
 const FINALE = [330, 480, 380, 230, 520];
+/** Плавный ход от 0 до 1. */
+const ease = (k: number) => { const x = Math.max(0, Math.min(1, k)); return x * x * (3 - 2 * x); };
+const out = (k: number) => 1 - (1 - Math.max(0, Math.min(1, k))) ** 3;
+const ICE = [0x9fdcff, 0xe8f8ff, 0x4f9fe0], STONE = [0x7d7366, 0x4c453d, 0xb06cff], STEEL = [0x59645f, 0x2e3633, 0x54f08a], LEAF = [0xffd560, 0xffb020, 0xfff0b0];
 const DEG = Math.PI / 180, SIDES: Side[] = ['me', 'foe'];
 const other = (s: Side): Side => (s === 'me' ? 'foe' : 'me');
 interface Half { hand: CardView[]; space: CardView[]; deck: CardView[]; left: number; traps: number }
@@ -24,9 +29,11 @@ export class Table {
   private auras: Aura[]; private calls: Record<Side, Aura>;
   /** Иней на гнезде буквы, которую игрок запретил сопернику: свой запрет помнит стол, чужой остаётся тайной. */
   private frost: Aura;
+  private shards: Shards;
   /** Пленная карта под печатью: своя видна буквой, чужая лежит рубашкой вверх. */
   private captive: Record<Side, CardView | null> = { me: null, foe: null };
   constructor(private stage: Stage, private sparks: Sparks) {
+    this.shards = new Shards(stage.scene);
     this.auras = Array.from({ length: 9 }, (_, i) => new Aura(stage.scene, i * 0.5));
     this.calls = { me: new Aura(stage.scene), foe: new Aura(stage.scene, 2) };
     this.frost = new Aura(stage.scene, 1); this.frost.color.set(COLOR.F);
@@ -186,7 +193,7 @@ export class Table {
   /** Убрать всё со стола сразу: выход в меню посреди любой анимации. Время к этому моменту уже сброшено. */
   clear() {
     for (const c of [...this.all]) this.drop(c);
-    Glow.clear(); this.answer = null; this.mode = 'wait'; this.hover = this.actor = this.picked = null; this.targets = []; this.byI = false; this.now = '';
+    Glow.clear(); this.shards.clear(); this.answer = null; this.mode = 'wait'; this.hover = this.actor = this.picked = null; this.targets = []; this.byI = false; this.now = '';
     this.captive = { me: null, foe: null }; this.half = { me: this.empty(), foe: this.empty() }; this.myTurn = false; this.stage.calm(); this.stage.turnSide.t = 0;
     for (const a of [...this.auras, this.frost, ...Object.values(this.calls)]) a.power.set(0);
     for (const s of SIDES) { this.stage.props[`seal_${s}`].show.set(0); for (let i = 0; i < 4; i++) this.stage.props[`trap_${s}_${i}`].show.set(0); }
@@ -242,10 +249,13 @@ export class Table {
       this.stage.dark(); c.focus.t = 1; await wait(TIME.dimIn);
       seal.show.t = 0; this.dropCaptive(side); if (side === 'foe') this.frost.power.t = 0;
       this.sparks.burst(seal.mesh.position.x, seal.mesh.position.y, COLOR.F, 20, 260);
-      const ring = new Glow(this.stage.scene, 'ring', x, y, 900, FX_OVER).play(180, 700, 420, (m, k) => { m.rotation.z = -(1 - (1 - k) ** 3) * 1.8; m.scale.setScalar(1000 - 380 * Math.min(1, k * 5)); });
-      play('ice', x); await wait(230); this.stage.flash(x, y, COLOR.F, 3400); this.stage.shake.d += 480; this.sparks.burst(x, y, COLOR.F, 60, 620); c.glow.t = 0; c.x.d = 0;
+      this.shards.burst(seal.mesh.position.x, seal.mesh.position.y, ICE, 16, 420, 20, [80, 80]);
+      const from = [seal.mesh.position.x, seal.mesh.position.y] as [number, number], ring = new Glow(this.stage.scene, 'ring', x, y, 900, FX_UNDER, { dissolve: true }).play(180, 900, 420, (m, k) => { m.rotation.z = -out(k) * 1.8; m.scale.setScalar(1240 - 260 * Math.min(1, k * 5)); });
+      // цепи бьют из самой печати: видно, что сработал именно тот запрет
+      const bound = this.freeze(c, x, y, [from, [760, y + 420], [760, y - 420]]);
+      await wait(240); c.glow.t = 0; c.x.d = 0;
       for (let i = 0; i < 3; i++) { c.roll.d += i % 2 ? -7 : 7; await wait(110); }
-      await ring; c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
+      await Promise.all([ring, bound]); c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
     },
     FORBID: async ({ side: by, letter }) => {
       const on = other(by), x = wx(L.sealX), y = wy(L.threat[on]), p = this.stage.props[`seal_${on}`];
@@ -254,11 +264,16 @@ export class Table {
       this.focusActor(); this.dropCaptive(on);
       const c = this.captive[on] = this.picked ?? this.make(mine ? letter : 'F', from[0], from[1], L.cardH, mine); this.picked = null;
       c.focus.set(1); c.order = ACTIVE; c.x.t = cx; c.y.t = cy; c.z.t = 230; c.size.t = 430; c.glow.t = GLOW.wake; play('whoosh', c.x.v, 0.7);
-      await wait(mine ? 620 : 460); this.stage.flash(cx, cy, COLOR.F, 3200);
-      const ring = new Glow(this.stage.scene, 'ring', cx, cy, 900, FX_OVER).play(180, 700, 380, (m, k) => { m.rotation.z = -(1 - (1 - k) ** 3) * 1.6; m.scale.setScalar(980 - 400 * Math.min(1, k * 5)); });
-      play('ice', cx); await wait(240); this.stage.shake.d += 340; this.sparks.burst(cx, cy, COLOR.F, 50, 560); c.glow.t = 0.5;
-      await ring; this.restCaptive(on); play('whoosh', x, 0.5); await wait(430);
-      p.show.t = 1; p.scale.v = 1.6; play('land', x, 0.6); this.sparks.burst(x, y, COLOR.F, 20, 280);
+      await wait(mine ? 620 : 460);
+      // за картой встаёт ледяной дракон, взмах крыльев бросает цепи
+      const dragon = new Glow(this.stage.scene, 'dragon', cx, cy, 800, FX_UNDER, { solid: 0.9, dissolve: true }).play(300, 860, 560, (m, _k, ms, pose) => {
+        const up = out(ms / 460), beat = ease((ms - 110) / 170); m.position.set(cx, cy - 240 + 330 * up, 238); m.scale.setScalar(760 + 420 * up);
+        pose.flap = -0.75 * (1 - beat) + 0.5 * beat * Math.exp(-Math.max(0, ms - 280) / 260) + 0.1 * Math.sin(ms / 130); pose.fold = 0.35 * (1 - out(ms / 300)); pose.power = 1 + 0.9 * Math.exp(-Math.abs(ms - 260) / 110);
+      });
+      const bound = this.freeze(c, cx, cy, [[-760, cy + 640], [760, cy + 640], [-760, cy - 560], [760, cy - 560]]);
+      await wait(240); c.glow.t = 0.5; await Promise.all([dragon, bound]);
+      this.restCaptive(on); play('whoosh', x, 0.5); await wait(430);
+      p.show.t = 1; p.scale.v = 1.6; play('land', x, 0.6); this.shards.burst(x, y, ICE, 12, 260, 16, [90, 90]); this.sparks.burst(x, y, COLOR.F, 20, 280);
       if (by === 'me') { this.frost.at(wx(L.slotX(LETTERS.indexOf(letter))), wy(L.row.foe), L.cardH * 1.04, 3); this.frost.power.t = 0.6; }
       await wait(320); this.releaseActor();
     },
@@ -267,6 +282,7 @@ export class Table {
       const p = this.stage.props[`seal_${on}`], { x, y } = p.mesh.position;
       for (let i = 0; i < 3; i++) { p.turn.d += i % 2 ? -5 : 5; await wait(90); }
       p.show.t = 0; this.dropCaptive(on); play('icebreak', x); this.stage.flash(x, y, COLOR.F, 1800); this.sparks.burst(x, y, COLOR.F, 60, 560); this.sparks.burst(x, y, 0xffffff, 20, 380);
+      this.shards.burst(x, y, ICE, 46, 620, 26, [110, 110]); void shock(this.stage.scene, x, y, COLOR.F, 620, FX_OVER);
       await wait(480); this.stage.power.t = 0;
     },
     /** Феникс поднимает карту из чаши. */
@@ -276,7 +292,7 @@ export class Table {
       play('phoenix', wx(bx) * 0.5); await wait(this.picked ? 120 : 220);
       const n = this.picked ?? this.make(letter, bx, by, 90, true); if (!this.picked) { n.roll.set(1.4); n.focus.set(1); }
       this.picked = null; n.order = ACTIVE; n.roll.t = 0; n.x.t = x; n.y.t = y; n.z.t = 240; n.size.t = 400; n.glow.t = GLOW.wake; n.focus.t = 1;
-      const bird = new Glow(this.stage.scene, 'phoenix', x, y, 300, FX_UNDER, false, 0.006).play(300, 820, 520, (m, k) => {
+      const bird = new Glow(this.stage.scene, 'phoenix', x, y, 300, FX_UNDER, { heat: 0.006 }).play(300, 820, 520, (m, k) => {
         const r = Math.min(1, k * 2.6), e = 1 - (1 - r) ** 3; m.position.x = wx(bx) + (x - wx(bx)) * e; m.position.y = wy(by) + (y + 90 - wy(by)) * e + k * 60;
         const s = 260 + 820 * e; m.scale.set(s * (1 + 0.07 * Math.sin(k * 26)), s, 1);
       });
@@ -284,31 +300,41 @@ export class Table {
       await wait(200); this.stage.flash(x, y, COLOR.R, 3200);
       await Promise.all([bird, embers]); this.toHand(n, side); await wait(380);
     },
-    /** Клинок рассекает карту, половины летят в сброс хозяина. */
+    /** Пантера проносится сквозь карту, след когтей рассекает её, половины летят в сброс хозяина. */
     STEAL: async ({ side: victim, n }) => {
-      const v = this.half[victim].space.splice(n, 1)[0], x = v.x.t * 0.7, y = wy(victim === 'foe' ? 560 : 940);
+      const v = this.half[victim].space.splice(n, 1)[0], x = v.x.t * 0.7, y = wy(victim === 'foe' ? 560 : 940), scene = this.stage.scene, HIT = 300;
       this.focusActor(); v.focus.t = 1; v.order = ACTIVE; v.x.t = x; v.y.t = y; v.z.t = 230; v.size.t = 430; v.glow.t = GLOW.wake; this.layout(); play('whoosh', x, 0.7); await wait(420);
-      this.stage.flash(x, y, COLOR.S, 3600); play('blade', x);
-      const blade = new Glow(this.stage.scene, 'slash', x, y, 1080, FX_OVER, true).play(130, 260, 420, (m, k) => m.scale.setScalar(1080 + 160 * k));
-      await wait(110); this.stage.shake.d += 620; this.sparks.burst(x, y, COLOR.S, 70, 760, 18); v.cut = 0.001;
-      await tween(420, (k) => { v.cut = 0.75 * (1 - (1 - k) ** 3); });
-      await wait(120); v.focus.t = 0; void blade; await this.sink(v, victim); this.releaseActor(); this.layout();
+      const leap = (late: number, power: number) => new Glow(scene, 'panther', x + 900, y + 800, 980, FX_OVER + (late ? 1 : 3), { solid: late ? 0 : 0.95, dissolve: true, heat: 0.004 }).play(60, 380 + late, 380, (m, _k, ms, pose) => {
+        const u = Math.max(0, ms - late) / HIT, go = u < 1 ? -1 + u ** 1.5 : 1.15 * out((u - 1) * 0.6); // разгон до карты, за ней зверь уходит в дым
+        m.position.set(x - go * 760, y - go * 640 + 60 * (1 - u) * (u < 1 ? 1 : 0), 262); m.scale.setScalar(860 + 260 * Math.min(1, u)); m.rotation.z = -0.12 + 0.2 * Math.min(1.4, u); pose.power = power * (1 + 0.35 * Math.exp(-Math.abs(ms - HIT) / 60)); pose.flap = 0.18 * Math.sin(u * 2.4);
+      });
+      void leap(80, 0.22); const beast = leap(0, 1);
+      const trail = tween(HIT + 260, (k) => { const go = -1 + k * 1.7; for (let i = 0; i < 2; i++) this.sparks.add({ x: x - go * 760 + (Math.random() - 0.5) * 260, y: y - go * 640 + (Math.random() - 0.5) * 260, z: 250, vx: 160 + Math.random() * 200, vy: -80 + Math.random() * 120, life: 0.9, size: 12 + Math.random() * 16 }, COLOR.S); });
+      await wait(HIT - 110); play('blade', x); await wait(70);
+      void new Glow(scene, 'slash', x, y, 1080, FX_OVER + 2, { reveal: 'slash' }).play(110, 170, 460, (m, k, _ms, pose) => { pose.power = 0.75; m.rotation.z = Math.PI; m.scale.setScalar(1120 + 200 * k); });
+      await wait(40); this.stage.flash(x, y, COLOR.S, 4200); this.stage.shake.d += 760; v.cut = 0.001;
+      void shock(scene, x, y, COLOR.S, 1100, FX_UNDER); this.sparks.burst(x, y, COLOR.S, 70, 760, 18);
+      for (let i = 0; i < 44; i++) { const k = Math.random() - 0.5, side = i % 2 ? 1 : -1, f = 260 + Math.random() * 620; this.shards.add(x + k * 290, y + k * 270, STONE[i % 3], -0.68 * side * f + 260 * Math.random(), 0.73 * side * f + 200, 12 + Math.random() * 24); }
+      await tween(460, (k) => { v.cut = 0.8 * out(k); });
+      await Promise.all([beast, trail]); v.focus.t = 0; await this.sink(v, victim); this.releaseActor(); this.layout();
     },
+    /** Из ямы поднимается кобра, под ней захлопывается капкан и ложится на своё место. */
     TRAP: async ({ side: on }) => {
-      const half = this.half[on], i = Math.min(3, half.traps++), x = wx(L.trapX + i * L.trapStep), y = wy(L.threat[on]), p = this.stage.props[`trap_${on}_${i}`];
-      this.focusActor(); await wait(TIME.dimIn); play('jaws', x);
-      const jaws = new Glow(this.stage.scene, 'jaws', x, y, 700, FX_OVER).play(200, 520, 400, (m, k) => { const open = k < 0.24 ? 1 : Math.max(0, 1 - (k - 0.24) * 14); m.scale.setScalar(330 + 330 * open); m.rotation.z = open * 0.25; });
-      await wait(270); this.stage.flash(x, y, COLOR.T, 3000); p.show.t = 1; p.scale.v = 1.7; await wait(80); this.stage.shake.d += 260; this.sparks.burst(x, y, COLOR.T, 24, 330);
-      await jaws; this.releaseActor();
+      const half = this.half[on], i = Math.min(3, half.traps++), x = wx(L.trapX + i * L.trapStep), y = wy(L.threat[on]), p = this.stage.props[`trap_${on}_${i}`], cx = x * 0.45, cy = y + (on === 'me' ? 120 : 60);
+      this.focusActor(); await wait(TIME.dimIn); const snake = this.viper(cx, cy + 90, 860, 620); await wait(240); play('jaws', cx);
+      const fly = (ms: number) => ease((ms - 640) / 260), jaws = this.bite(cx, cy, 620, 210, 640, 300, (ms) => [cx + (x - cx) * fly(ms), cy + (y - cy) * fly(ms), 1 - 0.74 * fly(ms)]);
+      await wait(280); this.stage.flash(cx, cy, COLOR.T, 2600); this.stage.shake.d += 420; void shock(this.stage.scene, cx, cy, COLOR.T, 900, FX_UNDER); this.sparks.burst(cx, cy, COLOR.T, 44, 560); this.shards.burst(cx, cy, STEEL, 22, 520, 18, [380, 40]);
+      await wait(600); p.show.t = 1; p.scale.v = 1.7; play('land', x, 0.5); this.sparks.burst(x, y, COLOR.T, 20, 280);
+      await Promise.all([jaws, snake]); this.releaseActor();
     },
     /** Ловушка сработала: челюсти хватают карту из руки. */
     TRAPHIT: async ({ side, letter, n }) => {
       this.stage.dark(); this.springTrap(side);
       const c = this.take(side, n, letter), x = 0, y = wy(side === 'me' ? 1150 : 470); c.order = ACTIVE; c.focus.t = 1; c.flip.t = 1; c.roll.t = 0; c.x.t = x; c.y.t = y; c.z.t = 230; c.size.t = 390; c.glow.t = 0.9; play('whoosh');
-      await wait(440); play('jaws', x);
-      const jaws = new Glow(this.stage.scene, 'jaws', x, y, 1000, FX_OVER).play(160, 640, 380, (m, k) => { const open = k < 0.23 ? 1 : Math.max(0, 1 - (k - 0.23) * 16); m.scale.setScalar(600 + 420 * open); m.rotation.z = open * 0.2; });
-      await wait(290); this.stage.flash(x, y, COLOR.T, 3400); this.stage.shake.d += 560; this.sparks.burst(x, y, COLOR.T, 60, 620); c.size.v *= 0.86; c.roll.d += 5; c.glow.t = 0;
-      await jaws; c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
+      await wait(440); const snake = this.viper(x, y + 130, 1180, 640); await wait(240); play('jaws', x);
+      const jaws = this.bite(x, y, 760, 330, 760, 420);
+      await wait(280); this.stage.flash(x, y, COLOR.T, 3000); this.stage.shake.d += 760; void shock(this.stage.scene, x, y, COLOR.T, 1200, FX_UNDER); this.sparks.burst(x, y, COLOR.T, 60, 620); this.shards.burst(x, y, [...STEEL, 0x7d7366], 40, 660, 24, [300, 60]); c.roll.d += 5; c.glow.t = 0;
+      await Promise.all([jaws, snake]); c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
     },
     TRAPMISS: async ({ side }) => { this.springTrap(side); play('fizzle'); await wait(420); },
     SKIP: async () => { play('fizzle'); this.stage.props.sundial.turn.d += 7; await wait(420); },
@@ -317,6 +343,42 @@ export class Table {
     ENDTURN: async () => { this.byI = false; this.releaseActor(); this.actor = null; await wait(TIME.between); },
     END: async ({ side, letter: reason }) => this.finale(side, String(reason)),
   };
+
+  // ---------------------------------------------------------- духи стихий
+
+  /** Четыре цепи влетают и стягивают карту за 240 мс (под удар звука), от краёв нарастает лёд, потом цепи лопаются. */
+  private async freeze(c: CardView, x: number, y: number, roots: [number, number][]) {
+    const scene = this.stage.scene, HIT = 240, HOLD = 720, OUT = 380, h = c.size.t; play('ice', x);
+    void new Glow(scene, 'frost', x, y, h, FX_CRUST, { reveal: 'inward', solid: 0.8, dissolve: true }).play(HIT + 300, HOLD + 60, 520, (m, _k, ms) => {
+      const s = c.size.v * (1.2 - 0.06 * out(ms / 500)); m.position.set(c.x.v, c.y.v, c.z.v + 6); m.scale.set(s * 0.86, s, 1); m.rotation.z = c.roll.v;
+    });
+    const chains = roots.map(([fx, fy], i) => {
+      const dx = x - fx, dy = y - fy, d = Math.hypot(dx, dy), far = h * 0.46, nudge = (i % 2 ? 1 : -1) * h * 0.09;
+      return new Chain(scene, [fx, fy], [x + (dx / d) * far - (dy / d) * nudge, y + (dy / d) * far + (dx / d) * nudge], FX_OVER + i, h * 0.17);
+    });
+    const all = chains.map((k) => k.play(HIT, HOLD, OUT));
+    await wait(HIT); this.stage.flash(x, y, COLOR.F, 4000); this.stage.shake.d += 560; void shock(scene, x, y, COLOR.F, 1150, FX_UNDER); this.sparks.burst(x, y, COLOR.F, 60, 620);
+    this.shards.burst(x, y, ICE, 34, 640, 22, [h * 0.7, h]);
+    await wait(HOLD); for (const k of chains) for (const [px, py] of k.points(9)) if (Math.abs(px) < 600) this.shards.add(px, py, ICE[(Math.random() * 3) | 0], (Math.random() - 0.5) * 380, 120 + Math.random() * 240, 14 + Math.random() * 18);
+    await Promise.all(all);
+  }
+
+  /** Кобра вырастает снизу, раздувает капюшон и бросается вперёд ровно к щелчку капкана. */
+  private viper(x: number, y: number, size: number, hold: number) {
+    return new Glow(this.stage.scene, 'viper', x, y, size, FX_UNDER, { reveal: 'up', solid: 0.9, dissolve: true, heat: 0.003 }).play(340, hold, 520, (m, _k, ms, pose) => {
+      const up = out(ms / 380), lunge = Math.exp(-(((ms - 530) / 90) ** 2)); m.position.set(x + Math.sin(ms / 210) * 14, y - 200 * (1 - up) - 50 * lunge, 238); m.scale.setScalar(size * (0.72 + 0.28 * up + 0.13 * lunge)); m.rotation.z = 0.05 * Math.sin(ms / 260);
+      pose.fold = 0.7 * (1 - up); pose.power = 1 + 0.8 * lunge;
+    });
+  }
+
+  /** Стальной капкан из двух половин: распахивается и захлопывается за 280 мс (под удар звука). `path` уводит его на место. */
+  private bite(x: number, y: number, w: number, gap: number, hold: number, fade: number, path: (ms: number) => [number, number, number] = () => [x, y, 1]) {
+    const SNAP = 280, img = tex('jaw').image as HTMLImageElement, r = img.height / img.width;
+    return Promise.all([1, -1].map((dir) => new Glow(this.stage.scene, 'jaw', x, y, w, FX_OVER + (dir > 0 ? 1 : 0), { solid: 1, dissolve: true }).play(110, hold, fade, (m, _k, ms, pose) => {
+      const u = ms / SNAP, open = u < 1 ? (u < 0.6 ? 0.8 + 0.3 * out(u / 0.6) : 1.1 * (1 - ((u - 0.6) / 0.4) ** 2.4)) : 0.13 * Math.exp(-(ms - SNAP) / 70) * Math.abs(Math.sin((ms - SNAP) / 34));
+      const [px, py, s] = path(ms); m.position.set(px + (dir > 0 ? 0 : w * 0.03 * s), py + dir * (w * r * 0.25 + gap * open) * s, 256); m.scale.set(w * s, dir * w * r * s, 1); m.rotation.z = dir * 0.05 * open; pose.power = 1 + 0.6 * Math.exp(-Math.abs(ms - SNAP) / 60);
+    })));
+  }
 
   // -------------------------------------------------------- общие движения
 
@@ -339,13 +401,21 @@ export class Table {
   private springTrap(side: Side) { const h = this.half[side]; h.traps--; if (h.traps < 4) this.stage.props[`trap_${side}_${h.traps}`].show.t = 0; }
 
   private async burst(side: Side, letter: Letter) {
-    const [ax, ay] = L.altar[side], x = wx(ax), y = wy(ay), ty = wy(side === 'me' ? 1080 : 500);
+    const [ax, ay] = L.altar[side], x = wx(ax), y = wy(ay), ty = wy(side === 'me' ? 950 : 500), low = (side === 'me' ? 235 : 200) + 95;
     this.focusActor(); this.stage.props[`altar_${side}`].scale.v = 1.18; await wait(TIME.dimIn); play('gold', x);
     const n = this.fromDeck(side, letter); n.focus.set(1); n.order = ACTIVE;
-    const sun = new Glow(this.stage.scene, 'burst', x, y, 900, FX_UNDER).play(240, 620, 480, (m, k) => { const e = Math.min(1, k * 2.4); m.rotation.z = k * 0.5; m.position.x = x + (90 - x) * e; m.position.y = y + (ty - y) * e; });
+    const at = (k: number) => [x + (90 - x) * out(k), y + (ty - y) * out(k)];
+    void new Glow(this.stage.scene, 'burst', x, y, 700, FX_UNDER - 1).play(240, 380, 480, (m, k) => { const [px, py] = at(k * 2.4); m.rotation.z = k * 0.5; m.position.set(px, py, 236); m.scale.setScalar(700 + 420 * k); });
+    // олень выходит за картой и поднимает её между рогов; рога вырастают снизу вверх
+    const stag = new Glow(this.stage.scene, 'stag', 90, ty - low, 1100, FX_UNDER, { reveal: 'up', solid: 0.75, dissolve: true }).play(620, 640, 560, (m, _k, ms, pose) => {
+      const up = out(ms / 560), toss = ease((ms - 380) / 200) * Math.exp(-Math.max(0, ms - 580) / 260); m.position.set(90, ty - low - 260 * (1 - up) + 46 * toss, 238); m.scale.setScalar(980 + 160 * up); m.rotation.z = 0.05 * Math.sin(ms / 330) - 0.05 * (1 - up);
+      n.y.t = ty + 60 * toss; pose.flap = -0.16 * toss + 0.03 * Math.sin(ms / 200); pose.power = 1 + 0.7 * Math.exp(-Math.abs(ms - 500) / 130);
+    });
+    const leaves = tween(1500, () => { if (Math.random() < 0.55) this.shards.add(60 + (Math.random() - 0.5) * 900, ty + 200 + Math.random() * 380, LEAF[(Math.random() * 3) | 0], (Math.random() - 0.5) * 160, 40, 13 + Math.random() * 13, { g: -170, life: 1.5, long: 1.9 }); });
     n.x.t = 90; n.y.t = ty; n.z.t = 260; n.size.t = side === 'me' ? 470 : 400; n.flip.t = side === 'me' ? 1 : -1; n.glow.t = GLOW.wake;
-    this.stage.flash(120, ty, COLOR.I, 3000); this.sparks.burst(x, y, COLOR.I, 50, 620);
-    await sun; this.toHand(n, side); await wait(380);
+    this.stage.flash(x, y, COLOR.I, 2400); this.sparks.burst(x, y, COLOR.I, 50, 620); await wait(500);
+    this.stage.flash(90, ty, COLOR.I, 3000); this.stage.shake.d += 200; void shock(this.stage.scene, 60, ty, COLOR.I, 1200, FX_UNDER - 1, 700); this.shards.burst(90, ty, LEAF, 34, 560, 17, [420, 420]);
+    await Promise.all([stag, leaves]); this.toHand(n, side); await wait(380);
   }
 
   private async sink(c: CardView, side: Side, quiet = false) {
@@ -373,6 +443,6 @@ export class Table {
     this.stage.power.t = 600;
   }
 
-  step(dt: number, dim: number) { for (const c of this.all) c.step(dt, dim); }
+  step(dt: number, dim: number) { this.shards.step(dt); for (const c of this.all) c.step(dt, dim); }
   glowStep(dt: number, t: number) { for (const a of [...this.auras, this.frost, ...Object.values(this.calls)]) a.step(dt, t); }
 }
