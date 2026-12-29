@@ -11,18 +11,23 @@
  *   POST /api/rooms                       создать комнату
  *   GET  /api/rooms/{id}                  состояние комнаты
  *   POST /api/rooms/join                  войти по id или коду
+ *   POST /api/rooms/quick                 случайный соперник
  *   POST /api/rooms/{id}/leave            выйти из лобби
  *   GET  /api/matches/current             активная партия (реконнект)
  *   POST /api/matches/{id}/command        ход
  *   POST /api/matches/{id}/surrender      сдаться
  *   POST /api/matches/{id}/claim-timeout  засчитать просрочку соперника
+ *   GET  /api/matches/{id}                вид партии: ход, эмоции, реванш
+ *   POST /api/matches/{id}/emote          эмоция сопернику
+ *   POST /api/matches/{id}/rematch        ещё раз с тем же соперником
+ *   POST /api/matches/{id}/leave          ушёл после партии
  *   GET  /api/cron/reap                   уборка (по расписанию)
  */
 import { Errors, cors, fail, readJson, routeOf, sendError, sendJson } from '../lib/http.js';
 import { playerFrom, userIdFrom } from '../lib/auth.js';
 import { rpc, upsert } from '../lib/db.js';
-import { createRoom, joinRoom, leaveRoom, listRooms, roomState } from '../lib/rooms.js';
-import { applyCommand, claimTimeout, currentMatch, surrender } from '../lib/matches.js';
+import { createRoom, joinRoom, leaveRoom, listRooms, quickMatch, roomState } from '../lib/rooms.js';
+import { applyCommand, claimTimeout, currentMatch, emote, leaveMatch, rematch, surrender, viewOf } from '../lib/matches.js';
 import { TURN_SECONDS } from '../lib/rules.js';
 
 export default async function handler(req, res) {
@@ -61,6 +66,7 @@ async function dispatch(req, route) {
     if (!second && isGet) return { rooms: await listRooms() };
     if (!second && isPost) return createRoom(await playerFrom(req), await readJson(req));
     if (second === 'join' && isPost) return joinRoom(await playerFrom(req), await readJson(req));
+    if (second === 'quick' && isPost) return quickMatch(await playerFrom(req));
     if (second && third === 'leave' && isPost) return leaveRoom(await playerFrom(req), second);
     if (second && !third && isGet) return roomState(await playerFrom(req), second);
   }
@@ -73,6 +79,10 @@ async function dispatch(req, route) {
       const match = await currentMatch(await userIdFrom(req));
       return { match };
     }
+    if (second && !third && isGet) return viewOf(second, await userIdFrom(req));
+    if (second && third === 'emote' && isPost) return emote(await userIdFrom(req), second, await readJson(req));
+    if (second && third === 'rematch' && isPost) return rematch(await userIdFrom(req), second);
+    if (second && third === 'leave' && isPost) return leaveMatch(await userIdFrom(req), second);
     if (second && third === 'command' && isPost) {
       const playerId = await userIdFrom(req);
       return applyCommand(playerId, second, await readJson(req));

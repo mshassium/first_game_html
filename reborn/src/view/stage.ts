@@ -66,6 +66,15 @@ export class Stage {
   /** Свет у солнечных часов: чья половина горит, того и ход. */
   turnGlow = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ map: tex('pool'), blending: THREE.AdditiveBlending, transparent: true, depthTest: false }));
   turnSide = new Spring(0, 40, 11);
+  /** Игра по сети: вокруг солнечных часов догорает время хода. k — сколько осталось, от 1 до 0; null — партия без часов. */
+  fuse: { k: number; mine: boolean } | null = null;
+  private ring = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({ uniforms: { k: { value: 1 }, a: { value: 0 }, t: this.time, c: { value: new THREE.Color() } }, transparent: true, depthTest: false, blending: THREE.AdditiveBlending,
+    vertexShader: 'varying vec2 v; void main(){ v=uv*2.-1.; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: `uniform float k,a,t; uniform vec3 c; varying vec2 v; void main(){ float r=length(v), g=fract(atan(v.x,v.y)/6.28318+1.);
+      float line=smoothstep(.07,.0,abs(r-.8)), halo=smoothstep(.2,0.,abs(r-.8))*.35, on=smoothstep(k+.006,k-.006,g), tip=smoothstep(.05,0.,abs(g-k))*smoothstep(.24,0.,abs(r-.8))*step(.004,k);
+      gl_FragColor=vec4((c*(line+halo)*on+(c*.6+.5)*tip*(.8+.2*sin(t*17.)))*a,1.);
+      #include <colorspace_fragment>
+    }` }));
 
   constructor() {
     this.boards = { board: this.boardMaterial('board', RIVER), board_wide: this.boardMaterial('board_wide', RIVER_WIDE) };
@@ -77,7 +86,7 @@ export class Stage {
     this.light.position.set(0, 0, 160);
     this.scene.add(far, board, this.ambient, this.light);
     for (const [name, x, y, size] of LAYOUT.props) this.addProp(name, name, x, y, size);
-    this.turnGlow.renderOrder = 0; this.scene.add(this.turnGlow);
+    this.turnGlow.renderOrder = 0; this.ring.renderOrder = 2; this.scene.add(this.turnGlow, this.ring);
   }
 
   addProp(key: string, art: string, x: number, y: number, size: number, order = 1) {
@@ -150,6 +159,10 @@ export class Stage {
     this.turnSide.step(dt);
     const s = this.turnSide.v, m = this.turnGlow.material;
     this.turnGlow.position.set(0, wy(LAYOUT.turnGlow.y) - s * LAYOUT.turnGlow.shift, 1); m.color.set(s > 0 ? 0x1fae9f : 0xc2491a).multiplyScalar(Math.min(1, Math.abs(s)) * (0.62 + 0.1 * Math.sin(t * 2)) * LAYOUT.turnGlow.power);
+    const f = this.fuse, u = this.ring.material.uniforms, dial = this.props.sundial, last = f && f.k < 1 / 6;
+    u.a.value += ((f ? this.dim.v * (last ? 0.75 + 0.25 * Math.sin(t * 9) : 1) : 0) - u.a.value) * Math.min(1, dt * 8); this.ring.visible = u.a.value > 0.01;
+    if (f) { u.k.value = f.k; (u.c.value as THREE.Color).set(last ? 0xff4a1a : f.mine ? 0x3ce6dc : 0xff8a3a); }
+    this.ring.position.copy(dial.mesh.position); this.ring.scale.setScalar(dial.h * 1.42);
     this.ambient.intensity = Math.PI * this.dim.v;
     this.light.intensity = Math.max(0, this.power.v) * (1 + 0.08 * Math.sin(t * 31));
     this.camera.position.x = this.shake.v; this.camera.position.y = this.shake.v * 0.6;

@@ -38,7 +38,7 @@ export function encode(s: State): string {
     s.winner ? `${who(s.winner)};${s.reason}` : ''].join('\n');
 }
 
-const parseEvents = (raw: string): GameEvent[] => raw.split('\n').filter(Boolean).map((line) => {
+export const parseEvents = (raw: string): GameEvent[] => raw.split('\n').filter(Boolean).map((line) => {
   const [kind, who, letter, n, ...rest] = line.split(';');
   return { kind, side: side(who), letter: letter as Letter, n: +n, rest };
 });

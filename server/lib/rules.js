@@ -14,6 +14,9 @@ export const facade = require('./rules/first-game-rules.js').com.first.game.doma
 /** Сколько даётся на ход. Истёк — партия засчитывается сопернику. */
 export const TURN_SECONDS = 60;
 
+/** Запас на показ чужого хода: пока карты летят, ходить ещё нельзя. */
+const SHOW_SECONDS = 10;
+
 export function deadlineFrom(now = Date.now()) {
-  return new Date(now + TURN_SECONDS * 1000).toISOString();
+  return new Date(now + (TURN_SECONDS + SHOW_SECONDS) * 1000).toISOString();
 }

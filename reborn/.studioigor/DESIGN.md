@@ -17,7 +17,7 @@ for the vertical slice; full — later. Before a mechanic — research research/
 | M09 | Соперник выдаёт себя (и блефует) | mvp | Честный блеф | idea | — | не должен превращаться в точную подсказку |
 | M10 | Одинаковые срастаются | mvp | Понятно без слов | gym | партия | лесенка: сколько рам, столько карт |
 | M11 | Команда зовёт пятого | mvp | Карта — герой | gym | партия | пустое гнездо пульсирует золотым, у соперника красным |
-| M08 | Игра по сети | full | Честный блеф | idea | — | готовый ../server |
+| M08 | Игра по сети: столы, случайный соперник, имена, 60 с на ход, реванш, маски-эмоции | full | Честный блеф | playtest | src/online.ts | ../server; ждёт базу Supabase |
 
 ## Game designer ideas
 <!-- references/gamedesigner.md. Statuses: proposed → approved → M## | rejected (why) | deferred.

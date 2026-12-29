@@ -69,10 +69,15 @@ checks/           проверки: права, Realtime, API целиком
 | GET | `/api/rooms/{id}` | состояние своей комнаты: пришёл ли гость |
 | POST | `/api/rooms/join` | войти по `roomId` или `code`; партия начинается сразу |
 | POST | `/api/rooms/{id}/leave` | выйти из лобби |
+| POST | `/api/rooms/quick` | случайный соперник: сразу партия или своя комната ожидания |
 | GET | `/api/matches/current` | активная партия — возврат после обрыва |
 | POST | `/api/matches/{id}/command` | ход: `version`, `kind` (`play`/`choose`), `index` |
 | POST | `/api/matches/{id}/surrender` | сдаться |
 | POST | `/api/matches/{id}/claim-timeout` | засчитать просрочку соперника |
+| GET | `/api/matches/{id}` | вид партии: ход, последние события, эмоции, реванш |
+| POST | `/api/matches/{id}/emote` | эмоция сопернику: `n` от 0 до 5 |
+| POST | `/api/matches/{id}/rematch` | реванш; партия начинается, когда согласны оба |
+| POST | `/api/matches/{id}/leave` | ушёл после партии |
 | GET | `/api/cron/reap` | уборка по расписанию, под `CRON_SECRET` |
 
 Ошибки приходят как `{"error": "код"}`; клиент разбирает код, а не текст.
@@ -123,8 +128,9 @@ node server/checks/realtime-smoke.mjs   # ход доезжает по соке�
 node server/checks/api-smoke.mjs        # партия целиком через HTTP
 ```
 
-`api-smoke.mjs` по умолчанию поднимает функцию локально, без Vercel. Чтобы
-проверить развёрнутый сервер:
+`api-smoke.mjs` по умолчанию поднимает функцию локально, без Vercel. Без
+настоящей базы: `node checks/local.mjs` поднимает временную (нужен Postgres из Homebrew).
+Чтобы проверить развёрнутый сервер:
 
 ```bash
 API_BASE=https://first-game-api.vercel.app node server/checks/api-smoke.mjs

@@ -31,7 +31,8 @@ function newCode() {
 export async function listRooms() {
   const rows = await select(
     'rooms',
-    'status=eq.lobby&guest_id=is.null&select=id,code,name,created_at,password_hash,host_id&order=last_activity.desc&limit=50',
+    // Хозяин ждёт на экране и сам напоминает о себе. Замолчал — за пустой стол не сажаем.
+    `status=eq.lobby&guest_id=is.null&quick=is.false&last_activity=gte.${new Date(Date.now() - ALIVE_SECONDS * 1000).toISOString()}&select=id,code,name,created_at,password_hash,host_id&order=created_at.desc&limit=50`,
   );
   if (!rows?.length) return [];
 
@@ -46,6 +47,16 @@ export async function listRooms() {
     hasPassword: room.password_hash !== null,
     createdAt: room.created_at,
   }));
+}
+
+const ALIVE_SECONDS = 90;
+
+/** Случайный соперник: либо сразу партия, либо своя комната ожидания. */
+export async function quickMatch(player) {
+  const result = await rpc('quick_match', { p_player: player.id, p_name: 'быстрая партия', p_code: newCode() });
+  if (!result.joined) return { roomId: result.room_id, matchId: null };
+  const match = await startMatch(await selectOne('rooms', `id=eq.${result.room_id}&select=*`));
+  return { roomId: result.room_id, matchId: match.id };
 }
 
 export async function createRoom(player, { name, password }) {
@@ -79,6 +90,10 @@ export async function roomState(player, roomId) {
   const room = await selectOne('rooms', `id=eq.${roomId}&select=*`);
   if (!room) fail(Errors.ROOM_NOT_FOUND);
   if (room.host_id !== player.id && room.guest_id !== player.id) fail(Errors.ROOM_NOT_FOUND);
+
+  if (room.status === 'lobby' && room.host_id === player.id) {
+    await update('rooms', `id=eq.${roomId}&status=eq.lobby`, { last_activity: new Date().toISOString() });
+  }
 
   const guest = room.guest_id
     ? await selectOne('profiles', `id=eq.${room.guest_id}&select=nickname`)

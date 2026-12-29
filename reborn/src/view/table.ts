@@ -26,6 +26,8 @@ export class Table {
   now = '';
   private half: Record<Side, Half> = { me: this.empty(), foe: this.empty() };
   private all = new Set<CardView>(); private hover: CardView | null = null;
+  /** Карта, ход которой ещё летит на сервер: остаётся приподнятой. */
+  private held: CardView | null = null; private gone = false;
   private actor: CardView | null = null; private byI = false; private myTurn = false;
   private targets: Target[] = []; private answer: ((i: number) => void) | null = null; private mode: 'wait' | 'play' | 'pick' = 'wait'; private place: (() => void) | null = null;
   private auras: Aura[]; private calls: Record<Side, Aura>;
@@ -69,7 +71,7 @@ export class Table {
       if (s === 'me') {
         const full = L.hand.me.gap, gap = Math.min(full, (L.hand.me.max - h * 0.7) / Math.max(1, n - 1)), { arc, tilt } = L.hand.me, rest = this.myTurn ? 0 : L.hand.me.rest;
         hand.forEach((c, i) => {
-          const u = i - (n - 1) / 2, up = c === this.hover; c.calm = this.mode === 'play' || this.mode === 'pick';
+          const u = i - (n - 1) / 2, up = c === this.hover || c === this.held; c.calm = this.mode === 'play' || this.mode === 'pick';
           c.x.t = wx(mid + u * gap); c.y.t = wy(y + rest + u * u * arc * (gap / full) ** 2 - (up ? 84 : 0)); c.size.t = h;
           c.roll.t = up ? 0 : (-u * tilt * DEG * gap) / full; c.z.t = up ? 60 : 12; c.order = up ? 90 : 60 + i; c.glow.t = up ? 1.1 : this.myTurn ? GLOW.rest : 0.15;
         });
@@ -123,19 +125,25 @@ export class Table {
     if (i >= 0) this.reply(i);
   }
   private reply(i: number) { const a = this.answer!; this.answer = null; this.mode = 'wait'; this.hover = null; this.targets = []; this.place = null; for (const u of this.auras) u.power.t = 0; a(i); }
-  private ask(mode: 'play' | 'pick') { this.mode = mode; return new Promise<number>((r) => { this.answer = r; }); }
+  private ask(mode: 'play' | 'pick') { if (this.gone) return Promise.resolve(-1); this.mode = mode; return new Promise<number>((r) => { this.answer = r; }); }
 
-  askCard() { const r = this.ask('play'); this.layout(); return r; }
+  /** Партия ушла вперёд сама (вышло время, соперник сдался): вопрос снимается, ответ -1. */
+  withdraw() { this.gone = true; if (this.answer) { this.reply(-1); this.layout(); } }
+  hold(i: number) { this.held = this.half.me.hand[i] ?? null; this.layout(); }
+  /** Ход не приняли: всё поднятое возвращается на место. */
+  release() { this.held = null; const c = this.picked; this.picked = null; if (c) void this.sink(c, 'me', true); this.stage.calm(); this.layout(); }
+
+  askCard() { this.gone = false; const r = this.ask('play'); this.layout(); return r; }
 
   /** Цель выбирают прямо на столе: светится то, что можно взять. */
   async askChoice({ kind, options }: Choice): Promise<number> {
-    this.now = `CHOICE_${kind}`; this.stage.dark();
+    this.gone = false; this.now = `CHOICE_${kind}`; this.stage.dark();
     const mark = (n: number, x: number, y: number, h: number, color: number, order: number, roll = 0) => { const a = this.auras[n]; a.color.set(color); a.at(x, y, h, order, roll); a.power.t = color === COLOR.S ? 2.4 : 1; };
     if (kind === 'TRAP_DISCARD') {
       for (const c of this.half.me.hand) c.focus.t = 0.9;
       this.layout(); this.put(() => this.half.me.hand.forEach((c, i) => mark(i, c.x.t, c.y.t, c.size.t, COLOR.T, c.order * 4 - 1, c.roll.t)));
       const i = await this.ask('pick'); for (const c of this.half.me.hand) c.focus.t = 0;
-      play('choose'); return i;
+      if (i < 0) this.stage.calm(); else play('choose'); return i;
     }
     if (kind === 'RECOVER_LETTER' || kind === 'FORBID_LETTER') {
       // выбирают букву, а не карту на столе: все варианты встают веером и светятся одинаково
@@ -147,8 +155,8 @@ export class Table {
       const spread = () => fan.forEach((c, i) => { const u = i - (options.length - 1) / 2; c.x.t = u * L.show.fanStep; c.y.t = wy((ban ? L.show.ban : L.show.revive) + u * u * 12); c.size.t = Math.min(330, L.show.fanStep * 1.45); });
       spread(); await wait(420);
       this.put(() => { spread(); fan.forEach((c, i) => { mark(i, c.x.t, c.y.t, c.size.t * 1.07, color, FX_UNDER, c.roll.t); this.targets.push({ index: i, x: c.x.t, y: c.y.t, w: L.show.fanStep * 1.05, h: c.size.t * 1.14 }); }); });
-      const i = await this.ask('pick'); play('choose', fan[i].x.v);
-      this.picked = fan[i]; for (const c of fan) if (c !== this.picked) { if (ban) { c.fade.t = 0; c.y.t = wy(L.row.foe); c.size.t = 200 * fx; void wait(450).then(() => this.drop(c)); } else void this.sink(c, 'me', true); }
+      const i = await this.ask('pick'); if (i < 0) this.stage.calm(); else play('choose', fan[i].x.v);
+      this.picked = fan[i] ?? null; for (const c of fan) if (c !== this.picked) { if (ban) { c.fade.t = 0; c.y.t = wy(L.row.foe); c.size.t = 200 * fx; void wait(450).then(() => this.drop(c)); } else void this.sink(c, 'me', true); }
       return i;
     }
     // S: столбцы соперника. Одинаковые карты равноценны, берём верхнюю.
@@ -160,7 +168,7 @@ export class Table {
       for (const c of foe) if (c.letter === l) c.focus.t = 0.8;
     }));
     const i = await this.ask('pick'); for (const c of foe) c.focus.t = 0;
-    play('choose'); return i;
+    if (i < 0) this.stage.calm(); else play('choose'); return i;
   }
   private picked: CardView | null = null;
 
@@ -193,7 +201,7 @@ export class Table {
   /** Убрать всё со стола сразу: выход в меню посреди любой анимации. Время к этому моменту уже сброшено. */
   clear() {
     for (const c of [...this.all]) this.drop(c);
-    Glow.clear(); this.shards.clear(); this.answer = null; this.mode = 'wait'; this.hover = this.actor = this.picked = null; this.targets = []; this.place = null; this.byI = false; this.now = '';
+    Glow.clear(); this.shards.clear(); this.answer = null; this.mode = 'wait'; this.hover = this.actor = this.picked = this.held = null; this.gone = false; this.targets = []; this.place = null; this.byI = false; this.now = '';
     this.captive = { me: null, foe: null }; this.half = { me: this.empty(), foe: this.empty() }; this.myTurn = false; this.stage.calm(); this.stage.turnSide.t = 0;
     for (const a of [...this.auras, this.frost, ...Object.values(this.calls)]) a.power.set(0);
     for (const s of SIDES) { this.stage.props[`seal_${s}`].show.set(0); for (let i = 0; i < 4; i++) this.stage.props[`trap_${s}_${i}`].show.set(0); }
@@ -390,7 +398,7 @@ export class Table {
   // -------------------------------------------------------- общие движения
 
   private take(side: Side, n: number, letter: Letter) {
-    const c = this.half[side].hand.splice(n, 1)[0]; c.calm = false;
+    const c = this.half[side].hand.splice(n, 1)[0]; c.calm = false; if (c === this.held) this.held = null;
     if (side === 'me') return c;
     // рубашка соперника превращается в настоящую карту только в момент показа
     const real = new CardView(letter, c.x.v, c.y.v, c.size.v, false); real.roll.set(c.roll.v - Math.PI * 2); real.z.set(c.z.v); real.addTo(this.stage.scene); this.all.add(real); this.drop(c); return real;

@@ -37,6 +37,7 @@ export async function startMatch(room) {
     version: 0,
     acting_seat: facade.actingSeat(started.state) ?? 'A',
     turn_deadline: deadline,
+    recent: remember([], 0, started.events),
   });
 
   await writeViews(match, started.state, started.events, deadline);
@@ -70,6 +71,7 @@ export async function writeViews(match, state, events, deadline) {
     version: match.version,
     state: facade.viewFor(state, seat),
     events: facade.eventsFor(events ?? '', seat) ?? '',
+    recent: (match.recent ?? []).map(({ v, e }) => ({ v, e: facade.eventsFor(e, seat) ?? '' })),
     deadline,
     updated_at: now,
   }));
@@ -77,22 +79,31 @@ export async function writeViews(match, state, events, deadline) {
   return rows;
 }
 
+/**
+ * Последние применения подряд. Соперник за один ход присылает до трёх команд, и
+ * клиент, пропустивший сообщение, должен доиграть все, а не только последнюю.
+ */
+function remember(recent, version, events) {
+  return [...(recent ?? []), { v: version, e: events ?? '' }].slice(-RECENT);
+}
+const RECENT = 8;
+
 /** Вид игрока среди только что записанных — в том же виде, в каком его отдаёт база. */
 function viewFromRows(rows, playerId) {
   const row = rows.find((view) => view.player_id === playerId);
   if (!row) fail(Errors.MATCH_NOT_FOUND);
-  const { seat, version, state, events, deadline } = row;
-  return { seat, version, state, events, deadline };
+  const { seat, version, state, events, recent, deadline } = row;
+  return { matchId: row.match_id, seat, version, state, events, recent, deadline, now: new Date().toISOString() };
 }
 
 /** Вид партии глазами игрока — то же, что придёт ему по сокету. */
 export async function viewOf(matchId, playerId) {
   const view = await selectOne(
     'match_views',
-    `match_id=eq.${matchId}&player_id=eq.${playerId}&select=seat,version,state,events,deadline`,
+    `match_id=eq.${matchId}&player_id=eq.${playerId}&select=seat,version,state,events,recent,note,deadline`,
   );
   if (!view) fail(Errors.MATCH_NOT_FOUND);
-  return view;
+  return { matchId, ...view, now: new Date().toISOString() };
 }
 
 /** Партия по id с проверкой, что игрок в ней участвует. */
@@ -140,6 +151,7 @@ async function endMatch(match, winnerSeat, reason) {
   const [saved] = await update('matches', `id=eq.${match.id}`, {
     state: result.state,
     version: match.version + 1,
+    recent: remember(match.recent, match.version + 1, result.events),
     status: 'finished',
     winner_seat: winnerSeat,
     end_reason: reason,
@@ -188,6 +200,7 @@ export async function applyCommand(playerId, matchId, { version, kind, index }) 
   const [saved] = await update('matches', `id=eq.${matchId}&version=eq.${version}`, {
     state: result.state,
     version: match.version + 1,
+    recent: remember(match.recent, match.version + 1, result.events),
     acting_seat: facade.actingSeat(result.state) ?? match.acting_seat,
     turn_deadline: deadline,
     updated_at: new Date().toISOString(),
@@ -279,6 +292,49 @@ async function recentlyFinished(mineFilter) {
 
 /** Сколько после конца партии её ещё отдаёт `/matches/current`. */
 const RESULT_WINDOW_MINUTES = 10;
+
+/** Сколько на столе разных эмоций. Рисует их клиент, сервер знает только номер. */
+const EMOTES = 6;
+
+const rivalOf = (match, playerId) => (match.seat_a === playerId ? match.seat_b : match.seat_a);
+
+/** Эмоция: знак уходит в вид соперника. Партии она не касается. */
+export async function emote(playerId, matchId, { n }) {
+  if (!Number.isInteger(n) || n < 0 || n >= EMOTES) fail(Errors.BAD_REQUEST, { reason: 'нет такой эмоции' });
+  const { match } = await matchFor(matchId, playerId);
+  await rpc('leave_note', { p_match: matchId, p_player: rivalOf(match, playerId), p_note: { emote: n, at: Date.now() } });
+  return {};
+}
+
+/** Реванш: новая партия начинается, когда согласны оба. */
+export async function rematch(playerId, matchId) {
+  const { match, seat } = await matchFor(matchId, playerId);
+  if (match.status !== 'finished') fail(Errors.BAD_REQUEST, { reason: 'партия ещё идёт' });
+  const outcome = await rpc('ask_rematch', { p_match: matchId, p_seat: seat });
+  if (outcome !== 'start') {
+    await rpc('leave_note', { p_match: matchId, p_player: rivalOf(match, playerId), p_note: { rematch: true } });
+    return { matchId: null };
+  }
+  const room = await selectOne('rooms', `id=eq.${match.room_id}&select=*`);
+  // У хозяина может остаться забытая открытая комната, а вторую база не даст.
+  await update('rooms', `host_id=eq.${room.host_id}&status=neq.closed`, { status: 'closed' });
+  const next = await startMatch(room);
+  const note = { next: next.id };
+  await Promise.all([
+    update('matches', `id=eq.${matchId}`, { next_match: next.id }),
+    rpc('leave_note', { p_match: matchId, p_player: match.seat_a, p_note: note }),
+    rpc('leave_note', { p_match: matchId, p_player: match.seat_b, p_note: note }),
+  ]);
+  return { matchId: next.id };
+}
+
+/** Игрок ушёл от законченной партии: соперник не должен ждать реванша. */
+export async function leaveMatch(playerId, matchId) {
+  const { match } = await matchFor(matchId, playerId);
+  if (match.status !== 'finished') return {};
+  await rpc('leave_note', { p_match: matchId, p_player: rivalOf(match, playerId), p_note: { left: true } });
+  return {};
+}
 
 function endReasonOf(state) {
   // Причина победы читается из состояния: последняя строка — исход партии.

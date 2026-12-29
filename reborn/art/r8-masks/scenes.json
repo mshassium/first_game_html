@@ -1,0 +1,32 @@
+{
+ "laugh": {
+  "w": 640,
+  "h": 640,
+  "prompt": "A single ancient Greek theatre mask, front view, perfectly symmetrical framing, isolated and centered on a plain flat pure white background, no shadow. Carved from weathered warm grey stone with thin aged bronze edging, a little moss in the cracks, warm golden light glowing from inside the eyes and mouth. The expression is bold, exaggerated and readable at a very small size: roaring with laughter, huge open grin, squeezed happy crescent eyes, raised cheeks. Hollow dark eyes and mouth. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no body, no hands."
+ },
+ "rage": {
+  "w": 640,
+  "h": 640,
+  "prompt": "A single ancient Greek theatre mask, front view, perfectly symmetrical framing, isolated and centered on a plain flat pure white background, no shadow. Carved from weathered warm grey stone with thin aged bronze edging, a little moss in the cracks, fiery orange light glowing from inside the eyes and mouth. The expression is bold, exaggerated and readable at a very small size: furious anger, deep V-shaped frowning brows, bared clenched teeth. Hollow dark eyes and mouth. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no body, no hands."
+ },
+ "cry": {
+  "w": 640,
+  "h": 640,
+  "prompt": "A single ancient Greek theatre mask, front view, perfectly symmetrical framing, isolated and centered on a plain flat pure white background, no shadow. Carved from weathered warm grey stone with thin aged bronze edging, a little moss in the cracks, ice blue light glowing from inside the eyes, glowing blue streams of tears on the cheeks. The expression is bold, exaggerated and readable at a very small size: bitter crying, brows raised in the middle, mouth curved strongly down. Hollow dark eyes and mouth. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no body, no hands."
+ },
+ "wow": {
+  "w": 640,
+  "h": 640,
+  "prompt": "A single ancient Greek theatre mask, front view, perfectly symmetrical framing, isolated and centered on a plain flat pure white background, no shadow. Carved from weathered warm grey stone with thin aged bronze edging, a little moss in the cracks, violet light glowing from inside the eyes and mouth. The expression is bold, exaggerated and readable at a very small size: total astonishment, very wide round eyes, perfectly round open mouth, high raised brows. Hollow dark eyes and mouth. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no body, no hands."
+ },
+ "sly": {
+  "w": 640,
+  "h": 640,
+  "prompt": "A single ancient Greek theatre mask, front view, perfectly symmetrical framing, isolated and centered on a plain flat pure white background, no shadow. Carved from weathered warm grey stone with thin aged bronze edging, a little moss in the cracks, green light glowing from inside the narrowed eyes. The expression is bold, exaggerated and readable at a very small size: sly mocking smirk, one raised eyebrow, narrowed eyes, crooked one-sided smile. Hollow dark eyes and mouth. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no body, no hands."
+ },
+ "honor": {
+  "w": 640,
+  "h": 640,
+  "prompt": "A single ancient Greek theatre mask, front view, perfectly symmetrical framing, isolated and centered on a plain flat pure white background, no shadow. Carved from weathered warm grey stone with thin aged bronze edging, a little moss in the cracks, soft turquoise light glowing from inside the calm eyes, a golden laurel wreath on the forehead. The expression is bold, exaggerated and readable at a very small size: calm noble respect, gentle closed-mouth smile, relaxed brows. Hollow dark eyes and mouth. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no body, no hands."
+ }
+}
