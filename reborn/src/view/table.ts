@@ -258,9 +258,10 @@ export class Table {
       seal.show.t = 0; this.dropCaptive(side); if (side === 'foe') this.frost.power.t = 0;
       this.sparks.burst(seal.mesh.position.x, seal.mesh.position.y, COLOR.F, 20, 260);
       this.shards.burst(seal.mesh.position.x, seal.mesh.position.y, ICE, 16, 420, 20, [80, 80]);
-      const from = [seal.mesh.position.x, seal.mesh.position.y] as [number, number], ring = new Glow(this.stage.scene, 'ring', x, y, 900, FX_UNDER, { dissolve: true }).play(180, 900, 420, (m, k) => { m.rotation.z = -out(k) * 1.8; m.scale.setScalar(1000 - 90 * Math.min(1, k * 5)); });
-      // цепи бьют из самой печати: видно, что сработал именно тот запрет
-      const bound = this.freeze(c, x, y, [from, [1700, y + 940], [1700, y - 940]]);
+      const { x: sx, y: sy } = seal.mesh.position, ring = new Glow(this.stage.scene, 'ring', x, y, 900, FX_UNDER, { dissolve: true }).play(180, 900, 420, (m, k) => { m.rotation.z = -out(k) * 1.8; m.scale.setScalar((1000 - 90 * Math.min(1, k * 5)) * L.show.fx); });
+      // осколки печати летят к карте: видно, что сработал именно тот запрет. Цепи — целые, из-за обоих краёв экрана
+      for (let i = 0; i < 14; i++) { const v = 1.6 + Math.random() * 1.6; this.shards.add(sx, sy, ICE[i % 3], (x - sx) * v + (Math.random() - 0.5) * 260, (y - sy) * v + (Math.random() - 0.5) * 260, 14 + Math.random() * 16, { g: 0, life: 0.5 }); }
+      const bound = this.freeze(c, x, y, [[-1700, y + 940], [1700, y + 940], [-1700, y - 940], [1700, y - 940]]);
       await wait(240); c.glow.t = 0; c.x.d = 0;
       for (let i = 0; i < 3; i++) { c.roll.d += i % 2 ? -7 : 7; await wait(110); }
       await Promise.all([ring, bound]); c.focus.t = 0; await this.sink(c, side); this.stage.calm(); this.layout();
