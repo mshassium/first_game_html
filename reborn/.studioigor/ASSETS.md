@@ -23,7 +23,7 @@
 ## License registry
 | asset / pack | source (URL) | license | author | path | attribution |
 |---|---|---|---|---|---|
-| картинки | FLUX.2 klein, локально | условия модели проверить перед выпуском | сгенерировано здесь | public/art | — |
+| картинки | FLUX.2 klein 4B, локально (huggingface.co/black-forest-labs/FLUX.2-klein-4B) | Apache 2.0 | сгенерировано здесь | public/art | — |
 | звук | свой синтез | своё | — | public/sound | — |
 | правила | ../gdx/rules | своё | — | vendor/rules.mjs | — |
 | музыка: четыре темы | своя партитура; голоса и общий слой — ACE-Step 1.5 + acestep.cpp (локально) | модель и программа MIT | public/sound/{main,court,sands,edge}.m4a | art/sound/score | в титры |

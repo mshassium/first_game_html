@@ -7,16 +7,20 @@ import { savedGame, saveSettings, settings } from '../settings';
 import { applyVolume, play } from '../view/sound';
 
 export interface Actions { start(resume: boolean): void; leave(): void; pause(on: boolean): void }
-type Screen = 'menu' | 'settings' | 'pause' | 'game';
+type Screen = 'menu' | 'settings' | 'pause' | 'rules' | 'game';
 const LEVELS: [Level, string][] = [['easy', 'Лёгкий'], ['normal', 'Обычный'], ['hard', 'Сложный']];
 
-/** Главное меню, настройки и пауза. Слова живут только здесь, на столе их нет. */
+/** Правила одной страницей: буква, её дух и что он делает. */
+const RULES: [string, string, string][] = [['F', 'Дракон', 'Запрети сопернику букву. Сыграет её — карта пропадёт.'], ['I', 'Олень', 'Возьми ещё одну карту из колоды.'], ['R', 'Феникс', 'Верни в руку карту из своего сброса.'],
+  ['S', 'Пантера', 'Уничтожь карту на столе соперника.'], ['T', 'Кобра', 'В свой ход соперник сбросит карту из руки.']];
+
+/** Главное меню, правила, настройки и пауза. Слова живут только здесь, на столе их нет. */
 export class Menu {
-  private root = document.createElement('div'); private gear = document.createElement('button'); private screen: Screen = 'menu';
+  private root = document.createElement('div'); private gear = document.createElement('button'); private screen: Screen = 'menu'; private back: Screen = 'menu';
   constructor(private act: Actions) {
     this.root.id = 'ui'; this.gear.id = 'gear'; this.gear.ariaLabel = 'Пауза и настройки'; this.gear.onclick = () => { play('choose'); this.act.pause(true); this.show('pause'); };
     document.body.append(this.root, this.gear);
-    addEventListener('keydown', (e) => { if (e.code !== 'Escape') return; if (this.screen === 'game') this.gear.click(); else if (this.screen === 'pause') this.resume(); else if (this.screen === 'settings') this.show('menu'); });
+    addEventListener('keydown', (e) => { if (e.code !== 'Escape') return; if (this.screen === 'game') this.gear.click(); else if (this.screen === 'pause') this.resume(); else if (this.screen === 'settings') this.show('menu'); else if (this.screen === 'rules') this.show(this.back); });
   }
   /** Кнопка паузы стоит на столе: справа от солнечных часов. */
   place(x: number, y: number, size: number) { Object.assign(this.gear.style, { left: `${x}px`, top: `${y}px`, width: `${size}px`, height: `${size}px` }); }
@@ -24,15 +28,23 @@ export class Menu {
 
   show(screen: Screen) {
     this.screen = screen; this.root.className = screen; this.root.replaceChildren(); this.gear.hidden = screen !== 'game';
-    if (screen === 'menu') this.main(); else if (screen !== 'game') this.panel(screen);
+    if (screen === 'menu') this.main(); else if (screen === 'rules') this.rules(); else if (screen !== 'game') this.panel(screen);
   }
   private button(text: string, run: () => void, main = false) { const b = document.createElement('button'); b.className = main ? 'slab main' : 'slab'; b.textContent = text; b.onclick = () => { play('choose'); run(); }; return b; }
 
   private main() {
     const logo = Object.assign(new Image(), { src: 'art/logo.webp', alt: 'F!RST', className: 'logo' }), list = document.createElement('nav'), saved = !!Match.load(savedGame.get());
     if (saved) list.append(this.button('Продолжить', () => this.begin(true), true));
-    list.append(this.button(saved ? 'Новая партия' : 'Играть', () => this.begin(false), !saved), this.button('Настройки', () => this.show('settings')));
+    list.append(this.button(saved ? 'Новая партия' : 'Играть', () => this.begin(false), !saved), this.button('Как играть', () => this.learn('menu')), this.button('Настройки', () => this.show('settings')));
     this.root.append(logo, list);
+  }
+  private learn(back: Screen) { this.back = back; this.show('rules'); }
+  private rules() {
+    const box = document.createElement('section'), h = document.createElement('h1'), goal = document.createElement('p'), turn = document.createElement('p'), list = document.createElement('ul'), end = document.createElement('p'), foot = document.createElement('footer');
+    box.className = 'tablet'; h.textContent = 'Как играть'; goal.className = 'goal'; goal.textContent = 'Первым собери на столе F,\u00a0I,\u00a0R,\u00a0S,\u00a0T в любом порядке или пять одинаковых букв.';
+    turn.textContent = 'Каждый ход клади одну карту. Она остаётся на столе и сразу действует:';
+    for (const [l, name, text] of RULES) { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('span'); b.textContent = name; d.append(b, text); li.append(Object.assign(new Image(), { src: `art/card_${l}.webp`, alt: l }), d); list.append(li); }
+    end.textContent = 'В руке не больше семи карт. Кончилась колода — проигрыш.'; foot.append(this.button('Понятно', () => this.show(this.back), true)); box.append(h, goal, turn, list, end, foot); this.root.append(box);
   }
   private begin(resume: boolean) { this.show('game'); this.act.start(resume); }
 
@@ -45,7 +57,7 @@ export class Menu {
     }
     box.append(h, this.row('Соперник', level), this.row('Звук', this.slider('sound')), this.row('Музыка', this.slider('music')));
     const foot = document.createElement('footer');
-    if (screen === 'pause') foot.append(this.button('Вернуться', () => this.resume(), true), this.button('В меню', () => { this.act.leave(); this.show('menu'); }));
+    if (screen === 'pause') foot.append(this.button('Вернуться', () => this.resume(), true), this.button('Как играть', () => this.learn('pause')), this.button('В меню', () => { this.act.leave(); this.show('menu'); }));
     else foot.append(this.button('Готово', () => this.show('menu'), true));
     box.append(foot); this.root.append(box);
   }

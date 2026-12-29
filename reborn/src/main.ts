@@ -4,7 +4,7 @@ import { advance, resetClock } from './view/clock';
 import { Sparks } from './view/fx';
 import { Stage, wx, wy } from './view/stage';
 import { Table } from './view/table';
-import { mood, toggleMute, unlock } from './view/sound';
+import { hush, mood, toggleMute, unlock } from './view/sound';
 import { run } from './game';
 import type { Level } from './core/ai';
 import { Menu } from './ui/menu';
@@ -13,10 +13,16 @@ import { LAYOUT } from './data/tuning';
 
 declare global { interface Window { __GAME__?: { ready: boolean; table: Table; frame: (ms: number) => void; games: boolean[] }; __metrics?: Record<string, unknown> } }
 
-const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+/** Экран загрузки из index.html: полоса, а если не вышло — понятные слова и кнопка. */
+const curtain = document.getElementById('load')!;
+function fail(text: string): never {
+  const p = document.createElement('p'), b = document.createElement('button'); p.textContent = text; b.textContent = 'Попробовать ещё раз'; b.onclick = () => location.reload();
+  curtain.querySelector('i')?.remove(); curtain.append(p, b); throw new Error(text);
+}
+const renderer = (() => { try { return new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch { return fail('Браузер не смог включить графику. Открой игру в Safari или Chrome.'); } })();
 renderer.setPixelRatio(Math.min(2, devicePixelRatio));
 document.body.append(renderer.domElement);
-await loadArt(Math.min(4, renderer.capabilities.getMaxAnisotropy()));
+await loadArt(Math.min(4, renderer.capabilities.getMaxAnisotropy()), (k) => curtain.style.setProperty('--p', String(k))).catch(() => fail('Игра не загрузилась. Проверь интернет.'));
 
 const stage = new Stage(), sparks = new Sparks(stage.scene), table = new Table(stage, sparks);
 const query = new URLSearchParams(location.search), film = query.has('film'), auto = query.has('auto'), games: boolean[] = [];
@@ -40,7 +46,10 @@ function world(e: PointerEvent) {
 }
 const onTable = (e: Event) => e.target === renderer.domElement && !paused && stage.menu.t === 0;
 addEventListener('pointermove', (e) => { if (!onTable(e)) return; const p = world(e); table.point(p.x, p.y); });
-addEventListener('pointerdown', (e) => { void unlock(); if (!onTable(e)) return; const p = world(e); table.point(p.x, p.y); });
+// звук телефон разрешает по отпусканию пальца, компьютер — по нажатию
+for (const e of ['touchend', 'mousedown', 'click', 'keydown']) addEventListener(e, () => void unlock(), { capture: true });
+document.addEventListener('visibilitychange', () => hush(document.hidden));
+addEventListener('pointerdown', (e) => { if (!onTable(e)) return; const p = world(e); table.point(p.x, p.y); });
 addEventListener('pointerup', (e) => { if (!onTable(e)) return; const p = world(e); table.tap(p.x, p.y); });
 addEventListener('keydown', (e) => { if (e.code === 'KeyM') toggleMute(); });
 
@@ -57,9 +66,12 @@ function frame(dt: number) {
 window.__GAME__ = { ready: true, table, frame, games };
 if (!film) renderer.setAnimationLoop((ms) => {
   const raw = Math.max(0, ms - last); last = ms;
-  if (frames > 60) spent.push(raw);
+  if (frames > 60) { spent.push(raw); if (spent.length > 240) spent.shift(); }
   frame(paused ? 0 : Math.min(50, raw));
-  if (frames % 30 === 0) { const s = [...spent].sort((a, b) => a - b); window.__metrics = { frames, medianMs: s[s.length >> 1], p99Ms: s[Math.floor(s.length * 0.99)], maxDrawCalls: calls }; }
+  if (frames % 30 === 0) { const s = [...spent].sort((a, b) => a - b); window.__metrics = { frames, medianMs: s[s.length >> 1], p99Ms: s[Math.floor(s.length * 0.99)], maxDrawCalls: calls, ratio: renderer.getPixelRatio() };
+    // телефон не успевает — чуть снижаем чёткость, плавность важнее
+    if (spent.length === 240 && s[120] > 36 && renderer.getPixelRatio() > 1) { renderer.setPixelRatio(Math.max(1, renderer.getPixelRatio() - 0.25)); resize(); spent.length = 0; } }
 });
 // съёмка и проверки начинают сразу с партии
+if (film) curtain.remove(); else { curtain.style.opacity = '0'; curtain.style.pointerEvents = 'none'; setTimeout(() => curtain.remove(), 600); }
 if (film || auto) { stage.menu.set(0); menu.show('game'); begin(false); } else menu.show('menu');

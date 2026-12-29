@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
     paths:
+      - "reborn/**"
       - "gdx/**"
       - "index.html"
       - "first_*.html"
@@ -32,20 +33,34 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Собрать веб-версию
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: reborn/package-lock.json
+
+      - name: Собрать новую игру
+        working-directory: reborn
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: "1"
+        run: npm ci && npm test && npm run build
+
+      - name: Собрать прежнюю веб-версию
         working-directory: gdx
         run: ./gradlew :teavm:gdx_teavm_web_js_build
 
       # Раскладка сайта:
-      #   /     — libGDX-версия (TeaVM)
+      #   /     — новая игра (reborn, Three.js)
       #   /v1/  — старая HTML-игра из корня репозитория
-      #   /v2/  — редирект на корень, чтобы старые ссылки не ломались
+      #   /v2/  — редирект на /v3/, чтобы старые ссылки не ломались
+      #   /v3/  — libGDX-версия (TeaVM) с игрой по сети
       # Ветка gh-pages каждый раз собирается целиком заново из main.
       - name: Выложить в gh-pages
         run: |
           set -euo pipefail
           BUILD_DIR="gdx/teavm/build/dist/js/webapp"
           test -f "$BUILD_DIR/index.html"
+          test -f reborn/dist/index.html
           test -f CNAME
 
           git config user.name "github-actions[bot]"
@@ -63,8 +78,11 @@ jobs:
           git -C ../pages rm -rf --quiet . > /dev/null 2>&1 || true
           find ../pages -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
 
-          cp -r "$BUILD_DIR"/. ../pages/
-          rm -f ../pages/npot-test.html ../pages/*.map ../pages/*.teavmdbg
+          cp -r reborn/dist/. ../pages/
+
+          mkdir -p ../pages/v3
+          cp -r "$BUILD_DIR"/. ../pages/v3/
+          rm -f ../pages/v3/npot-test.html ../pages/v3/*.map ../pages/v3/*.teavmdbg
 
           mkdir -p ../pages/v1
           cp index.html first_*.html ../pages/v1/
@@ -77,12 +95,12 @@ jobs:
           <html lang="en">
           <head>
             <meta charset="UTF-8" />
-            <meta http-equiv="refresh" content="0; url=/" />
-            <link rel="canonical" href="https://first-game.com/" />
+            <meta http-equiv="refresh" content="0; url=/v3/" />
+            <link rel="canonical" href="https://first-game.com/v3/" />
             <title>F!RST</title>
-            <script>location.replace("/");</script>
+            <script>location.replace("/v3/");</script>
           </head>
-          <body><a href="/">first-game.com</a></body>
+          <body><a href="/v3/">first-game.com/v3</a></body>
           </html>
           HTML
 

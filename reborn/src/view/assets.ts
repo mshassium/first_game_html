@@ -12,13 +12,13 @@ export const tex = (name: string) => {
   return t;
 };
 
-export async function loadArt(anisotropy: number) {
-  const loader = new THREE.TextureLoader();
-  await Promise.all([...COLOR_MAPS, ...DATA_MAPS].map(async (n) => {
+export async function loadArt(anisotropy: number, progress: (k: number) => void) {
+  const loader = new THREE.TextureLoader(), all = [...COLOR_MAPS, ...DATA_MAPS]; let done = 0;
+  await Promise.all(all.map(async (n) => {
     const t = await loader.loadAsync(`art/${n}.webp`);
     t.colorSpace = DATA_MAPS.includes(n) ? THREE.NoColorSpace : THREE.SRGBColorSpace;
     t.anisotropy = anisotropy;
-    textures.set(n, t);
+    textures.set(n, t); progress(++done / all.length);
   }));
   textures.set('shadow', softShadow());
   textures.set('aura', glowTexture(192, 252, (x, y) => { const d = Math.hypot(Math.max(0, Math.abs(x - 96) - 56), Math.max(0, Math.abs(y - 126) - 86)); return d < 1 ? 0.16 : Math.max(0, 1 - d / 38) ** 2.2; }));

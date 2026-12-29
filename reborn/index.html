@@ -3,8 +3,29 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover" />
-<title>F!RST Reborn</title>
-<style>html,body{margin:0;height:100%;background:#14130f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none}canvas{display:block}</style>
+<title>F!RST — карточная дуэль пяти стихий</title>
+<meta name="description" content="Собери F‑I‑R‑S‑T раньше соперника. Каждая буква — шаг к победе и удар стихии." />
+<meta name="theme-color" content="#14130f" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="F!RST" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<link rel="icon" type="image/png" href="/icon-192.png" />
+<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+<meta property="og:type" content="website" />
+<meta property="og:title" content="F!RST — карточная дуэль пяти стихий" />
+<meta property="og:description" content="Собери F‑I‑R‑S‑T раньше соперника. Каждая буква — шаг к победе и удар стихии." />
+<meta property="og:url" content="https://first-game.com/" />
+<meta property="og:image" content="https://first-game.com/share.jpg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<style>
+html,body{margin:0;height:100%;background:#14130f;overflow:hidden;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}canvas{display:block}
+#load{position:fixed;inset:0;display:grid;place-content:center;justify-items:center;gap:24px;background:#14130f;color:#c9b993;font:20px Forum,Georgia,serif;text-align:center;transition:opacity .5s;z-index:9}
+#load img{width:min(60vw,300px);min-height:90px}#load i{width:min(52vw,260px);height:5px;border-radius:5px;background:#3a3224;overflow:hidden}#load i::after{content:"";display:block;height:100%;width:calc(var(--p,0)*100%);background:#e0b45a;transition:width .2s}
+#load p{margin:0;max-width:300px;line-height:1.35}#load button{font:inherit;color:#ffe2a0;background:#3a3224;border:1px solid #8f7a4d;border-radius:6px;padding:12px 26px}
+</style>
 </head>
-<body><script type="module" src="/src/main.ts"></script></body>
+<body><div id="load"><img src="/art/logo.webp" alt="F!RST" /><i></i></div><script type="module" src="/src/main.ts"></script></body>
 </html>

@@ -19,7 +19,7 @@ const buffers = new Map<SoundName, AudioBuffer>();
 let ctx: AudioContext | null = null, master: GainNode, bed: GainNode, sound: GainNode, tune: GainNode, muted = localStorage.getItem('reborn.muted') === '1';
 
 export async function unlock() {
-  if (ctx) { if (ctx.state === 'suspended') void ctx.resume(); return; }
+  if (ctx) { if (ctx.state !== 'running') void ctx.resume(); return; }
   ctx = new AudioContext(); void ctx.resume();
   master = ctx.createGain(); master.gain.value = muted ? 0 : 1;
   const soft = ctx.createDynamicsCompressor(); soft.threshold.value = -12; soft.ratio.value = 3; master.connect(soft).connect(ctx.destination);
@@ -73,6 +73,11 @@ export function play(name: SoundName, x = 0, vol = 1) {
   s.connect(g).connect(p).connect(sound); s.start();
   const low = DUCK[name], long = name === 'win' || name === 'lose';
   if (low) { const t = ctx.currentTime; bed.gain.cancelScheduledValues(t); bed.gain.setTargetAtTime(low, t, 0.06); bed.gain.setTargetAtTime(1, t + (long ? 7 : 1.1), long ? 1.5 : 0.6); }
+}
+/** Свернули игру или погас экран — тишина; вернулись — музыка с того же места. */
+export function hush(hidden: boolean) {
+  if (!ctx) return;
+  if (hidden) { on?.el.pause(); void ctx.suspend(); } else { void ctx.resume(); if (on) void on.el.play().catch(() => 0); }
 }
 export function toggleMute() { muted = !muted; localStorage.setItem('reborn.muted', muted ? '1' : '0'); if (ctx) master.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.05); }
 
