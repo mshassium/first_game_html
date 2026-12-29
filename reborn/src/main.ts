@@ -28,14 +28,14 @@ const stage = new Stage(), sparks = new Sparks(stage.scene), table = new Table(s
 const query = new URLSearchParams(location.search), film = query.has('film'), auto = query.has('auto'), games: boolean[] = [];
 if (query.has('ai')) settings.level = query.get('ai') as Level;
 let paused = false;
-const begin = (resume: boolean) => { paused = false; stage.menu.t = 0; void run(table, resume, auto, (won) => games.push(won)); };
+const begin = (resume: boolean) => { paused = false; stage.menu.t = 0; void run(table, resume, auto, (won) => { games.push(won); return new Promise((again) => { if (auto) again(); else menu.over(again); }); }); };
 const menu = new Menu({ start: begin, pause: (on) => { paused = on; }, leave: () => { resetClock(); table.clear(); paused = false; stage.menu.t = 1; mood('menu'); } });
 
 function resize() {
-  renderer.setSize(innerWidth, innerHeight); stage.resize(innerWidth / innerHeight);
+  renderer.setSize(innerWidth, innerHeight); if (stage.resize(innerWidth / innerHeight)) table.relayout();
   sparks.resize(innerHeight * renderer.getPixelRatio(), stage.camera.fov);
   const k = innerHeight / Math.max(LAYOUT.h, (LAYOUT.w * innerHeight) / innerWidth);
-  menu.place(innerWidth / 2 + wx(1010) * k, innerHeight / 2 - wy(LAYOUT.midY) * k, Math.max(40, 92 * k));
+  menu.place(innerWidth / 2 + wx(LAYOUT.gear[0]) * k, innerHeight / 2 - wy(LAYOUT.gear[1]) * k, Math.max(40, 92 * k));
 }
 addEventListener('resize', resize); resize();
 

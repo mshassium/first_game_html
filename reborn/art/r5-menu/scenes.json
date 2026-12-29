@@ -23,5 +23,17 @@
   "w": 512,
   "h": 512,
   "prompt": "A single small round bronze game button, front view, isolated and centered on a plain flat pure white background, no shadow. Aged bronze ring with fine relief, dark stone inside, and three short thick horizontal bronze bars stacked one above another in the middle, menu icon. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
+ },
+ "gate_wide": {
+  "w": 1472,
+  "h": 832,
+  "ref": "out/gate_s7.png",
+  "prompt": "Wide horizontal landscape version of the scene from the reference picture, same painting style, same colours, same dusk light, symmetrical composition seen from eye level. In the exact centre a wide weathered stone stairway leads up to the huge round stone sun gate, its carved bronze sun disc glowing with soft warm golden light, the whole gate visible. Left third of the picture is alive: broken columns with ivy, moss, ferns, small white flowers, clear turquoise water running down the left side of the steps in small cascades. Right third is scorched: black volcanic rock, thin glowing lava cracks, charred roots, broken columns, embers in the air. Calm hazy dusk sky with soft clouds above. The left and right thirds are calm and rather dark, uncluttered. Fireflies on the left, embers on the right. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
+ },
+ "panel_wide": {
+  "w": 1216,
+  "h": 784,
+  "ref": "out/panel_s7.png",
+  "prompt": "The same dark stone tablet as in the reference picture, but wide and horizontal, landscape format, wider than tall, front view, perfectly straight, isolated and centered on a plain flat pure white background, no shadow. Dark weathered stone with a large calm smooth empty middle, slim aged bronze frame with fine relief ornament, small silver studs in the corners, a small bronze sun ornament at the top centre, a little moss on the lower corners. The middle is empty, even and dark. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture, no text, no letters, no people, no creatures."
  }
 }

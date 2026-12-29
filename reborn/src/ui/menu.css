@@ -37,6 +37,30 @@ nav { margin-top: auto; margin-bottom: calc(var(--u) * 9 + env(safe-area-inset-b
 #ui.rules li img { height: calc(var(--u) * 8); }
 #ui.rules li b { display: block; font-weight: 400; font-size: calc(var(--u) * 2.75); color: #ffe2a0; }
 
+/* Партия окончена: победный ряд виден, кнопки внизу. */
+#ui.over { background: linear-gradient(#0c0b0900 58%, #0c0b09d0 82%); }
+
+/* Экран шире, чем выше: логотип слева, кнопки справа, таблички широкие. */
+@media (min-aspect-ratio: 11/10) {
+  #ui { --u: min(1.22vh, .62vw); }
+  #ui.menu { flex-direction: row; align-items: center; justify-content: space-between; padding: 0 calc(3vw + env(safe-area-inset-right)) 0 calc(3vw + env(safe-area-inset-left)); }
+  .logo { margin: 0 0 calc(var(--u) * 34); width: calc(var(--u) * 50); }
+  #ui.menu nav { margin: 0; }
+  #ui.over nav { flex-direction: row; margin-bottom: calc(var(--u) * 5 + env(safe-area-inset-bottom)); }
+  .tablet, #ui.pause .tablet, #ui.rules .tablet { width: calc(var(--u) * 122); height: calc(var(--u) * 78); padding: calc(var(--u) * 9) calc(var(--u) * 11) calc(var(--u) * 7.5); background-image: url(/art/panel_wide.webp); }
+  #ui.settings .tablet, #ui.pause .tablet { display: grid; grid-template-columns: 1fr 1fr; grid-template-rows: auto repeat(3, 1fr); column-gap: calc(var(--u) * 7); row-gap: calc(var(--u) * 2); align-items: center; }
+  #ui.settings h1, #ui.pause h1 { grid-column: 1 / -1; }
+  .row { grid-column: 1; }
+  #ui.settings footer, #ui.pause footer { grid-area: 2 / 2 / 5 / 3; margin: 0; gap: calc(var(--u) * 2.2); }
+  #ui.rules .tablet { gap: calc(var(--u) * 1.1); font-size: calc(var(--u) * 2.6); padding-top: calc(var(--u) * 8.5); }
+  #ui.rules h1 { font-size: calc(var(--u) * 4.4); }
+  #ui.rules .goal { font-size: calc(var(--u) * 2.9); white-space: nowrap; }
+  #ui.rules ul { flex-direction: row; gap: calc(var(--u) * 2.4); }
+  #ui.rules li { flex: 1; flex-direction: column; text-align: center; gap: calc(var(--u) * .8); }
+  #ui.rules li img { height: calc(var(--u) * 15); }
+  #ui.rules li b { font-size: calc(var(--u) * 3.2); }
+}
+
 #gear { position: fixed; transform: translate(-50%, -50%); border: 0; padding: 0; background: url(/art/medal.webp) center / contain no-repeat; cursor: pointer; transition: filter .15s; -webkit-tap-highlight-color: transparent; }
 @keyframes rise { from { opacity: 0; transform: translateY(calc(var(--u) * 2.4)); } }
 @media (prefers-reduced-motion: reduce) { .logo, nav, .tablet { animation: none; } }

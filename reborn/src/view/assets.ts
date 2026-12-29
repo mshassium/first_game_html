@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { LETTERS } from '../data/tuning';
 
-const COLOR_MAPS = ['board', 'board_far', 'back', 'seal', 'trap', 'sundial', 'menu', 'altar_me', 'altar_foe', 'bowl_me', 'bowl_foe',
+const COLOR_MAPS = ['board', 'board_wide', 'board_far', 'menu_wide', 'back', 'seal', 'trap', 'sundial', 'menu', 'altar_me', 'altar_foe', 'bowl_me', 'bowl_foe',
   'slash', 'ring', 'phoenix', 'burst', 'jaws', 'sun', 'dragon', 'frost', 'chain', 'stag', 'panther', 'viper', 'jaw', ...LETTERS.flatMap((l) => [`card_${l}`, `card_${l}_g`])];
-const DATA_MAPS = ['board_n', ...LETTERS.map((l) => `card_${l}_n`)];
+const DATA_MAPS = ['board_n', 'board_wide_n', ...LETTERS.map((l) => `card_${l}_n`)];
 const textures = new Map<string, THREE.Texture>();
 
 export const tex = (name: string) => {

@@ -4,8 +4,8 @@ import { savedGame, settings } from './settings';
 import { wait } from './view/clock';
 import type { Table } from './view/table';
 
-/** Партия за партией. auto — вместо игрока ходит ИИ: для съёмки и проверок. */
-export async function run(table: Table, resume: boolean, auto: boolean, onOver: (won: boolean) => void) {
+/** Партия за партией; onOver ждёт, пока игрок захочет ещё одну. auto — вместо игрока ходит ИИ: для съёмки и проверок. */
+export async function run(table: Table, resume: boolean, auto: boolean, onOver: (won: boolean) => Promise<void>) {
   for (let saved = resume ? Match.load(savedGame.get()) : null; ; saved = null) {
     const match = saved ?? new Match(crypto.randomUUID());
     if (saved) await table.restore(saved.state);
@@ -22,7 +22,7 @@ export async function run(table: Table, resume: boolean, auto: boolean, onOver: 
       if (!auto) { if (match.state.winner) savedGame.clear(); else savedGame.set(match.save()); }
       await table.show(events);
     }
-    onOver(match.state.winner === 'me');
-    if (auto) await wait(600); else await table.askTap();
+    await onOver(match.state.winner === 'me');
+    if (auto) await wait(600);
   }
 }

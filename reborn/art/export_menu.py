@@ -1,4 +1,4 @@
-"""Картинки меню: public/art/{menu,logo,slab,panel,medal}.webp. Запуск: python export_menu.py"""
+"""Картинки меню: public/art/{menu,logo,slab,panel,panel_wide,medal}.webp. Запуск: python export_menu.py"""
 import pathlib
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter, ImageOps
@@ -23,7 +23,7 @@ def cut(n, bg, holes=False):
 white = lambda a: (a.min(2) > 150) & (a.max(2) - a.min(2) < 22)
 Image.open(SRC / "gate_s7.png").convert("RGB").save(OUT / "menu.webp", quality=88, method=6)
 save(cut("logo", lambda a: a.max(2) < 16, True), "logo", 900)
-save(cut("slab", white), "slab", 760); save(cut("panel", white), "panel", 760)
+save(cut("slab", white), "slab", 760); save(cut("panel", white), "panel", 760); save(cut("panel_wide", white), "panel_wide", 1200)
 im = Image.open(SRC / "medal_s7.png").convert("RGB"); a = np.asarray(im).astype(int); ys, xs = np.where(a.max(2) - a.min(2) > 45)
 x0, x1, y0, y1 = *np.percentile(xs, [.2, 99.8]), *np.percentile(ys, [.2, 99.8]); m = Image.new("L", (im.width * 4, im.height * 4)); ImageDraw.Draw(m).ellipse([x0 * 4, y0 * 4, x1 * 4, y1 * 4], fill=255)
 im.putalpha(m.resize(im.size, Image.LANCZOS)); save(im.crop((round(x0), round(y0), round(x1) + 1, round(y1) + 1)), "medal", 200)

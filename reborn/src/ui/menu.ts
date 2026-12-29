@@ -7,7 +7,7 @@ import { savedGame, saveSettings, settings } from '../settings';
 import { applyVolume, play } from '../view/sound';
 
 export interface Actions { start(resume: boolean): void; leave(): void; pause(on: boolean): void }
-type Screen = 'menu' | 'settings' | 'pause' | 'rules' | 'game';
+type Screen = 'menu' | 'settings' | 'pause' | 'rules' | 'over' | 'game';
 const LEVELS: [Level, string][] = [['easy', 'Лёгкий'], ['normal', 'Обычный'], ['hard', 'Сложный']];
 
 /** Правила одной страницей: буква, её дух и что он делает. */
@@ -16,11 +16,11 @@ const RULES: [string, string, string][] = [['F', 'Дракон', 'Запрети
 
 /** Главное меню, правила, настройки и пауза. Слова живут только здесь, на столе их нет. */
 export class Menu {
-  private root = document.createElement('div'); private gear = document.createElement('button'); private screen: Screen = 'menu'; private back: Screen = 'menu';
+  private root = document.createElement('div'); private gear = document.createElement('button'); private screen: Screen = 'menu'; private back: Screen = 'menu'; private again = () => {};
   constructor(private act: Actions) {
     this.root.id = 'ui'; this.gear.id = 'gear'; this.gear.ariaLabel = 'Пауза и настройки'; this.gear.onclick = () => { play('choose'); this.act.pause(true); this.show('pause'); };
     document.body.append(this.root, this.gear);
-    for (const n of ['panel', 'medal', 'slab']) new Image().src = `art/${n}.webp`; // рамка не должна догонять текст
+    for (const n of ['panel', 'panel_wide', 'medal', 'slab']) new Image().src = `art/${n}.webp`; // рамка не должна догонять текст
     addEventListener('keydown', (e) => { if (e.code !== 'Escape') return; if (this.screen === 'game') this.gear.click(); else if (this.screen === 'pause') this.resume(); else if (this.screen === 'settings') this.show('menu'); else if (this.screen === 'rules') this.show(this.back); });
   }
   /** Кнопка паузы стоит на столе: справа от солнечных часов. */
@@ -29,7 +29,7 @@ export class Menu {
 
   show(screen: Screen) {
     this.screen = screen; this.root.className = screen; this.root.replaceChildren(); this.gear.hidden = screen !== 'game';
-    if (screen === 'menu') this.main(); else if (screen === 'rules') this.rules(); else if (screen !== 'game') this.panel(screen);
+    if (screen === 'menu') this.main(); else if (screen === 'rules') this.rules(); else if (screen === 'over') this.finish(); else if (screen !== 'game') this.panel(screen);
   }
   private button(text: string, run: () => void, main = false) { const b = document.createElement('button'); b.className = main ? 'slab main' : 'slab'; b.textContent = text; b.onclick = () => { play('choose'); run(); }; return b; }
 
@@ -46,6 +46,11 @@ export class Menu {
     turn.textContent = 'Каждый ход клади одну карту. Она остаётся на столе и сразу действует:';
     for (const [l, name, text] of RULES) { const li = document.createElement('li'), b = document.createElement('b'), d = document.createElement('span'); b.textContent = name; d.append(b, text); li.append(Object.assign(new Image(), { src: `art/card_${l}.webp`, alt: l }), d); list.append(li); }
     end.textContent = 'В руке не больше семи карт. Кончилась колода — проигрыш.'; foot.append(this.button('Понятно', () => this.show(this.back), true)); box.append(h, goal, turn, list, end, foot); this.root.append(box);
+  }
+  /** Партия окончена: ещё одну или в меню. Стол с победным рядом остаётся виден. */
+  over(again: () => void) { this.again = again; this.show('over'); }
+  private finish() {
+    const list = document.createElement('nav'); list.append(this.button('Ещё раз', () => { this.show('game'); this.again(); }, true), this.button('В меню', () => { this.act.leave(); this.show('menu'); })); this.root.append(list);
   }
   private begin(resume: boolean) { this.show('game'); this.act.start(resume); }
 

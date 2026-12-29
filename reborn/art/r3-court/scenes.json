@@ -89,5 +89,11 @@
   "w": 768,
   "h": 768,
   "prompt": "Visual effect on a pure solid black background: a glorious golden sun wheel of light, wide rays spreading in all directions, fine ornament rings, glowing petals and sparks. Centered, nothing else in the picture, no text, no people. Fantasy card game spell effect, painterly, high contrast."
+ },
+ "board_wide": {
+  "w": 1472,
+  "h": 832,
+  "ref": "out/board_a_s7.png",
+  "prompt": "Wide horizontal version of the ancient stone courtyard from the reference picture, landscape format, same strict top-down camera straight from above, no perspective, same painting style and same colours. The top edge strip is scorched black earth with glowing lava cracks, charred twisted thorny roots, broken blackened column drums, rusty swords, a cracked helmet, drifting smoke, embers, candles; this scorched strip continues down along the upper parts of the left and right edges. The bottom edge strip is one clear turquoise stream flowing horizontally from the left edge to the right edge of the whole picture, with pebbles, lush ferns, moss, small white flowers, mossy fallen column pieces; the greenery continues up along the lower parts of the left and right edges. The very large centre, three quarters of the width and two thirds of the height, is a calm, clean, empty, evenly lit courtyard of large weathered pale grey flagstones with moss in the joints, chipped edges and soft leaf shadows, clearly brighter than the edges. One thin horizontal inlaid bronze line crosses the courtyard exactly in the middle from left to right. No cards, no slots, no text, no people, no creatures. Hand-painted AAA fantasy collectible card game art, mature and premium, crisp sculpted forms, rich painterly texture."
  }
 }

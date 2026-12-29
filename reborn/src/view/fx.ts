@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { COLOR } from '../data/tuning';
+import { COLOR, LAYOUT } from '../data/tuning';
 import { tex } from './assets';
 import { tween } from './clock';
 import { Spring } from './spring';
@@ -178,8 +178,8 @@ export class Sparks {
     this.ambientIn -= dt;
     if (this.ambientIn < 0) {
       this.ambientIn = 0.13;
-      if (Math.random() < 0.6) this.add({ x: Math.random() * 1080 - 540, y: 560 + Math.random() * 380, vx: 10 - Math.random() * 20, vy: 25 + Math.random() * 45, life: 2.5 + Math.random() * 2, size: 5 + Math.random() * 7 }, 0xff6a20);
-      else { const side = Math.random() < 0.5 ? -1 : 1; this.add({ x: side * (330 + Math.random() * 200), y: -80 - Math.random() * 820, vx: 12 - Math.random() * 24, vy: 8 + Math.random() * 14, life: 4 + Math.random() * 3, size: 8 + Math.random() * 9 }, 0xffd98a); }
+      if (Math.random() < 0.6) this.add({ x: (Math.random() - 0.5) * LAYOUT.w * 1.1, y: LAYOUT.h * (0.3 + Math.random() * 0.2), vx: 10 - Math.random() * 20, vy: 25 + Math.random() * 45, life: 2.5 + Math.random() * 2, size: 5 + Math.random() * 7 }, 0xff6a20);
+      else { const side = Math.random() < 0.5 ? -1 : 1; this.add({ x: side * LAYOUT.w * (0.3 + Math.random() * 0.2), y: -LAYOUT.h * (0.04 + Math.random() * 0.43), vx: 12 - Math.random() * 24, vy: 8 + Math.random() * 14, life: 4 + Math.random() * 3, size: 8 + Math.random() * 9 }, 0xffd98a); }
     }
     let n = 0;
     this.bits = this.bits.filter((b) => (b.age += dt) < b.life);
